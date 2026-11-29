@@ -948,6 +948,34 @@ def disambiguation_reply(question: str, docs: list[Document]) -> str | None:
     return "\n\n".join(entries) + f"\n\n{DISAMBIGUATION_QUESTION}"
 
 
+def stream_messages(messages: list, model: str | None = None,
+                    temperature: float | None = None):
+    """Stream an answer from prepared messages (normalized citations).
+
+    Shared by stream_answer and the agent tool loop: the final answer is the
+    only thing streamed; tool steps (agent/loop.py) happen before this runs.
+    """
+    llm = get_llm(model, temperature)
+    pieces = []
+    for chunk in llm.stream(messages):
+        content = chunk.content
+        if isinstance(content, list):  # models that emit content parts
+            content = "".join(
+                part.get("text", "") if isinstance(part, dict) else str(part)
+                for part in content
+            )
+        if content:
+            pieces.append(content)
+    answer = normalize_citations("".join(pieces))
+    if not answer.strip():
+        # Thinking models can spend their whole budget on hidden reasoning
+        # (thinking deltas stream as empty chunks) and produce zero visible
+        # tokens. Never render a silent answer: fall back to the canonical
+        # refusal so the UI hides sources and shows the standard reply.
+        answer = REFUSAL_PHRASE.capitalize() + "."
+    yield answer
+
+
 def stream_answer(
     question: str,
     history: list[tuple[str, str]] | None = None,
@@ -972,25 +1000,7 @@ def stream_answer(
     messages = _build_messages(
         question, history, docs, model=model, personal_text=personal_text
     )
-    llm = get_llm(model, temperature)
-    pieces = []
-    for chunk in llm.stream(messages):
-        content = chunk.content
-        if isinstance(content, list):  # models that emit content parts
-            content = "".join(
-                part.get("text", "") if isinstance(part, dict) else str(part)
-                for part in content
-            )
-        if content:
-            pieces.append(content)
-    answer = normalize_citations("".join(pieces))
-    if not answer.strip():
-        # Thinking models can spend their whole budget on hidden reasoning
-        # (thinking deltas stream as empty chunks) and produce zero visible
-        # tokens. Never render a silent answer: fall back to the canonical
-        # refusal so the UI hides sources and shows the standard reply.
-        answer = REFUSAL_PHRASE.capitalize() + "."
-    yield answer
+    yield from stream_messages(messages, model, temperature)
 
 
 def ask(

@@ -1,0 +1,152 @@
+"""Bounded tool loop (PERSONAL_DATA_PLAN.md §9.2).
+
+    messages = system + history + public context + personal context
+    for step in range(max_tool_steps):
+        response = llm.bind_tools(TOOL_SCHEMAS).invoke(messages)
+        if no tool calls: break
+        execute the read-only tools; append their outputs as ToolMessages
+    final answer = stream over the finished message list
+
+- Tool support is detected, not assumed (agent/capabilities): a model
+  without `tools` runs the plain prompt path (prefetch-only), with a
+  visible UI warning.
+- `agent.tools: on|auto|off` — `on` forces the tool path even when the
+  probe is unknown (user override); `off` never binds tools.
+- Two consecutive steps with only invalid calls degrade the session to
+  prefetch-only (the caller shows a one-line caption).
+- Tool outputs are wrapped as untrusted user data; tool errors are text.
+  Nothing here ever writes: the tool set is read-only by construction.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+from langchain_core.messages import ToolMessage
+
+from agent import capabilities, tools
+from config import brewfather_settings, load_config
+from personal import db
+from personal.render import wrap_user_data
+
+
+@dataclass
+class LoopResult:
+    """Everything the caller needs to stream the final answer."""
+
+    messages: list                      # finished message list to stream from
+    events: list[str] = field(default_factory=list)  # UI status lines
+    degraded: bool = False              # tools disabled after invalid calls
+    tools_used: bool = False
+
+
+def _tools_config(cfg: dict) -> tuple[str, int]:
+    agent = cfg.get("agent") or {}
+    mode = str(agent.get("tools", "auto") or "auto").lower()
+    max_steps = int(agent.get("max_tool_steps", 3) or 3)
+    return mode, max(1, max_steps)
+
+
+def tools_active(model: str, cfg: dict | None = None) -> bool:
+    """True when the tool path may run (integration + DB + model support)."""
+    cfg = cfg or load_config()
+    mode, _ = _tools_config(cfg)
+    if mode == "off":
+        return False
+    if not brewfather_settings(cfg)["enabled"]:
+        return False
+    try:
+        with db.connect(cfg.get("user_db")) as conn:
+            conn.execute("SELECT 1")  # the DB must exist; chat never creates one
+    except FileNotFoundError:
+        return False
+    support = capabilities.supports_tools(model, cfg)
+    if mode == "on":
+        return True  # explicit user override forces the path
+    return support is True  # auto: unknown/older Ollama -> prefetch-only
+
+
+def run(
+    question: str,
+    history: list[tuple[str, str]] | None,
+    docs,
+    model: str | None,
+    temperature: float | None,
+    personal_text: str | None,
+    already_degraded: bool = False,
+    cfg: dict | None = None,
+) -> LoopResult:
+    """Prepare messages, run the bounded tool loop, return the result.
+
+    The caller streams the final answer from `result.messages`
+    (rag.stream_messages) — only the final answer streams, never the tool
+    steps (plan §9.2).
+    """
+    cfg = cfg or load_config()
+    mode, max_steps = _tools_config(cfg)
+    messages = _build(question, history, docs, model, personal_text)
+    result = LoopResult(messages=messages)
+    db_path = cfg.get("user_db")  # config-resolved; tests pass a temp path
+
+    if already_degraded:
+        result.events.append(
+            "tools disabled for this session after repeated invalid calls — "
+            "answering from the provided context"
+        )
+        return result
+    if personal_text is None and mode != "on":
+        # No personal context in this answer: nothing for tools to add.
+        return result
+    if not tools_active(model or cfg["model"], cfg):
+        support = capabilities.supports_tools(model or cfg["model"], cfg)
+        if support is False:
+            result.events.append(
+                "this model does not advertise tool support — tools are "
+                "off; synced data still answers the common questions"
+            )
+        return result
+
+    llm = _get_llm(model, temperature)
+    invalid_streak = 0
+    for _step in range(max_steps):
+        response = llm.bind_tools(tools.TOOL_SCHEMAS).invoke(messages)
+        calls = list(getattr(response, "tool_calls", None) or [])
+        if not calls:
+            messages.append(response)
+            return result
+        result.tools_used = True
+        messages.append(response)
+        step_valid = True
+        for call in calls:
+            name = call.get("name", "")
+            output = tools.execute(name, call.get("args"), db_path=db_path)
+            if output.lstrip().startswith("<user_data>\nerror:"):
+                step_valid = False
+            result.events.append(f"used tool: {name}")
+            messages.append(ToolMessage(
+                content=output, tool_call_id=call.get("id") or name, name=name,
+            ))
+        invalid_streak = invalid_streak + 1 if not step_valid else 0
+        if invalid_streak >= 2:
+            result.degraded = True
+            result.events.append(
+                "tools disabled for this session after repeated invalid calls"
+            )
+            return result
+    # Steps exhausted: the final stream happens without bound tools, so the
+    # model answers from what it gathered instead of calling more tools.
+    result.events.append(
+        f"stopped after {max_steps} tool steps — answering from what was gathered"
+    )
+    return result
+
+
+def _build(question, history, docs, model, personal_text) -> list:
+    from rag import _build_messages
+    return _build_messages(
+        question, history, docs, model=model, personal_text=personal_text
+    )
+
+
+def _get_llm(model, temperature):
+    from rag import get_llm
+    return get_llm(model, temperature)

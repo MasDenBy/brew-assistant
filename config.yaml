@@ -70,6 +70,10 @@ integrations:
 # Personal-data chat budget (PERSONAL_DATA_PLAN.md §12): cap for the rendered
 # personal context; public top_k drops to personal_top_k_cut when personal
 # data is in the prompt so the combined prompt still fits num_ctx.
+# `tools`: auto = probe /api/show capabilities; on = force even when the
+# probe is unknown; off = never bind tools. `max_tool_steps` bounds the loop.
 agent:
+  tools: auto
+  max_tool_steps: 3
   personal_context_max_chars: 4500
   personal_top_k_cut: 4

@@ -11,6 +11,7 @@ import streamlit as st
 
 import personal.prefetch as prefetch
 import rag
+from agent import capabilities, loop as agent_loop
 from config import load_config, model_settings
 from ui import personal as ui_personal
 
@@ -138,6 +139,19 @@ def main() -> None:
             st.caption("Search scope: run ingestion to enable type filtering.")
         show_sources = st.toggle("Show sources", value=True)
 
+        # Model tool support: detected, not assumed (plan §9.2). A model
+        # without `tools` still answers — from prefetch, without follow-ups.
+        tool_support = capabilities.supports_tools(model, cfg)
+        if tool_support is True:
+            st.caption("tools · detected via Ollama")
+        elif tool_support is False:
+            st.warning(
+                "this model does not advertise tool support — tools are "
+                "off; synced data still answers the common questions"
+            )
+        else:
+            st.caption("tools · unknown (Ollama probe failed) — running without tools")
+
         st.divider()
         if st.button("🔄 Re-ingest data", use_container_width=True):
             with st.spinner("Re-ingesting documents into ChromaDB..."):
@@ -226,16 +240,27 @@ def main() -> None:
             from_disambiguation = (
                 rag.disambiguation_reply(prompt, docs) is not None
             )
+            personal_text = personal_ctx.text if personal_ctx else None
             sent_turns = rag.history_turn_count(
                 history, prompt, model=model, docs=docs,
-                personal_text=personal_ctx.text if personal_ctx else None,
+                personal_text=personal_text,
             )
+
+            # Bounded tool loop (read-only tools; plan §9.2): the tools run
+            # inside a status line, then only the final answer streams.
+            already_degraded = bool(st.session_state.get("tools_degraded"))
+            result = agent_loop.run(
+                prompt, history, docs, model, temperature, personal_text,
+                already_degraded=already_degraded,
+            )
+            if result.events:
+                with st.status("checking your inventory…"):
+                    for event in result.events:
+                        st.write(event)
+            if result.degraded:
+                st.session_state.tools_degraded = True
             answer = st.write_stream(
-                rag.stream_answer(
-                    prompt, history, model=model, temperature=temperature,
-                    docs=docs,
-                    personal_text=personal_ctx.text if personal_ctx else None,
-                )
+                rag.stream_messages(result.messages, model, temperature)
             )
             t = float(temperature)
             history_caption = f"history: {sent_turns} of {len(history)} turns"
