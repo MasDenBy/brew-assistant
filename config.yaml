@@ -43,3 +43,26 @@ embedding_model: all-MiniLM-L6-v2
 # Personal data (SQLite): synced Brewfather cache, local recipe drafts, write
 # audit. Gitignored — syncs only when the Brewfather integration is enabled.
 user_db: user_data/brew.db
+
+# Brewfather integration (opt-in; PERSONAL_DATA_PLAN.md §12). Chat works
+# unchanged while `enabled: false`. Credential VALUES live in the
+# environment / a gitignored .env (BREWFATHER_USER_ID / BREWFATHER_API_KEY) —
+# never in this file. Request only the scopes a feature needs: read scopes
+# plus recipes.write for recipe creation; never *.delete or inventory.write.
+integrations:
+  brewfather:
+    enabled: false
+    base_url: https://api.brewfather.app/v2
+    user_id_env: BREWFATHER_USER_ID
+    api_key_env: BREWFATHER_API_KEY
+    resources: [recipes, inventory]
+    allow_writes: false               # recipes.write on the key + explicit UI confirm
+    write_mode: create_recipe         # MVP: the only valid value
+    sync:
+      ttl_minutes: 60                 # skip a resource younger than this
+      warn_after_minutes: 1440        # answers say data is stale past this
+      sync_on_first_connect: true     # one setup sync when no cache exists
+      page_size: 50
+      max_requests_per_run: 60
+      request_timeout_s: 20
+      min_request_interval_s: 0.2
