@@ -24,6 +24,9 @@ machine.
 - 🏷️ Per-answer **model provenance** (`model · T=…`) and a notice when switching models mid-chat
 - ⚙️ Temperature and Top-K controls, re-ingest button; per-model overrides (`temperature`, `num_ctx`)
 - ✅ 23-question evaluation suite with keyword scoring and a citation audit
+- 🍺 **Personal brewer data** (optional Brewfather sync): inventory-aware answers, stock
+  coverage checks, pasted-recipe intake with a review flow, and create-only write-back
+  (details below)
 
 ---
 
@@ -120,6 +123,10 @@ root; absolute paths (e.g. a UNC share) are used as-is.
 | `collectors` | `[diydog, bjcp, ba, whitelabs, wyeast, omega, fermentis, brewingtools, hop_substitutions]` | Collectors run by `python -m collectors` |
 | `chroma_dir` | `chroma_db` | Persisted vector store (gitignored) |
 | `embedding_model` | `all-MiniLM-L6-v2` | sentence-transformers embedding model |
+| `user_db` | `user_data/brew.db` | Personal-data SQLite (gitignored; Brewfather sync cache, drafts, audit) |
+| `integrations.brewfather.*` | `enabled: false` | Optional Brewfather sync: enabled/base_url/env-var names/resources/`allow_writes`/sync TTLs — see the Brewfather section above |
+| `agent.*` | `tools: auto`, `max_tool_steps: 3`, `personal_context_max_chars: 4500`, `personal_top_k_cut: 4` | Personal-data chat budget and the bounded tool loop |
+| `intake.*` | `model: null`, `extraction_temperature: 0.1`, `max_source_chars: 20000`, `unit_system: metric` | Pasted-recipe extraction settings |
 
 ### Sidebar controls
 
@@ -279,6 +286,8 @@ questions + 10 Phase 2 questions).
 ```powershell
 .venv\Scripts\python.exe tests\run_eval.py                  # ask the model, score, audit citations
 .venv\Scripts\python.exe tests\run_eval.py --retrieval-only # top-k sources only, no LLM call
+.venv\Scripts\python.exe tests\run_eval.py --personal       # Brewfather rows (enabled + synced DB required)
+.venv\Scripts\python.exe tests\run_eval.py --intake         # text-intake rows (no Brewfather needed)
 ```
 
 Each run writes the answer excerpt and verdict back into the CSV (`actual_excerpt`, `pass_fail`),
@@ -321,25 +330,106 @@ The citation audit is console-only and does not change pass/fail scoring.
 
 ```
 brew-assistant/
-├── app.py                  # Streamlit chat UI
+├── app.py                  # Streamlit chat UI (chat + Import recipe views)
 ├── rag.py                  # retrieval, prompt, model, streaming
 ├── ingest.py               # data_dirs → chunks → embeddings → ChromaDB
-├── config.py               # config.yaml loader (resolves paths)
+├── config.py               # config.yaml loader (resolves paths, loads .env)
 ├── config.yaml             # model, temperature, top_k, num_ctx, data dirs, collectors
 ├── collectors/             # one collector class per data source
 │   ├── base.py             # DataCollector ABC + registry + "how to add" docs
 │   ├── __main__.py         # python -m collectors [--only] [--dest]
 │   ├── runner.py  web.py
 │   └── {diydog,bjcp,whitelabs,wyeast,brewingtools}_collector.py
+├── personal/               # local personal data (SQLite; never embedded)
+│   ├── db.py               # schema, connections (WAL), clear-data
+│   ├── repository.py       # upserts, queries, drafts, write audit
+│   ├── prefetch.py         # deterministic intent classification + context
+│   ├── matching.py         # ingredient identity (aliases, no guessing)
+│   ├── stock.py            # deterministic stock coverage + "what can I brew"
+│   ├── extract.py          # pasted-text recipe extraction (LLM, validated)
+│   ├── plan.py             # deterministic process-plan renderer
+│   └── units.py render.py  # unit math; injection-safe rendering
+├── integrations/           # the ONLY code allowed to touch the network for data
+│   └── brewfather/         # allowlisted client, mapper, sync provider, CLI
+├── agent/                  # tool-capability detection + bounded read-only tools
+├── ui/                     # sidebar section, "Your data" panel, Import tab
 ├── data/                   # committed fixtures only
 │   ├── styles/  ingredients/  recipes/  tables/
 ├── collected_data/         # gitignored collector output
+├── user_data/              # gitignored personal SQLite (synced cache + drafts)
 ├── chroma_db/              # gitignored persisted vector store
-├── tests/                  # eval CSV + runner + smoke tests
+├── tests/                  # eval CSVs + runner + offline test scripts
 ├── BREW_BOT_PLAN.md        # source of truth for scope/roadmap
 ├── AGENTS.md               # conventions for contributors/agents
 └── requirements.txt
 ```
+
+---
+
+## Brewfather personal data (optional)
+
+The assistant can know **your** brewing data — inventory and recipes — through an optional
+[Brewfather](https://web.brewfather.app/) sync. Everything stays local: the sync writes into a
+local SQLite store (`user_data/brew.db`, gitignored), chat reads only that store, and the only
+remote write the app can perform is creating one new recipe after an explicit confirmation.
+
+Plans: [`PERSONAL_DATA_PLAN.md`](PERSONAL_DATA_PLAN.md) (design + decisions) and
+[`PERSONAL_DATA_IMPLEMENTATION_PLAN.md`](PERSONAL_DATA_IMPLEMENTATION_PLAN.md) (implementation).
+
+### Setup
+
+1. Enable the integration in `config.yaml` (`integrations.brewfather.enabled: true`).
+2. Create an API key in Brewfather (**Settings → API keys**) with **read scopes**
+   (`recipes.read`, `inventory.read`) plus `recipes.write` if you want recipe creation.
+   Never grant `*.delete` or `inventory.write` — the app cannot use them.
+3. Put the credentials in a gitignored `.env` next to `config.yaml` (or in your environment):
+
+   ```text
+   BREWFATHER_USER_ID=your-user-id
+   BREWFATHER_API_KEY=your-api-key
+   ```
+
+4. Sync: the sidebar **Sync now** button, or the CLI:
+
+   ```powershell
+   .venv\Scripts\python.exe -m integrations.brewfather.sync_cli --force
+   ```
+
+   A sync pulls recipes + the four inventory kinds (paged, capped at 60 requests/run,
+   429/`Retry-After` aware) into SQLite. Chat never touches the network.
+
+### What it gives you
+
+- **Inventory-aware chat** — "what hops do I have?", "what was my house IPA?" answered from
+  your synced data with a freshness caption (`your Brewfather data · synced 23 min ago · …`).
+  Personal facts never get `[N]` citations; missing items are "not tracked in Brewfather",
+  never "you have 0 g".
+- **Three read-only tools** for tool-capable models (`search_my_data`, `get_my_recipe`,
+  `check_recipe_stock`), detected via Ollama's `/api/show`; a model without tool support still
+  answers from deterministic prefetch. The model can never write.
+- **Import recipe tab** — paste a magazine/web recipe as plain text: one extraction call turns
+  it into an editable draft, a deterministic process plan is proposed from stated values only
+  (gaps read "not stated"), units convert to metric with the originals preserved, and stock
+  coverage (`needs 5.5 kg, you have 3.2 kg, 2.2 kg missing`) is computed in code. Works WITHOUT
+  Brewfather; the create step is what needs the connection.
+- **Create-only write-back** — preview the exact payload → explicit checkbox → one
+  `POST /v2/recipes` → audit row (payload hash only). No update, no delete, no inventory
+  changes: the code cannot call PATCH/PUT/DELETE on any Brewfather endpoint (enforced by an
+  allowlist + an AST test).
+
+### Clearing personal data
+
+The sidebar **Clear personal data** action (typed confirmation) drops the synced tables,
+learned ingredient aliases, and local drafts including pasted source text; the hash-only write
+audit is kept. Credentials are environment-owned and untouched.
+
+### Privacy
+
+- Brewfather data never leaves the machine: the only network calls are the sync (Brewfather
+  API, read scopes + optional `recipes.write`) and the local Ollama server.
+- The local cache exists solely to serve your requests in this app (per the Brewfather API
+  terms): no export/mirror features, no model training on it, no embeddings over it.
+- `user_data/` and `.env` are gitignored.
 
 ---
 

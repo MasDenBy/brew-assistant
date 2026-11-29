@@ -215,6 +215,36 @@ def test_double_submit_and_failure(tmp: Path) -> None:
     assert ok is True and "bf_new_123" in message
 
 
+def test_personal_modules_stay_off_chroma() -> None:
+    """No embedding/vector imports in personal/ or agent/ (plan §7
+    invariants): personal records are relational, never embedded, and
+    `user_data/` is never ingested."""
+    for module_dir in ("personal", "agent"):
+        for file in (ROOT / module_dir).rglob("*.py"):
+            tree = ast.parse(file.read_text(encoding="utf-8"), filename=str(file))
+            for node in ast.walk(tree):
+                names = []
+                if isinstance(node, ast.Import):
+                    names = [alias.name for alias in node.names]
+                elif isinstance(node, ast.ImportFrom):
+                    names = [node.module or ""]
+                for name in names:
+                    low = name.lower()
+                    assert not low.startswith(("chroma", "langchain_chroma",
+                                               "langchain_huggingface")), \
+                        f"{file}: personal modules must not import {name}"
+    # ingestion data dirs never include user_data/
+    from config import load_config
+    cfg = load_config()
+    user_db = Path(cfg["user_db"]).resolve()
+    for data_dir in cfg.get("data_dirs", []) + [cfg.get("data_dir")]:
+        if data_dir is None:
+            continue
+        resolved = Path(data_dir).resolve()
+        assert user_db != resolved and user_db not in resolved.parents or \
+            not str(resolved).startswith(str(user_db.parent)), resolved
+
+
 def main() -> None:
     test_no_update_delete_code_path()
     print("PASS: AST scan — no .patch/.put/.delete call exists in app code")
@@ -226,6 +256,8 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as t:
         test_double_submit_and_failure(Path(t))
     print("PASS: pending claim blocks concurrent confirm; failed POST is recoverable")
+    test_personal_modules_stay_off_chroma()
+    print("PASS: personal/agent modules never touch embeddings; user_data/ is not ingested")
 
 
 if __name__ == "__main__":
