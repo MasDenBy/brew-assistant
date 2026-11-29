@@ -39,3 +39,7 @@ collectors:                           # enabled data collectors (python -m colle
   - hop_substitutions
 chroma_dir: chroma_db
 embedding_model: all-MiniLM-L6-v2
+
+# Personal data (SQLite): synced Brewfather cache, local recipe drafts, write
+# audit. Gitignored — syncs only when the Brewfather integration is enabled.
+user_db: user_data/brew.db
