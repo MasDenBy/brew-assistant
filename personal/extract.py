@@ -383,7 +383,7 @@ def _metric_length(value, unit) -> float | None:
 
 
 def _convert_temp_field(temp_raw, maybe_num, missing) -> float | None:
-    if not temp_raw:
+    if not temp_raw or temp_raw.get("value") is None:
         return None
     c = units.to_c(
         float(temp_raw.get("value")), str(temp_raw.get("unit") or ""))
@@ -395,7 +395,7 @@ def _convert_temp_field(temp_raw, maybe_num, missing) -> float | None:
 
 
 def _convert_length_field(length_raw, maybe_num, missing) -> float | None:
-    if not length_raw:
+    if not length_raw or length_raw.get("value") is None:
         return None
     liters = _metric_length(length_raw.get("value"), length_raw.get("unit"))
     if liters is None:

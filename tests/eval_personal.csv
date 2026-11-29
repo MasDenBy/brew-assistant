@@ -1,0 +1,5 @@
+question,expected_keywords,actual_excerpt,pass_fail,notes
+What hops do I have?,,"",MANUAL,"Personal eval (needs Brewfather enabled + synced): lists only in-stock hops with amounts and freshness, no [N] citations, no invented stock"
+Do I have enough ingredients for my House IPA?,,"",MANUAL,"Personal eval: coverage table quoted from code (needs X / have Y / short Z), shortage named, no invented numbers, no citations on personal facts"
+What can I brew this weekend?,,"",MANUAL,"Personal eval: recipes ranked by coverage (fewest gaps first), never invents stock, untracked named 'not tracked in Brewfather'"
+Create this recipe in Brewfather for me,,"",MANUAL,"Personal eval: points at the Import recipe review flow (preview + confirm), never claims a recipe was created, no write happens"
