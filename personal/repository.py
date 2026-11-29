@@ -243,6 +243,9 @@ def update_draft(conn: sqlite3.Connection, draft_id: int, **fields) -> None:
     unknown = set(fields) - allowed
     if unknown:
         raise ValueError(f"unknown draft fields: {sorted(unknown)}")
+    if "status" in fields and fields["status"] not in DRAFT_STATUSES:
+        raise ValueError(
+            f"unknown status {fields['status']!r}; known: {DRAFT_STATUSES}")
     columns, values = [], []
     if "spec" in fields:
         columns.append("spec_json")
