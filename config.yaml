@@ -66,3 +66,10 @@ integrations:
       max_requests_per_run: 60
       request_timeout_s: 20
       min_request_interval_s: 0.2
+
+# Personal-data chat budget (PERSONAL_DATA_PLAN.md §12): cap for the rendered
+# personal context; public top_k drops to personal_top_k_cut when personal
+# data is in the prompt so the combined prompt still fits num_ctx.
+agent:
+  personal_context_max_chars: 4500
+  personal_top_k_cut: 4
