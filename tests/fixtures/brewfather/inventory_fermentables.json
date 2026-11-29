@@ -1,0 +1,24 @@
+[
+  {
+    "_id": "inv_pale_ale_malt_001",
+    "name": "Pale Ale Malt",
+    "type": "Grain",
+    "amount": 25,
+    "color": 3.0,
+    "supplier": "Castle Malting",
+    "origin": "BE",
+    "inventory": 3.2,
+    "updatedAt": "2026-11-15T12:00:00.000Z"
+  },
+  {
+    "_id": "inv_maris_otter_002",
+    "name": "Maris Otter",
+    "type": "Grain",
+    "amount": 0,
+    "color": 3.0,
+    "supplier": "Simpsons",
+    "origin": "UK",
+    "inventory": null,
+    "updatedAt": "2026-11-15T12:00:00.000Z"
+  }
+]
