@@ -77,3 +77,13 @@ agent:
   max_tool_steps: 3
   personal_context_max_chars: 4500
   personal_top_k_cut: 4
+
+# Text intake (PERSONAL_DATA_PLAN.md §12): one extraction LLM call per paste;
+# `model: null` uses the selected chat model. max_source_chars caps the
+# pasted text (truncation is flagged, never silent). unit_system: metric is
+# Brewfather's system; other values are reserved, not implemented.
+intake:
+  model: null
+  extraction_temperature: 0.1
+  max_source_chars: 20000
+  unit_system: metric
