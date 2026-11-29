@@ -15,6 +15,19 @@ _BRACKET_NUM_RE = re.compile(r"\[\s*(\d+(?:\s*[,;]\s*\d+)*)\s*\]")
 TRUNCATION_MARK = "\n… (truncated)"
 
 
+def fmt_num(value) -> str:
+    """425.0 -> '425'; 3.2 -> '3.2' — compact numbers for the prompt/UI."""
+    if value is None:
+        return ""
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return str(value)
+    if number.is_integer():
+        return str(int(number))
+    return f"{number:g}"
+
+
 def neutralize_brackets(text: str) -> str:
     """Rewrite citation-shaped "[2]"/"[2, 3]" brackets to "(2)"/"(2, 3)"."""
     return _BRACKET_NUM_RE.sub(lambda m: f"({m.group(1)})", text or "")

@@ -88,8 +88,44 @@ class PersonalContext:
     caption: str | None = None             # freshness line for the UI
 
 
-# ------------------------------------------------------------- rendering ---
+# ------------------------------------------------- recipe paste detection --
+# Deterministic trigger (plan §11.1): a message is treated as a pasted
+# recipe when it is long enough and carries SEVERAL recipe signals —
+# ingredient amounts with units, OG/FG/IBU/ABV stats, and process words.
+# Unit-tested; never a model decision. BeerXML upload is deferred; pasted
+# plain text is the only MVP intake.
 
+_UNIT_AMOUNT_RE = re.compile(
+    r"\d+(?:\.\d+|/\d+)?\s*"
+    r"(?:lbs?|pounds?|ounces?|oz|kilograms?|kg|grams?|g|"
+    r"liters?|litres?|ml|gallons?|gal|quarts?|qt|pints?|pt|"
+    r"cups?|tsp|tbsp|teaspoons?|tablespoons?|pkg|packages?)\b",
+    re.IGNORECASE,
+)
+_STATS_RE = re.compile(r"\b(OG|FG|IBU|ABV|SRM)\b")
+_PROCESS_WORDS = (
+    "mash", "sparge", "boil", "knockout", "pitch", "ferment",
+    "package", "prime", "steep", "chill", "dry hop",
+)
+_MIN_RECIPE_CHARS = 200
+
+
+def looks_like_recipe(text: str) -> bool:
+    """True when the message looks like a pasted recipe, not a question."""
+    if not text or len(text.strip()) < _MIN_RECIPE_CHARS:
+        return False
+    lowered = text.lower()
+    signals = 0
+    if len(set(_UNIT_AMOUNT_RE.findall(text))) >= 2:
+        signals += 1
+    if _STATS_RE.search(text):
+        signals += 1
+    if sum(1 for word in _PROCESS_WORDS if word in lowered) >= 2:
+        signals += 1
+    return signals >= 2
+
+
+# ------------------------------------------------------------- rendering ---
 def _short_date(iso: str | None) -> str:
     if not iso:
         return ""
@@ -97,16 +133,8 @@ def _short_date(iso: str | None) -> str:
 
 
 def _fmt_num(value) -> str:
-    """425.0 -> '425'; 3.2 -> '3.2' — compact numbers for the prompt."""
-    if value is None:
-        return ""
-    try:
-        number = float(value)
-    except (TypeError, ValueError):
-        return str(value)
-    if number.is_integer():
-        return str(int(number))
-    return f"{number:g}"
+    """Compact number formatting (delegates to render.fmt_num)."""
+    return render.fmt_num(value)
 
 
 def _fmt_amount(amount: float | None, unit: str | None) -> str:
