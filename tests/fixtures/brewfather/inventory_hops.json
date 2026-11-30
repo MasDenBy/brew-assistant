@@ -1,0 +1,38 @@
+[
+  {
+    "_id": "inv_citra_001",
+    "name": "Citra (US)",
+    "alpha": 12.0,
+    "amount": 0,
+    "use": "Boil",
+    "type": "Pellet",
+    "origin": "US",
+    "supplier": "Yakima Farmer",
+    "inventory": 425,
+    "updatedAt": "2026-11-18T20:41:10.000Z"
+  },
+  {
+    "_id": "inv_cascade_002",
+    "name": "Cascade",
+    "alpha": 6.4,
+    "amount": 0,
+    "use": "Boil",
+    "type": "Pellet",
+    "origin": "US",
+    "supplier": null,
+    "inventory": null,
+    "updatedAt": "2026-11-18T20:41:10.000Z"
+  },
+  {
+    "_id": "inv_saaz_003",
+    "name": "Saaz",
+    "alpha": 3.5,
+    "amount": 0,
+    "use": "Boil",
+    "type": "Pellet",
+    "origin": "CZ",
+    "supplier": "Hop Union",
+    "inventory": 90,
+    "updatedAt": "2026-10-02T07:15:00.000Z"
+  }
+]

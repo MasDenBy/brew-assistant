@@ -1,0 +1,26 @@
+[
+  {
+    "_id": "inv_irish_moss_001",
+    "name": "Irish Moss",
+    "type": "Fining",
+    "use": "Boil",
+    "time": 10,
+    "timeUnit": "min",
+    "amount": 0,
+    "unit": "tsp",
+    "inventory": 5,
+    "updatedAt": "2026-09-28T16:05:00.000Z"
+  },
+  {
+    "_id": "inv_cacl2_002",
+    "name": "Calcium Chloride",
+    "type": "Water Agent",
+    "use": "Mash",
+    "time": 0,
+    "timeUnit": null,
+    "amount": 0,
+    "unit": "g",
+    "inventory": 200,
+    "updatedAt": "2026-09-28T16:05:00.000Z"
+  }
+]

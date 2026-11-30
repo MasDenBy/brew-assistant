@@ -1,0 +1,28 @@
+[
+  {
+    "_id": "inv_us05_001",
+    "name": "US-05",
+    "type": "Ale",
+    "form": "Dry",
+    "amount": 0,
+    "unit": "pkg",
+    "laboratory": "Fermentis",
+    "productId": "SafAle US-05",
+    "attenuation": 81.0,
+    "inventory": 2,
+    "updatedAt": "2026-11-21T08:30:00.000Z"
+  },
+  {
+    "_id": "inv_t58_002",
+    "name": "T-58",
+    "type": "Ale",
+    "form": "Dry",
+    "amount": 0,
+    "unit": "pkg",
+    "laboratory": "Fermentis",
+    "productId": "SafAle T-58",
+    "attenuation": 75.0,
+    "inventory": null,
+    "updatedAt": "2026-11-21T08:30:00.000Z"
+  }
+]

@@ -1,0 +1,5 @@
+{
+  "status": 429,
+  "headers": { "Retry-After": "12" },
+  "body": "Too Many Requests"
+}

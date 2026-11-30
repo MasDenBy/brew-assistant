@@ -9,6 +9,11 @@ Keyword syntax (expected_keywords column):
 Run:
     .venv\\Scripts\\python.exe tests\\run_eval.py
     .venv\\Scripts\\python.exe tests\\run_eval.py --retrieval-only  # no LLM
+    .venv\\Scripts\\python.exe tests\\run_eval.py --personal  # Brewfather rows (needs a synced local DB)
+    .venv\\Scripts\\python.exe tests\\run_eval.py --intake    # text-intake rows (no Brewfather needed)
+
+The opt-in files (eval_personal.csv / eval_intake.csv) use the same columns
+and writer as eval_questions.csv; the normal run is untouched by them.
 
 Numbered citations [N] refer to the Nth retrieved document (format_context
 numbers the prompt's context blocks 1..k in retrieval order, and the UI's
@@ -32,8 +37,11 @@ sys.path.insert(0, str(ROOT))
 from rag import ask, get_retrieved_sources  # noqa: E402
 
 CSV_PATH = ROOT / "tests" / "eval_questions.csv"
+PERSONAL_CSV_PATH = ROOT / "tests" / "eval_personal.csv"
+INTAKE_CSV_PATH = ROOT / "tests" / "eval_intake.csv"
 CONVERSATION_PATH = ROOT / "tests" / "eval_conversations.csv"
 EXCERPT_LEN = 350
+EVAL_FIELDS = ["question", "expected_keywords", "actual_excerpt", "pass_fail", "notes"]
 
 # One marker may list several documents, e.g. "[2]" or "[1, 2]"; a marker
 # never contains "[source: ...]" text, so bracketed words are ignored.
@@ -174,6 +182,87 @@ def _run_multi_turn(rows: list[dict], results: list, citation_totals: dict) -> N
         print(printed)
 
 
+def _run_intake(rows: list[dict], results: list) -> None:
+    """Text-intake rows: extract + deterministic plan (no Brewfather).
+
+    The 'question' cell holds the pasted recipe text; the scored answer is
+    the proposed plan plus the missing/not-stated list (plan §15.2).
+    """
+    from config import load_config
+    from personal import extract
+    from personal.extract import ExtractError
+    from personal.plan import render_plan
+
+    cfg = load_config()
+    for i, row in enumerate(rows, 1):
+        print(f"[intake {i}/{len(rows)}] {row['question'][:60]}...")
+        try:
+            spec = extract.extract_recipe(row["question"], cfg=cfg)
+            answer = (
+                render_plan(spec)
+                + "\n\nmissing/not stated: "
+                + ("; ".join(spec["missing_fields"]) or "none")
+            )
+        except ExtractError as exc:
+            answer = f"EXTRACTION FAILED: {exc}"
+        row["actual_excerpt"] = " ".join(answer.split())[:EXCERPT_LEN]
+        verdict = score(answer, row["expected_keywords"])
+        row["pass_fail"] = verdict if verdict else "MANUAL"
+        results.append(verdict)
+        print(f"    -> {row['pass_fail']}: {row['actual_excerpt'][:120]}...")
+
+
+def _run_personal(rows: list[dict], results: list) -> None:
+    """Brewfather rows: chat questions answered from the synced local DB.
+
+    Personal context is prefetched exactly like the chat path does
+    (prefetch.build) and passed into ask(); no sync is triggered and the
+    network is never touched.
+    """
+    from personal import prefetch
+
+    for i, row in enumerate(rows, 1):
+        q = row["question"]
+        print(f"[{i}/{len(rows)}] {q}")
+        context = prefetch.build(q)
+        if context is None:
+            row["actual_excerpt"] = "SKIPPED: no personal context prefetched"
+            row["pass_fail"] = "FAIL"
+            results.append("FAIL")
+            print("    -> FAIL: prefetch produced no personal context")
+            continue
+        answer, _sources = ask(q, personal_text=context.text)
+        row["actual_excerpt"] = " ".join(answer.split())[:EXCERPT_LEN]
+        verdict = score(answer, row["expected_keywords"])
+        row["pass_fail"] = verdict if verdict else "MANUAL"
+        results.append(verdict)
+        print(f"    -> {row['pass_fail']}: {row['actual_excerpt'][:120]}...")
+        print(f"    caption: {context.caption}")
+
+
+def _require_personal_ready() -> None:
+    """The --personal flag exits with a clear message when unusable."""
+    from config import brewfather_settings, load_config
+    from personal import db
+
+    settings = brewfather_settings(load_config())
+    if not settings["enabled"]:
+        print("--personal requires integrations.brewfather.enabled: true in config.yaml")
+        raise SystemExit(2)
+    try:
+        with db.connect() as conn:
+            rows = conn.execute(
+                "SELECT (SELECT COUNT(*) FROM recipes WHERE deleted_at IS NULL)"
+                " + (SELECT COUNT(*) FROM inventory_items WHERE deleted_at IS NULL)"
+            ).fetchone()[0]
+    except FileNotFoundError:
+        rows = 0
+    if not rows:
+        print("--personal requires synced data: run the sidebar 'Sync now' or "
+              "python -m integrations.brewfather.sync_cli first")
+        raise SystemExit(2)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run the brewing eval questions.")
     parser.add_argument(
@@ -181,13 +270,30 @@ def main() -> None:
         action="store_true",
         help="print top-k (type, source) per question without calling the LLM",
     )
+    parser.add_argument(
+        "--personal", action="store_true",
+        help="run eval_personal.csv (Brewfather must be enabled and synced)",
+    )
+    parser.add_argument(
+        "--intake", action="store_true",
+        help="run eval_intake.csv (text intake; no Brewfather needed)",
+    )
     args = parser.parse_args()
+    if args.personal and args.intake:
+        parser.error("--personal and --intake are mutually exclusive")
 
-    with open(CSV_PATH, newline="", encoding="utf-8") as f:
+    csv_path = CSV_PATH
+    if args.personal:
+        csv_path = PERSONAL_CSV_PATH
+        _require_personal_ready()
+    elif args.intake:
+        csv_path = INTAKE_CSV_PATH
+
+    with open(csv_path, newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
 
     conversation_rows = []
-    if CONVERSATION_PATH.exists():
+    if not args.personal and not args.intake and CONVERSATION_PATH.exists():
         with open(CONVERSATION_PATH, newline="", encoding="utf-8") as f:
             conversation_rows = list(csv.DictReader(f))
 
@@ -200,14 +306,16 @@ def main() -> None:
 
     results: list = []
     citation_totals = {"OK": 0, "INVALID": 0}
-    _run_single_turn(rows, results, citation_totals)
-    _run_multi_turn(conversation_rows, results, citation_totals)
+    if args.intake:
+        _run_intake(rows, results)
+    elif args.personal:
+        _run_personal(rows, results)
+    else:
+        _run_single_turn(rows, results, citation_totals)
+        _run_multi_turn(conversation_rows, results, citation_totals)
 
-    with open(CSV_PATH, "w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(
-            f,
-            fieldnames=["question", "expected_keywords", "actual_excerpt", "pass_fail", "notes"],
-        )
+    with open(csv_path, "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=EVAL_FIELDS)
         writer.writeheader()
         writer.writerows(rows)
 

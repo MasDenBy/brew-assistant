@@ -185,6 +185,12 @@ RAG tuning (not model fine-tuning in MVP):
 - Off-flavor troubleshooting
 - Fine-tuning experiment
 
+### Personal brewer data & Brewfather (decided + implemented 2026-11)
+The assistant knows the user's own inventory and recipes through an optional
+Brewfather sync (local SQLite; create-only write-back; the model never
+writes). Design + decisions: `PERSONAL_DATA_PLAN.md`; implementation map:
+`PERSONAL_DATA_IMPLEMENTATION_PLAN.md`; conventions: `AGENTS.md` §6.5.
+
 ---
 
 ## 10. Immediate Next Steps

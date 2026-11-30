@@ -233,6 +233,74 @@ phrase) next to a populated sources panel. Two causes, both fixed:
 
 ---
 
+### 6.5 Personal brewer data & Brewfather (implemented 2026-11-29)
+
+Design: `PERSONAL_DATA_PLAN.md` (authoritative for scope/architecture);
+implementation: `PERSONAL_DATA_IMPLEMENTATION_PLAN.md`. Optional integration —
+public chat works unchanged with `integrations.brewfather.enabled: false`
+(the shipped default).
+
+State:
+- Local store: `user_data/brew.db` (gitignored, WAL, `personal/db.py` +
+  `personal/repository.py`). Synced recipes + derived ingredient rows +
+  inventory, `sync_state`/`sync_runs`, `ingredient_aliases`, `recipe_drafts`,
+  `write_audit`. Soft deletes; a failed sync pass touches nothing.
+- Sync: `integrations/brewfather/` — allowlisted client (the only non-GET is
+  `POST /recipes`, and only with `allow_writes: true`), mapper, provider
+  (TTL + per-resource transactions + soft delete), subprocess CLI
+  (`python -m integrations.brewfather.sync_cli [--force]`). Credentials in
+  env/.env (`BREWFATHER_USER_ID`/`BREWFATHER_API_KEY`), never in git/config.
+- Chat: `personal/prefetch.py` classifies the question (keyword sets + last 3
+  user turns) → inventory | recipe_lookup | stock_check | create; the
+  rendered context is `<user_data>`-wrapped (citation-shaped brackets
+  neutralized, `personal/render.py`), capped by
+  `agent.personal_context_max_chars`; public top_k drops to
+  `agent.personal_top_k_cut` while personal data is present.
+- Prompt: `rag.PERSONAL_DATA_RULES` appended ONLY when personal data exists —
+  no personal text → the message list is byte-identical to the old prompt
+  (asserted by tests/test_personal_prompt.py). Personal facts never get [N];
+  missing items are "not tracked in Brewfather", never "0 g".
+- Tools: `agent/capabilities.py` (POST /api/show probe; explicit
+  `models.<name>.supports_tools` override wins) + `agent/tools.py` (exactly
+  three READ-ONLY tools: search_my_data, get_my_recipe, check_recipe_stock)
+  + `agent/loop.py` (bounded by `agent.max_tool_steps`; two invalid calls in
+  a row degrade the session). No write/sync/create tool exists.
+- Intake: paste (chat or Import view) → `personal/extract.py` (one LLM call,
+  strict JSON, one repair retry; grounded-only, missing stays null,
+  suggestions separate) → `personal/units.py` (deterministic metric
+  conversion, originals kept, household units raw+flagged) →
+  `personal/plan.py` (deterministic plan; gaps read "not stated") →
+  `ui/import_tab.py` review form. Chat paste: proposal + "Review draft";
+  the DB draft is created only when the user opens the review.
+- Write-back: create-only. Preview → checkbox → ONE `POST /v2/recipes` →
+  `write_audit` (hash only) → id shown. 'pending' claim guards double
+  submit; a failed POST keeps the draft. No PATCH/PUT/DELETE path exists
+  (AST test). No equipment anywhere (out of scope, like batches).
+- Matching: `personal/matching.py` — normalize → alias → token-subset (only
+  over provenance words) → difflib ≥ 0.88 with a distinctive token; else
+  unmatched (never a guess). Aliases are learned only via explicit UI
+  confirm. Stock coverage `personal/stock.py`: covered/short/untracked/
+  unit_mismatch; lots sum with the alpha spread flagged; "what can I brew"
+  ranks by gaps.
+
+Tests (offline, no network/LLM): tests/test_personal_db.py,
+test_brewfather_client.py (client+provider over a fake transport),
+test_brewfather_mapper.py, test_personal_prefetch.py, test_personal_prompt.py
+(disabled-mode byte-identity gate), test_model_capabilities.py,
+test_agent_tools.py, test_ingredient_matching.py, test_stock_check.py,
+test_unit_conversion.py, test_process_plan.py, test_recipe_detection.py,
+test_recipe_draft.py, test_recipe_text_intake.py, test_write_invariant.py.
+Eval: `tests/run_eval.py --personal` (needs enabled + synced DB; MANUAL rows)
+and `--intake` (runs live extraction; no Brewfather needed). Regression gate:
+with the integration disabled the whole existing suite behaves unchanged.
+
+Invariants (all enforced in code + tests): no update/delete of Brewfather
+data; the model cannot write; no network in the chat path; no personal data
+in Chroma; no secrets in logs/DB; Brewfather optional; clear-personal-data
+drops synced tables + aliases + drafts (audit kept by default).
+
+---
+
 ## 7. Recommended Immediate Next Steps
 
 1. Install Ollama and pull a 7B model (e.g., `llama3.1:8b` or `qwen2.5:7b`) to verify it runs on the RTX 3060.

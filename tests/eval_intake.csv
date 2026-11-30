@@ -1,0 +1,30 @@
+question,expected_keywords,actual_excerpt,pass_fail,notes
+"Figgy Winter Aler
+
+From the club recipe swap; brew it in autumn so it is ready by the first frost. Single infusion mash, long boil, and roasted figs in the fermenter.
+
+5 gallons/19 L; OG = 1.071; FG = 1.014; IBU = 21; ABV = 7.5
+
+Ingredients:
+7.7 lbs. (3.5 kg) Maris Otter pale malt
+1.1 lbs. (0.5 kg) crystal malt (80 L)
+1 lb. (454 g) amber dry malt extract
+2 lbs. (907 g) fresh figs, quartered and roasted
+1.5 AAU Fuggle hops (60 min.) (0.42 oz. of 4.0% alpha) (12 g)
+0.5 oz. (14 g) East Kent Goldings hops (alpha 5.0%) at knockout
+Wyeast 1762, White Labs WLP540, or SafAle T-58 yeast
+3/4 cup corn sugar for priming
+
+Quarter the figs, roast them at 400 F (204 C) for 20 minutes, and set them aside. Mash the grains at 151 F (66 C) for 90 minutes. Sparge to collect 6.5 gallons (24.6 L) of wort. Bring to a boil; add the Fuggle hops at the start of the 90-minute boil. At knockout, turn off the heat and steep the East Kent Goldings for 15 minutes. Chill the wort to 66 F (19 C), transfer to the fermenter, and pitch the yeast. Ferment at 66 F (19 C) for one week, then add the roasted figs. Two weeks later, rack to secondary. Prime with the corn sugar, bottle or keg, and condition for a month.",Mash;Boil;Ferment;Package;not stated;Wyeast 1762|WLP540|T-58,"1. Prepare — Source: From the club recipe swap; brew it in autumn so it is ready by the first frost. 2. Mash — single infusion, 66.11 °C, 90 min 3. Sparge — 24.6052 L 4. Boil — 90 min 5. Knockout/chill — steep the East Kent Goldings for 15 minutes 6. Ferment — 18.89 °C, 28 days, yeast (choose one): Wyeast 1762 / White Labs WLP540 / SafAle T-58 yeas",PASS,"Intake eval (no Brewfather needed): magazine-style prose recipe -> proposed plan in stage order, missing values flagged (style not stated), original units retained, alternative yeasts stay options, no invented numbers, no write"
+"19 L batch. OG 1.052, FG 1.010, about 35 IBU, 5.4% ABV. 60-minute boil, 72% efficiency.
+
+Grains:
+4.2 kg pale malt
+0.25 kg Carapils
+
+Hops:
+25 g Magnum (12% alpha) at 60 min
+30 g Saaz at 10 min
+30 g Saaz at 0 min (knockout)
+
+Single infusion mash at 65 C for 60 minutes, mash out at 76 C. Ferment at 18-20 C with one packet of dry ale yeast (SafAle US-05). After primary, dry hop with 30 g Saaz for 3 days. Bottle with 110 g table sugar.",Mash;Boil;Ferment;Package;name: not stated;style: not stated;US-05,"1. Prepare — not stated 2. Mash — single infusion, 65 °C, 60 min 3. Sparge — not stated 4. Boil — 60 min 5. Knockout/chill — 30 g Saaz at 0 min (knockout) 6. Ferment — 18 °C, yeast: SafAle US-05 7. Package — priming: table sugar Notes from the recipe (steps that do not fit a stage): - Single infusion mash at 65 C for 60 minutes, mash out at 76 C. -",PASS,"Intake eval: metric fixture with no name/style -> name and style flagged as not stated, plan in stage order, dry hop 3 days preserved"
