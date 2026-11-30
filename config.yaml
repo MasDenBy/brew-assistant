@@ -51,7 +51,7 @@ user_db: user_data/brew.db
 # plus recipes.write for recipe creation; never *.delete or inventory.write.
 integrations:
   brewfather:
-    enabled: false
+    enabled: true
     base_url: https://api.brewfather.app/v2
     user_id_env: BREWFATHER_USER_ID
     api_key_env: BREWFATHER_API_KEY
