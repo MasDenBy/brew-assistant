@@ -412,8 +412,8 @@ def _convert(spec: dict) -> dict:
         for line in spec.get(kind) or []:
             if line.get("amount") is None:
                 continue  # already raw/flagged; the review form handles it
-            amount, out_unit, converted = units.convert_amount(
-                float(line["amount"]), line.get("unit"))
+            amount, out_unit, converted = units.convert_ingredient_amount(
+                float(line["amount"]), line.get("unit"), kind)
             if converted:
                 line["original"] = line.get("original") or \
                     f"{line['amount']} {line.get('unit') or ''}".strip()

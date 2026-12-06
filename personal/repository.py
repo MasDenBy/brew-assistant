@@ -239,7 +239,7 @@ def create_draft(
 
 def update_draft(conn: sqlite3.Connection, draft_id: int, **fields) -> None:
     """Patch editable draft fields; unknown keys are rejected, not ignored."""
-    allowed = {"status", "spec", "validation", "brewfather_id", "error"}
+    allowed = {"status", "spec", "validation", "ops_log", "brewfather_id", "error"}
     unknown = set(fields) - allowed
     if unknown:
         raise ValueError(f"unknown draft fields: {sorted(unknown)}")
@@ -253,6 +253,9 @@ def update_draft(conn: sqlite3.Connection, draft_id: int, **fields) -> None:
     if "validation" in fields:
         columns.append("validation_json")
         values.append(json.dumps(fields["validation"]))
+    if "ops_log" in fields:
+        columns.append("ops_log")
+        values.append(json.dumps(fields["ops_log"]))
     for name, column in (("status", "status"), ("brewfather_id", "brewfather_id"),
                          ("error", "error")):
         if name in fields:

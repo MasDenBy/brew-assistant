@@ -41,6 +41,27 @@ INVENTORY_WORDS = (
     "on hand", "what hops do i have", "what yeasts do i have",
     "what malts do i have", "what malt do i have", "how much",
 )
+IMPORT_ASK_WORDS = (
+    "import", "add this recipe", "make a draft", "draft this",
+    "start a draft", "what do i need", "check my stock", "can i brew this",
+    "help me brew this", "i want to brew this",
+)
+
+
+def import_ask(text: str) -> bool:
+    """True only for an explicit recipe-import/stock/brew request.
+
+    This examines the CURRENT message, not expanded dialogue history. Routing
+    with `looks_like_recipe`, active drafts, and `classify(...) == "create"`
+    belongs to the chat caller. Punctuation is normalized to spaces and
+    phrases match whole tokens, so "important" is not an import request.
+    """
+    q = " ".join((text or "").lower().split())
+    q = " ".join(re.sub(r"[^\w]+", " ", q).split())
+    if not q:
+        return False
+    padded = f" {q} "
+    return any(f" {phrase} " in padded for phrase in IMPORT_ASK_WORDS)
 
 
 def classify(text: str) -> str | None:

@@ -22,7 +22,7 @@ from pathlib import Path
 
 from config import load_config
 
-SCHEMA_VERSION = "1"
+SCHEMA_VERSION = "2"
 
 # `user_data/` is gitignored (plan §14); the path itself is resolved by
 # config.py like every other path in config.yaml.
@@ -149,6 +149,7 @@ CREATE TABLE IF NOT EXISTS recipe_drafts(
   source_text TEXT,
   spec_json TEXT NOT NULL,
   validation_json TEXT,
+  ops_log TEXT,                                     -- JSON list of validated chat edits
   brewfather_id TEXT,
   error TEXT
 );
@@ -215,11 +216,19 @@ def connect(db_path: str | Path | None = None, create: bool = False):
 
 
 def init_db(conn: sqlite3.Connection) -> None:
-    """Create the schema if absent and stamp the schema version (idempotent)."""
+    """Create/upgrade the schema idempotently and stamp its current version."""
     conn.executescript(_SCHEMA)
+    # CREATE TABLE IF NOT EXISTS does not add columns to an existing table.
+    # Keep this additive migration here so every setup/import/edit entry point
+    # can upgrade a pre-ops_log database without losing its drafts.
+    draft_columns = {
+        row["name"] for row in conn.execute("PRAGMA table_info(recipe_drafts)")
+    }
+    if "ops_log" not in draft_columns:
+        conn.execute("ALTER TABLE recipe_drafts ADD COLUMN ops_log TEXT")
     conn.execute(
         "INSERT INTO meta(key, value) VALUES('schema_version', ?) "
-        "ON CONFLICT(key) DO NOTHING",
+        "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
         (SCHEMA_VERSION,),
     )
 

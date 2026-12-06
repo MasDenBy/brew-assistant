@@ -410,16 +410,24 @@ def test_expand_resources() -> None:
 # --------------------------------------------------------------- the CLI ---
 
 def test_cli_disabled_and_credential_states() -> None:
-    # real config.yaml ships with enabled: false -> one JSON line, exit 3
-    buffer = io.StringIO()
-    with contextlib.redirect_stdout(buffer):
-        code = sync_cli.main([])
-    payload = json.loads(buffer.getvalue())
-    assert code == 3
-    assert payload["status"] == "disabled"
+    # Force the disabled state instead of depending on the developer's config.
+    original_settings = sync_cli.brewfather_settings
+    def fake_disabled(_cfg):
+        settings = original_settings(_cfg)
+        settings["enabled"] = False
+        return settings
+    sync_cli.brewfather_settings = fake_disabled
+    try:
+        buffer = io.StringIO()
+        with contextlib.redirect_stdout(buffer):
+            code = sync_cli.main([])
+        payload = json.loads(buffer.getvalue())
+        assert code == 3
+        assert payload["status"] == "disabled"
+    finally:
+        sync_cli.brewfather_settings = original_settings
 
     # enabled but no credentials -> exit 4 (no crash, no traceback on stdout)
-    original_settings = sync_cli.brewfather_settings
     def fake_settings(_cfg):
         settings = original_settings(_cfg)
         settings["enabled"] = True
