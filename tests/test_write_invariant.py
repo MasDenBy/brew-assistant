@@ -10,6 +10,8 @@ Covers:
   draft is a no-op; the 'pending' claim blocks a concurrent second click;
   a failed POST releases the claim, keeps the draft, and records the audit;
   success marks created + writes one audit row (hash only)
+- edit_draft is the sole model-write exception: validated local draft rows
+  only, with no Brewfather/HTTP import and no remote write-audit side effect
 
 Run: .venv\\Scripts\\python.exe tests\\test_write_invariant.py
 """
@@ -215,6 +217,32 @@ def test_double_submit_and_failure(tmp: Path) -> None:
     assert ok is True and "bf_new_123" in message
 
 
+def test_edit_draft_exception_is_local_only() -> None:
+    from agent import tools as agent_tools
+    assert set(agent_tools.TOOL_NAMES) == {
+        "search_my_data", "get_my_recipe", "check_recipe_stock", "edit_draft",
+    }
+    assert "edit_draft" not in {
+        schema["function"]["name"] for schema in agent_tools.READ_TOOL_SCHEMAS
+    }
+    for file in (ROOT / "agent" / "tools.py", ROOT / "personal" / "draft_ops.py"):
+        tree = ast.parse(file.read_text(encoding="utf-8"), filename=str(file))
+        imported = []
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                imported.extend(alias.name for alias in node.names)
+            elif isinstance(node, ast.ImportFrom):
+                imported.append(node.module or "")
+        assert not any(
+            name.startswith(("requests", "integrations.brewfather", "httpx", "urllib"))
+            for name in imported
+        ), (file, imported)
+    source = (ROOT / "agent" / "tools.py").read_text(encoding="utf-8")
+    assert "repository.update_draft(" in source  # local recipe_drafts row only
+    assert "repository.record_write(" not in source
+    assert "create_draft_in_brewfather(" not in source
+
+
 def test_personal_modules_stay_off_chroma() -> None:
     """No embedding/vector imports in personal/ or agent/ (plan §7
     invariants): personal records are relational, never embedded, and
@@ -256,6 +284,8 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as t:
         test_double_submit_and_failure(Path(t))
     print("PASS: pending claim blocks concurrent confirm; failed POST is recoverable")
+    test_edit_draft_exception_is_local_only()
+    print("PASS: edit_draft sole model-write exception is local-only; no HTTP/Brewfather/audit path")
     test_personal_modules_stay_off_chroma()
     print("PASS: personal/agent modules never touch embeddings; user_data/ is not ingested")
 

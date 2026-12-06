@@ -4,7 +4,8 @@
     for step in range(max_tool_steps):
         response = llm.bind_tools(TOOL_SCHEMAS).invoke(messages)
         if no tool calls: break
-        execute the read-only tools; append their outputs as ToolMessages
+        execute personal-read tools (plus active local-draft edits in import
+        mode); append their outputs as ToolMessages
     final answer = stream over the finished message list
 
 - Tool support is detected, not assumed (agent/capabilities): a model
@@ -12,10 +13,12 @@
   visible UI warning.
 - `agent.tools: on|auto|off` — `on` forces the tool path even when the
   probe is unknown (user override); `off` never binds tools.
-- Two consecutive steps with only invalid calls degrade the session to
+- Two consecutive steps containing an invalid call degrade the session to
   prefetch-only (the caller shows a one-line caption).
 - Tool outputs are wrapped as untrusted user data; tool errors are text.
-  Nothing here ever writes: the tool set is read-only by construction.
+  Remote data is read-only by construction. The sole write exception is a
+  validated edit to the server-selected active local draft; no draft id is
+  exposed in the model schema and no remote-write tool exists.
 """
 from __future__ import annotations
 
@@ -37,6 +40,7 @@ class LoopResult:
     events: list[str] = field(default_factory=list)  # UI status lines
     degraded: bool = False              # tools disabled after invalid calls
     tools_used: bool = False
+    changes: list[str] = field(default_factory=list)  # applied local-draft echoes
 
 
 def _tools_config(cfg: dict) -> tuple[str, int]:
@@ -74,6 +78,7 @@ def run(
     personal_text: str | None,
     already_degraded: bool = False,
     cfg: dict | None = None,
+    draft_id: int | None = None,
 ) -> LoopResult:
     """Prepare messages, run the bounded tool loop, return the result.
 
@@ -106,9 +111,10 @@ def run(
         return result
 
     llm = _get_llm(model, temperature)
+    tool_schemas = tools.TOOL_SCHEMAS if draft_id is not None else tools.READ_TOOL_SCHEMAS
     invalid_streak = 0
     for _step in range(max_steps):
-        response = llm.bind_tools(tools.TOOL_SCHEMAS).invoke(messages)
+        response = llm.bind_tools(tool_schemas).invoke(messages)
         calls = list(getattr(response, "tool_calls", None) or [])
         if not calls:
             messages.append(response)
@@ -118,10 +124,16 @@ def run(
         step_valid = True
         for call in calls:
             name = call.get("name", "")
-            output = tools.execute(name, call.get("args"), db_path=db_path)
+            output = tools.execute(
+                name, call.get("args"), db_path=db_path, draft_id=draft_id
+            )
             if output.lstrip().startswith("<user_data>\nerror:"):
                 step_valid = False
             result.events.append(f"used tool: {name}")
+            change = tools.applied_change(output)
+            if change:
+                result.changes.append(change)
+                result.events.append(f"draft change: {change}")
             messages.append(ToolMessage(
                 content=output, tool_call_id=call.get("id") or name, name=name,
             ))
