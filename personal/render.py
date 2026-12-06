@@ -11,6 +11,7 @@ import re
 
 # [2] / [2, 3] / [ 2 ] — citation-shaped brackets only (digits, commas).
 _BRACKET_NUM_RE = re.compile(r"\[\s*(\d+(?:\s*[,;]\s*\d+)*)\s*\]")
+_USER_DATA_TAG_RE = re.compile(r"<\s*(/?)\s*user_data\s*>", re.IGNORECASE)
 
 TRUNCATION_MARK = "\n… (truncated)"
 
@@ -34,8 +35,12 @@ def neutralize_brackets(text: str) -> str:
 
 
 def wrap_user_data(text: str) -> str:
-    """Envelope personal values as untrusted data: neutralized + delimited."""
-    return f"<user_data>\n{neutralize_brackets(text).strip()}\n</user_data>"
+    """Envelope data without allowing pasted delimiter/citation lookalikes."""
+    safe = neutralize_brackets(text)
+    safe = _USER_DATA_TAG_RE.sub(
+        lambda match: f"&lt;{match.group(1)}user_data&gt;", safe
+    )
+    return f"<user_data>\n{safe.strip()}\n</user_data>"
 
 
 def truncate(text: str, limit: int) -> str:

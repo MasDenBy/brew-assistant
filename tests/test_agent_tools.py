@@ -1,17 +1,19 @@
 """Offline checks for the bounded tool loop (plan W4).
 
 Covers:
-- schema safety: exactly the three read-only task-level tools; flat string
-  args; no create/sync/delete/adjust/update tool exists anywhere
+- schema safety: three remote-read tools plus the active-local-draft edit
+  exception; flat string args; no remote create/sync/delete/adjust/write tool
 - tool execution against a seeded store: wrapped output, compact text,
   unknown tool/scope/bad args are structured error TEXT (never raised)
+- edit_draft: validated persisted add/update/remove/header edits, ops log,
+  created/pending/missing-draft guards, no inventory/audit/remote writes
 - missing DB: error text telling the user to sync, not a crash
 - loop: tool steps bounded by max_tool_steps; final message list carries the
-  tool outputs; prefetch-only path when the model does not advertise tools;
-  no tool binding when the integration is disabled; two consecutive invalid
-  steps degrade the session
+  tool outputs and deterministic edit echoes; edit schema only with an active
+  draft; prefetch-only when unsupported/disabled; invalid-call degradation
 Run: .venv\\Scripts\\python.exe tests\\test_agent_tools.py
 """
+import json
 import sys
 import tempfile
 from pathlib import Path
@@ -66,6 +68,25 @@ def seed(path: Path) -> None:
         repository.upsert_inventory_items(conn, "hops", HOPS)
 
 
+def draft_spec() -> dict:
+    return {
+        "name": "Chat IPA", "style": "American IPA", "type": "All Grain",
+        "batch_size_l": 19.0, "boil_time_min": 60.0, "efficiency_pct": 72.0,
+        "fermentables": [{"name": "Pale Ale", "amount": 5.0, "unit": "kg"}],
+        "hops": [{"name": "Cascade", "amount": 50.0, "unit": "g", "alpha": 6.0}],
+        "yeasts": [{"name": "US-05", "amount": 1.0, "unit": "pkg"}],
+        "miscs": [], "missing_fields": [],
+    }
+
+
+def seed_draft(path: Path, status: str = "draft") -> int:
+    with db.connect(path) as conn:
+        return repository.create_draft(
+            conn, source_kind="paste", source_ref=None, source_text="source",
+            spec=draft_spec(), status=status,
+        )
+
+
 def tool_call(name: str, args: dict, id: str = "call_1") -> AIMessage:
     return AIMessage(content="", tool_calls=[{"name": name, "args": args, "id": id}])
 
@@ -73,9 +94,15 @@ def tool_call(name: str, args: dict, id: str = "call_1") -> AIMessage:
 # ---------------------------------------------------------------- schemas ---
 
 def test_schema_safety() -> None:
-    assert len(tools.TOOL_SCHEMAS) == 3  # plan §9.5: 4-5 optimum; 3 task-level here
+    assert len(tools.READ_TOOL_SCHEMAS) == 3
+    assert len(tools.TOOL_SCHEMAS) == 4  # three reads + local-draft exception
     names = {s["function"]["name"] for s in tools.TOOL_SCHEMAS}
-    assert names == {"search_my_data", "get_my_recipe", "check_recipe_stock"}
+    assert names == {
+        "search_my_data", "get_my_recipe", "check_recipe_stock", "edit_draft",
+    }
+    assert "edit_draft" not in {
+        s["function"]["name"] for s in tools.READ_TOOL_SCHEMAS
+    }
     forbidden = ("create", "sync", "delete", "adjust", "update", "write", "patch")
     for schema in tools.TOOL_SCHEMAS:
         fn = schema["function"]
@@ -87,12 +114,18 @@ def test_schema_safety() -> None:
             if "enum" in prop:
                 assert all(isinstance(v, str) for v in prop["enum"])
             assert "properties" not in prop  # flat args, no nested objects
-        # required args only reference declared properties
         assert set(params.get("required", [])) <= set(params.get("properties", {}))
-    # required where it matters: names and scope
+        assert "draft_id" not in params.get("properties", {})  # server-owned identity
     for schema in tools.TOOL_SCHEMAS:
-        if schema["function"]["name"] != "search_my_data":
-            assert schema["function"]["parameters"]["required"] == ["name"]
+        name = schema["function"]["name"]
+        required = schema["function"]["parameters"]["required"]
+        if name in ("get_my_recipe", "check_recipe_stock"):
+            assert required == ["name"]
+        elif name == "edit_draft":
+            assert required == ["op"]
+    edit = tools.EDIT_DRAFT_SCHEMA["function"]["parameters"]["properties"]
+    assert edit["op"]["enum"] == ["set_header", "add_line", "update_line", "remove_line"]
+    assert edit["kind"]["enum"] == ["fermentables", "hops", "yeasts", "miscs"]
 
 
 # --------------------------------------------------------------- executor ---
@@ -102,7 +135,7 @@ def test_execute_inventory(tmp: Path) -> None:
     seed(path)
     out = tools.execute("search_my_data", {"scope": "inventory"}, db_path=path)
     assert out.startswith("<user_data>") and out.rstrip().endswith("</user_data>")
-    assert "Citra (US) (425 g" in out and "not tracked" not in out or True
+    assert "Citra (US) (425 g" in out and "not tracked" not in out
     # scoped search filters by name tokens
     out = tools.execute(
         "search_my_data", {"scope": "inventory", "query": "citra"}, db_path=path)
@@ -134,10 +167,80 @@ def test_execute_recipes_and_errors(tmp: Path) -> None:
     # a missing DB is text ("sync first"), not a crash
     out = tools.execute("get_my_recipe", {"name": "x"}, db_path=tmp / "none.db")
     assert "error:" in out and "sync" in out
-    # nothing here ever hard-deletes or writes: execute is read-only
+    # these read tools never hard-delete or modify synced records
     with db.connect(path) as conn:
         assert conn.execute("SELECT COUNT(*) FROM recipes").fetchone()[0] == 1
         assert conn.execute("SELECT COUNT(*) FROM inventory_items").fetchone()[0] == 1
+
+
+def test_execute_edit_draft_persists_validated_changes(tmp: Path) -> None:
+    path = tmp / "brew.db"
+    seed(path)
+    draft_id = seed_draft(path)
+    calls = [
+        ({"op": "set_header", "field": "name", "value": "Chat [2] IPA"}, "changed header name"),
+        ({"op": "add_line", "kind": "hops", "name": "Citra"}, "added hops line: Citra"),
+        ({"op": "update_line", "kind": "hops", "name": "Citra",
+          "field": "amount", "value": "100 g"}, "100 g"),
+        ({"op": "remove_line", "kind": "hops", "name": "Cascade"}, "removed hops line: Cascade"),
+    ]
+    for args, expected in calls:
+        out = tools.execute("edit_draft", args, db_path=path, draft_id=draft_id)
+        assert out.startswith("<user_data>\nchange: "), out
+        assert expected in out and "draft:" in out
+        assert tools.applied_change(out)
+    assert "[2]" not in out  # tool output neutralizes citation-shaped user text
+    with db.connect(path) as conn:
+        row = repository.get_draft(conn, draft_id)
+        spec = json.loads(row["spec_json"])
+        ops = json.loads(row["ops_log"])
+        assert spec["name"] == "Chat [2] IPA"
+        assert [(line["name"], line["amount"], line["unit"]) for line in spec["hops"]] == [
+            ("Citra", 100.0, "g"),
+        ]
+        assert row["status"] == "validated" and len(ops) == 4
+        assert [entry["op"] for entry in ops] == [
+            "set_header", "add_line", "update_line", "remove_line",
+        ]
+        # Local draft edits do not touch synced data or the remote-write audit.
+        assert conn.execute("SELECT COUNT(*) FROM recipes").fetchone()[0] == 1
+        assert conn.execute("SELECT COUNT(*) FROM inventory_items").fetchone()[0] == 1
+        assert conn.execute("SELECT COUNT(*) FROM write_audit").fetchone()[0] == 0
+        before_spec, before_log = row["spec_json"], row["ops_log"]
+    out = tools.execute(
+        "edit_draft", {"op": "update_line", "kind": "hops", "name": "Missing",
+                       "field": "amount", "value": "1 g"},
+        db_path=path, draft_id=draft_id,
+    )
+    assert out.startswith("<user_data>\nerror:") and "Citra" in out
+    with db.connect(path) as conn:
+        row = repository.get_draft(conn, draft_id)
+        assert row["spec_json"] == before_spec and row["ops_log"] == before_log
+
+
+def test_execute_edit_draft_guards(tmp: Path) -> None:
+    path = tmp / "brew.db"
+    seed(path)
+    draft_id = seed_draft(path, status="validated")
+    args = {"op": "set_header", "field": "name", "value": "Changed"}
+    out = tools.execute("edit_draft", args, db_path=path)
+    assert "error: no active local draft" in out
+    out = tools.execute("edit_draft", args, db_path=path, draft_id=999)
+    assert "error: active draft not found" in out
+    with db.connect(path) as conn:
+        original = repository.get_draft(conn, draft_id)["spec_json"]
+        repository.update_draft(conn, draft_id, status="created", brewfather_id="bf_1")
+    out = tools.execute("edit_draft", args, db_path=path, draft_id=draft_id)
+    assert "already created" in out
+    with db.connect(path) as conn:
+        repository.update_draft(conn, draft_id, status="validated", brewfather_id="pending")
+    out = tools.execute("edit_draft", args, db_path=path, draft_id=draft_id)
+    assert "in progress" in out
+    with db.connect(path) as conn:
+        row = repository.get_draft(conn, draft_id)
+        assert row["spec_json"] == original and row["ops_log"] is None
+    out = tools.execute("edit_draft", args, db_path=tmp / "missing.db", draft_id=draft_id)
+    assert "error:" in out and "sync" in out
 
 
 # ------------------------------------------------------------------- loop ---
@@ -194,6 +297,12 @@ def test_loop_runs_tools_then_stops(tmp: Path) -> None:
         loop._get_llm = original
     assert result.tools_used is True and result.degraded is False
     assert len(fake.bound) == 2  # one bind per model step; the final stream binds nothing
+    assert all(
+        {s["function"]["name"] for s in schemas} == {
+            "search_my_data", "get_my_recipe", "check_recipe_stock",
+        }
+        for schemas in fake.bound
+    )  # edit_draft is not exposed outside import mode
     tool_messages = [m for m in result.messages if isinstance(m, ToolMessage)]
     assert len(tool_messages) == 1
     assert "Citra (US)" in tool_messages[0].content
@@ -260,15 +369,82 @@ def test_loop_degrades_after_invalid_calls(tmp: Path) -> None:
     assert any("tools disabled" in e for e in next_result.events)
 
 
+def test_loop_scripted_draft_edits_and_echoes(tmp: Path) -> None:
+    path = tmp / "brew.db"
+    seed(path)
+    draft_id = seed_draft(path)
+    cfg = dict(ENABLED_CFG, user_db=str(path), models={"m:1": {"supports_tools": True}})
+    fake = FakeLLM([
+        tool_call("edit_draft", {"op": "add_line", "kind": "hops", "name": "Citra"}, "e1"),
+        tool_call("edit_draft", {"op": "update_line", "kind": "hops", "name": "Citra",
+                                 "field": "amount", "value": "100 g"}, "e2"),
+        tool_call("edit_draft", {"op": "remove_line", "kind": "hops", "name": "Cascade"}, "e3"),
+        AIMessage(content="final"),
+    ])
+    original = loop._get_llm
+    loop._get_llm = lambda m, t: fake
+    try:
+        result = loop.run("Use 100 g of Citra instead", [], docs=[], model="m:1",
+                          temperature=None, personal_text="<user_data>draft</user_data>",
+                          cfg=cfg, draft_id=draft_id)
+    finally:
+        loop._get_llm = original
+    assert result.tools_used and not result.degraded
+    assert len(result.changes) == 3
+    assert result.changes[0] == "added hops line: Citra (amount not stated)"
+    assert any("draft change:" in event for event in result.events)
+    tool_messages = [m for m in result.messages if isinstance(m, ToolMessage)]
+    assert len(tool_messages) == 3 and all("change:" in m.content for m in tool_messages)
+    assert all(
+        "edit_draft" in {s["function"]["name"] for s in schemas}
+        for schemas in fake.bound
+    )
+    with db.connect(path) as conn:
+        spec = json.loads(repository.get_draft(conn, draft_id)["spec_json"])
+        assert [(line["name"], line["amount"]) for line in spec["hops"]] == [("Citra", 100.0)]
+
+
+def test_loop_invalid_edits_degrade_without_mutation(tmp: Path) -> None:
+    path = tmp / "brew.db"
+    seed(path)
+    draft_id = seed_draft(path)
+    cfg = dict(ENABLED_CFG, user_db=str(path), models={"m:1": {"supports_tools": True}})
+    bad_args = {"op": "update_line", "kind": "hops", "name": "Cascade",
+                "field": "form", "value": "Dry"}
+    fake = FakeLLM([
+        tool_call("edit_draft", bad_args, "bad1"),
+        tool_call("edit_draft", bad_args, "bad2"),
+    ])
+    original = loop._get_llm
+    loop._get_llm = lambda m, t: fake
+    try:
+        result = loop.run("invalid edit", [], docs=[], model="m:1", temperature=None,
+                          personal_text="<user_data>draft</user_data>",
+                          cfg=cfg, draft_id=draft_id)
+    finally:
+        loop._get_llm = original
+    assert result.degraded and result.changes == []
+    with db.connect(path) as conn:
+        row = repository.get_draft(conn, draft_id)
+        assert json.loads(row["spec_json"]) == draft_spec()
+        assert row["ops_log"] is None
+
+
 def main() -> None:
     test_schema_safety()
-    print("PASS: exactly 3 read-only task-level tools, flat string args, no write tool")
+    print("PASS: 3 remote-read tools + validated local edit; flat args; no remote write tool")
     with tempfile.TemporaryDirectory() as t:
         test_execute_inventory(Path(t))
     print("PASS: inventory search returns wrapped compact text with amounts")
     with tempfile.TemporaryDirectory() as t:
         test_execute_recipes_and_errors(Path(t))
     print("PASS: recipe lookup/stock render; unknown tool/scope/args/missing DB are error text; read-only")
+    with tempfile.TemporaryDirectory() as t:
+        test_execute_edit_draft_persists_validated_changes(Path(t))
+    print("PASS: edit_draft persists add/update/remove/header edits + ops log without remote/audit changes")
+    with tempfile.TemporaryDirectory() as t:
+        test_execute_edit_draft_guards(Path(t))
+    print("PASS: edit_draft rejects missing/created/pending drafts and missing DB with error text")
     with tempfile.TemporaryDirectory() as t:
         test_loop_disabled_integration(Path(t))
     print("PASS: integration disabled -> no tool schemas bound")
@@ -284,6 +460,12 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as t:
         test_loop_degrades_after_invalid_calls(Path(t))
     print("PASS: two consecutive invalid steps degrade the session (write attempts included)")
+    with tempfile.TemporaryDirectory() as t:
+        test_loop_scripted_draft_edits_and_echoes(Path(t))
+    print("PASS: scripted add/update/remove edit the active draft and emit deterministic echoes")
+    with tempfile.TemporaryDirectory() as t:
+        test_loop_invalid_edits_degrade_without_mutation(Path(t))
+    print("PASS: repeated invalid edit steps degrade without changing spec or ops log")
 
 
 if __name__ == "__main__":

@@ -92,6 +92,7 @@ def test_inventory_rows() -> None:
     assert hops[0] == {
         "id": "inv_citra_001", "name": "Citra (US)", "amount": 425,
         "unit": "g", "alpha": 12.0, "supplier": "Yakima Farmer",
+        "origin": "US", "lab": None,
         "type": "Pellet", "updated_at": "2026-11-18T20:41:10.000Z",
         "raw_json": hops[0]["raw_json"],
     }
@@ -106,6 +107,7 @@ def test_inventory_rows() -> None:
 
     yeasts = mapper.inventory_rows(load("inventory_yeasts.json"), "yeasts")
     assert yeasts[0]["amount"] == 2 and yeasts[0]["unit"] == "pkg"
+    assert yeasts[0]["lab"] == "Fermentis"
     assert yeasts[1]["amount"] is None and yeasts[1]["unit"] == "pkg"
 
     miscs = mapper.inventory_rows(load("inventory_miscs.json"), "miscs")

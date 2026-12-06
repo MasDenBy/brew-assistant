@@ -12,6 +12,7 @@ Covers (PERSONAL_DATA_IMPLEMENTATION_PLAN.md W1):
 
 Run: .venv\\Scripts\\python.exe tests\\test_personal_db.py
 """
+import json
 import sys
 import tempfile
 from pathlib import Path
@@ -70,6 +71,10 @@ def test_schema_from_empty_and_wal(tmp: Path) -> None:
             r["name"] for r in conn.execute(
                 "SELECT name FROM sqlite_master WHERE type = 'table'")
         }
+        draft_columns = {
+            row["name"] for row in conn.execute("PRAGMA table_info(recipe_drafts)")
+        }
+        assert "ops_log" in draft_columns
     expected = {
         "meta", "sync_runs", "sync_state", "recipes", "recipe_fermentables",
         "recipe_hops", "recipe_yeasts", "recipe_miscs", "inventory_items",
@@ -223,11 +228,14 @@ def test_drafts_and_write_audit(tmp: Path) -> None:
             conn, source_kind="paste", source_ref=None,
             source_text="19 L batch...", spec=spec,
         )
-        repository.update_draft(conn, draft_id, status="validated", spec=spec)
+        ops = [{"at": "t1", "op": "set_header", "change": "changed name"}]
+        repository.update_draft(
+            conn, draft_id, status="validated", spec=spec, ops_log=ops)
         draft = repository.get_draft(conn, draft_id)
         assert draft["status"] == "validated"
         assert draft["spec_json"] and '"batch_size": 19' in draft["spec_json"]
         assert draft["source_text"] == "19 L batch..."
+        assert json.loads(draft["ops_log"]) == ops
 
         repository.update_draft(
             conn, draft_id, brewfather_id="bf_new_1", status="created")
@@ -248,6 +256,68 @@ def test_drafts_and_write_audit(tmp: Path) -> None:
             pass
         else:
             raise AssertionError("unknown draft fields must be rejected")
+
+
+def test_legacy_draft_ops_log_migration(tmp: Path) -> None:
+    path = tmp / "legacy.db"
+    with db.connect(path, create=True) as conn:
+        conn.executescript("""
+            CREATE TABLE meta(key TEXT PRIMARY KEY, value TEXT);
+            INSERT INTO meta VALUES('schema_version', '1');
+            CREATE TABLE recipe_drafts(
+              id INTEGER PRIMARY KEY, created_at TEXT, updated_at TEXT,
+              status TEXT, source_kind TEXT, source_ref TEXT, source_text TEXT,
+              spec_json TEXT NOT NULL, validation_json TEXT,
+              brewfather_id TEXT, error TEXT
+            );
+            INSERT INTO recipe_drafts(
+              created_at, updated_at, status, source_kind, source_text, spec_json
+            ) VALUES('t0', 't0', 'draft', 'paste', 'private source', '{"name":"Legacy"}');
+        """)
+        db.init_db(conn)
+        columns = {
+            row["name"] for row in conn.execute("PRAGMA table_info(recipe_drafts)")
+        }
+        assert "ops_log" in columns
+        legacy = repository.get_draft(conn, 1)
+        assert legacy["source_text"] == "private source"
+        assert json.loads(legacy["spec_json"]) == {"name": "Legacy"}
+        assert legacy["ops_log"] is None
+        assert conn.execute(
+            "SELECT value FROM meta WHERE key='schema_version'"
+        ).fetchone()[0] == db.SCHEMA_VERSION
+        ops = [{"at": "t1", "op": "remove_line", "kind": "hops"}]
+        repository.update_draft(conn, 1, ops_log=ops)
+        # Re-running the upgrade is harmless and preserves the new log.
+        db.init_db(conn)
+        assert json.loads(repository.get_draft(conn, 1)["ops_log"]) == ops
+
+
+def test_legacy_inventory_origin_lab_migration(tmp: Path) -> None:
+    """A pre-v3 inventory table gains origin/lab columns; data is preserved."""
+    path = tmp / "legacy_inv.db"
+    with db.connect(path, create=True) as conn:
+        conn.executescript("""
+            CREATE TABLE meta(key TEXT PRIMARY KEY, value TEXT);
+            INSERT INTO meta VALUES('schema_version', '2');
+            CREATE TABLE inventory_items(
+              id TEXT PRIMARY KEY, kind TEXT NOT NULL, name TEXT NOT NULL,
+              amount REAL, unit TEXT, alpha REAL, supplier TEXT, type TEXT,
+              updated_at TEXT, raw_json TEXT, deleted_at TEXT
+            );
+            INSERT INTO inventory_items(
+              id, kind, name, amount, unit, supplier, raw_json
+            ) VALUES('i1', 'fermentables', 'Pilsner', 5.0, 'kg', 'BEST', '{}');
+        """)
+        db.init_db(conn)
+        columns = {
+            row["name"] for row in conn.execute("PRAGMA table_info(inventory_items)")
+        }
+        assert {"origin", "lab"} <= columns
+        row = conn.execute(
+            "SELECT * FROM inventory_items WHERE id = 'i1'").fetchone()
+        assert row["name"] == "Pilsner" and row["supplier"] == "BEST"
+        assert row["origin"] is None and row["lab"] is None
 
 
 def test_clear_personal_data(tmp: Path) -> None:
@@ -323,7 +393,11 @@ def main() -> None:
         (test_aliases,
          "aliases stored per kind, re-confirm replaces, kind isolation"),
         (test_drafts_and_write_audit,
-         "drafts store spec/source text; write audit keeps hash only"),
+         "drafts store spec/source/ops-log; write audit keeps hash only"),
+        (test_legacy_draft_ops_log_migration,
+         "legacy drafts gain ops_log idempotently without losing source/spec data"),
+        (test_legacy_inventory_origin_lab_migration,
+         "legacy inventory gains origin/lab columns idempotently, data preserved"),
         (test_clear_personal_data,
          "clear-data drops synced/aliases/drafts, keeps audit by default, still usable"),
         (test_queries_by_name,

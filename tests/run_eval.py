@@ -11,8 +11,9 @@ Run:
     .venv\\Scripts\\python.exe tests\\run_eval.py --retrieval-only  # no LLM
     .venv\\Scripts\\python.exe tests\\run_eval.py --personal  # Brewfather rows (needs a synced local DB)
     .venv\\Scripts\\python.exe tests\\run_eval.py --intake    # text-intake rows (no Brewfather needed)
+    .venv\\Scripts\\python.exe tests\\run_eval.py --import     # conversational import (enabled + inventory)
 
-The opt-in files (eval_personal.csv / eval_intake.csv) use the same columns
+The opt-in files (eval_personal.csv / eval_intake.csv / eval_import.csv) use the same columns
 and writer as eval_questions.csv; the normal run is untouched by them.
 
 Numbered citations [N] refer to the Nth retrieved document (format_context
@@ -39,6 +40,7 @@ from rag import ask, get_retrieved_sources  # noqa: E402
 CSV_PATH = ROOT / "tests" / "eval_questions.csv"
 PERSONAL_CSV_PATH = ROOT / "tests" / "eval_personal.csv"
 INTAKE_CSV_PATH = ROOT / "tests" / "eval_intake.csv"
+IMPORT_CSV_PATH = ROOT / "tests" / "eval_import.csv"
 CONVERSATION_PATH = ROOT / "tests" / "eval_conversations.csv"
 EXCERPT_LEN = 350
 EVAL_FIELDS = ["question", "expected_keywords", "actual_excerpt", "pass_fail", "notes"]
@@ -240,6 +242,146 @@ def _run_personal(rows: list[dict], results: list) -> None:
         print(f"    caption: {context.caption}")
 
 
+def _import_answer(question, history, cfg, *, draft_id=None, recipe_source=None):
+    """One live review/edit/discussion turn through the real local loop."""
+    import rag
+    from agent import loop
+    from personal import db, import_context, render
+    from ui import chat_import
+
+    personal_ctx = None
+    if draft_id is not None:
+        with db.connect(cfg.get("user_db")) as conn:
+            personal_ctx = import_context.build(cfg, conn, draft_id)
+    personal_text = personal_ctx.text if personal_ctx else None
+    recipe_text = render.wrap_user_data(recipe_source) if recipe_source else None
+    extra_rules = (
+        rag.IMPORT_MODE_RULES if personal_ctx
+        else chat_import.RECIPE_DISCUSSION_RULES if recipe_source
+        else None
+    )
+    k = int(cfg.get("top_k", 8))
+    if personal_ctx:
+        k = min(k, int((cfg.get("agent") or {}).get("personal_top_k_cut", 4)))
+    docs = rag.retrieve(rag.expand_query(question, history), k=k)
+    result = loop.run(
+        question, history, docs, cfg["model"], None, personal_text,
+        cfg=cfg, draft_id=draft_id, extra_rules=extra_rules,
+        recipe_text=recipe_text,
+    )
+    response = rag.get_llm(cfg["model"], None).invoke(result.messages)
+    answer = response.content
+    if isinstance(answer, list):
+        answer = "".join(
+            part.get("text", "") if isinstance(part, dict) else str(part)
+            for part in answer
+        )
+    answer = rag.normalize_citations(answer)
+    if not answer.strip():
+        answer = rag.REFUSAL_PHRASE.capitalize() + "."
+    if result.changes:
+        answer = "Applied draft changes:\n" + "\n".join(
+            f"- {change}" for change in result.changes
+        ) + "\n\n" + answer
+    return answer, rag.docs_to_sources(docs)
+
+
+def _run_import(rows: list[dict], results: list, citation_totals: dict) -> None:
+    """Stateful live import eval; CREATE/REASK never invoke a provider/POST."""
+    from config import load_config
+    from personal import db, import_context, repository
+    from ui import chat_import
+
+    cfg = load_config()
+    active_draft_id = None
+    history: list[tuple[str, str]] = []
+    for i, row in enumerate(rows, 1):
+        action, separator, question = row["question"].partition(":")
+        action = action.strip().upper()
+        question = question.strip() if separator else row["question"].strip()
+        print(f"[import {i}/{len(rows)}] {action}: {question[:70]}")
+        sources = []
+        try:
+            if action == "IMPORT":
+                active_draft_id, _ = chat_import.import_start(
+                    question, cfg, model=cfg["model"],
+                )
+                with db.connect(cfg.get("user_db")) as conn:
+                    draft_row = repository.get_draft(conn, active_draft_id)
+                answer, sources = _import_answer(
+                    chat_import.IMPORT_REVIEW_REQUEST,
+                    history, cfg, draft_id=active_draft_id,
+                )
+                # Same deterministic opener the UI shows above the review.
+                answer = import_context.draft_reply_prefix(
+                    json.loads(draft_row["spec_json"]) if draft_row else {}
+                ) + "\n\n" + answer
+            elif action in ("EDIT", "ASK"):
+                if active_draft_id is None:
+                    raise RuntimeError("no active draft; run the IMPORT row first")
+                answer, sources = _import_answer(
+                    question, history, cfg, draft_id=active_draft_id,
+                )
+            elif action == "DISCUSS":
+                with db.connect() as conn:
+                    before = conn.execute("SELECT COUNT(*) FROM recipe_drafts").fetchone()[0]
+                answer, sources = _import_answer(
+                    chat_import.compact_recipe_request(question),
+                    history, cfg, recipe_source=question,
+                )
+                with db.connect() as conn:
+                    after = conn.execute("SELECT COUNT(*) FROM recipe_drafts").fetchone()[0]
+                answer += f"\n\nDraft rows unchanged: {before} -> {after}."
+            elif action in ("CREATE", "REASK"):
+                # Deliberately no Streamlit confirm and no provider call. A
+                # human performs this row in the UI, including re-ask no-op.
+                prepared = chat_import.prepare_create(cfg, active_draft_id)
+                answer = prepared.message + (
+                    "\n\nMANUAL UI CHECK ONLY: this eval did not confirm and "
+                    "did not attempt a Brewfather POST. Review/confirm in "
+                    "Streamlit; for REASK verify the id/no-op after creation."
+                )
+                if prepared.preview:
+                    answer += "\nExact preview:\n" + json.dumps(
+                        prepared.preview["payload"], ensure_ascii=False,
+                    )
+            else:
+                raise ValueError(f"unknown import eval action {action!r}")
+            verdict = score(answer, row["expected_keywords"])
+        except Exception as exc:  # live setup/model failures must be visible
+            answer = f"ERROR: {type(exc).__name__}: {exc}"
+            verdict = "FAIL"
+        row["actual_excerpt"] = " ".join(answer.split())[:EXCERPT_LEN]
+        row["pass_fail"] = verdict if verdict else "MANUAL"
+        results.append(verdict)
+        print(f"    -> {row['pass_fail']}: {row['actual_excerpt'][:120]}...")
+        findings = audit_citations(answer, sources)
+        for _, citation_verdict in findings:
+            citation_totals[citation_verdict] += 1
+        history.extend([("user", question), ("assistant", answer)])
+
+
+def _require_import_ready() -> None:
+    """--import needs enabled Brewfather and actual synced inventory rows."""
+    from config import brewfather_settings, load_config
+    from personal import db
+
+    if not brewfather_settings(load_config())["enabled"]:
+        print("--import requires integrations.brewfather.enabled: true in config.yaml")
+        raise SystemExit(2)
+    try:
+        with db.connect() as conn:
+            count = conn.execute(
+                "SELECT COUNT(*) FROM inventory_items WHERE deleted_at IS NULL"
+            ).fetchone()[0]
+    except FileNotFoundError:
+        count = 0
+    if not count:
+        print("--import requires synced inventory: run the sidebar 'Sync now' or "
+              "python -m integrations.brewfather.sync_cli first")
+        raise SystemExit(2)
+
+
 def _require_personal_ready() -> None:
     """The --personal flag exits with a clear message when unusable."""
     from config import brewfather_settings, load_config
@@ -278,9 +420,13 @@ def main() -> None:
         "--intake", action="store_true",
         help="run eval_intake.csv (text intake; no Brewfather needed)",
     )
+    parser.add_argument(
+        "--import", dest="import_mode", action="store_true",
+        help="run eval_import.csv (Brewfather enabled + synced inventory required)",
+    )
     args = parser.parse_args()
-    if args.personal and args.intake:
-        parser.error("--personal and --intake are mutually exclusive")
+    if sum(bool(value) for value in (args.personal, args.intake, args.import_mode)) > 1:
+        parser.error("--personal, --intake, and --import are mutually exclusive")
 
     csv_path = CSV_PATH
     if args.personal:
@@ -288,12 +434,16 @@ def main() -> None:
         _require_personal_ready()
     elif args.intake:
         csv_path = INTAKE_CSV_PATH
+    elif args.import_mode:
+        csv_path = IMPORT_CSV_PATH
+        _require_import_ready()
 
     with open(csv_path, newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
 
     conversation_rows = []
-    if not args.personal and not args.intake and CONVERSATION_PATH.exists():
+    if (not args.personal and not args.intake and not args.import_mode
+            and CONVERSATION_PATH.exists()):
         with open(CONVERSATION_PATH, newline="", encoding="utf-8") as f:
             conversation_rows = list(csv.DictReader(f))
 
@@ -310,6 +460,8 @@ def main() -> None:
         _run_intake(rows, results)
     elif args.personal:
         _run_personal(rows, results)
+    elif args.import_mode:
+        _run_import(rows, results, citation_totals)
     else:
         _run_single_turn(rows, results, citation_totals)
         _run_multi_turn(conversation_rows, results, citation_totals)

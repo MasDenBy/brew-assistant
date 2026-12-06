@@ -261,10 +261,11 @@ State:
   (asserted by tests/test_personal_prompt.py). Personal facts never get [N];
   missing items are "not tracked in Brewfather", never "0 g".
 - Tools: `agent/capabilities.py` (POST /api/show probe; explicit
-  `models.<name>.supports_tools` override wins) + `agent/tools.py` (exactly
-  three READ-ONLY tools: search_my_data, get_my_recipe, check_recipe_stock)
+  `models.<name>.supports_tools` override wins) + `agent/tools.py` (three
+  remote-read tools: search_my_data, get_my_recipe, check_recipe_stock)
   + `agent/loop.py` (bounded by `agent.max_tool_steps`; two invalid calls in
-  a row degrade the session). No write/sync/create tool exists.
+  a row degrade the session). No remote write/sync/create tool exists; the
+  only model-write exception is the validated active local draft (§6.6).
 - Intake: paste (chat or Import view) → `personal/extract.py` (one LLM call,
   strict JSON, one repair retry; grounded-only, missing stays null,
   suggestions separate) → `personal/units.py` (deterministic metric
@@ -298,6 +299,59 @@ Invariants (all enforced in code + tests): no update/delete of Brewfather
 data; the model cannot write; no network in the chat path; no personal data
 in Chroma; no secrets in logs/DB; Brewfather optional; clear-personal-data
 drops synced tables + aliases + drafts (audit kept by default).
+
+---
+
+### 6.6 Conversational recipe import (implemented 2026-12-06)
+
+Plan: `IMPORT_REWORK_PLAN.md`. Chat is now the primary import surface; the
+Import tab remains the form editor + resume list, including local-only drafts.
+
+- Deterministic routing (`ui/chat_import.py`): recipe + `prefetch.import_ask`
+  starts import ONLY with Brewfather enabled; a paste without an ask is
+  discussion-only; active-draft create intent bypasses retrieval/LLM. A pasted
+  "add this recipe to Brewfather" with no active draft starts import first.
+- Start: selected-model extraction (existing repair retry) → immediate SQLite
+  draft (`create=True` + `init_db`, so enabled/no-sync works) → fresh
+  `personal/import_context.py` (draft + deterministic plan + coverage +
+  inventory) → normal streaming loop with `rag.IMPORT_MODE_RULES`.
+- Discussion uses separate wrapped `recipe_text`, never `personal_text`, so no
+  personal rules/records/inventory leak into the no-Brewfather path.
+- Edits: the fourth tool `edit_draft` is bound ONLY with a server-injected
+  active `draft_id`. `personal/draft_ops.py` validates per-kind fields/ranges/
+  names and kind-specific units (hops g, fermentables kg). Spec + `ops_log`
+  save in one transaction. Created/pending drafts reject edits. Every applied
+  change has a deterministic visible echo. The model MAY edit that one local
+  draft; this is the sole exception to "model tools are read-only" — it still
+  cannot write remotely or choose a draft id.
+- Context/gating: enabled + inventory gives full coverage; enabled + no
+  inventory keeps drafts/create with "coverage not available"; disabled means
+  discussion-only in chat (the local Import tab fallback remains). Tools off /
+  unsupported models keep import context but show the form-fallback hint and
+  never probe capabilities just to skip tools.
+- Create: `ui/create_widget.py` is the ONLY preview/confirm implementation for
+  chat + tab. It compares the reviewed payload with the current stored draft,
+  validates current values, uses the pending claim, audits hash-only, and
+  recovers provider-construction/POST failures. The model never calls it.
+  Re-ask after creation returns the existing id/no-op. No PATCH/PUT/DELETE or
+  inventory adjustment was added.
+- Migration: schema v2 adds nullable `recipe_drafts.ops_log` via idempotent
+  PRAGMA + ALTER; import/edit setup calls `init_db` before first use.
+- Tests (offline): test_import_intent.py, test_draft_ops.py,
+  test_import_context.py, test_import_prompt.py, test_import_flow.py,
+  test_no_brewfather.py, plus extended test_agent_tools.py,
+  test_personal_db.py, test_personal_prompt.py and test_write_invariant.py.
+  Run each with `.venv\Scripts\python.exe tests\test_*.py` (individual file,
+  not the wildcard) and run the full standalone-script loop for packet gates.
+- Eval: `.venv\Scripts\python.exe tests\run_eval.py --import` requires enabled
+  Brewfather + actual synced inventory. Live review/edit/discussion rows run;
+  create/re-ask rows are MANUAL UI checks and the runner never confirms or
+  calls a provider. Live eval results are not claimed by offline test runs.
+
+Hard regressions: `extra_rules=None`/`recipe_text=None` prompt byte identity;
+ordinary public chat and retrieval unchanged; no personal data in Chroma; no
+Brewfather update/delete; no model-initiated remote write; no auto-create in
+chat/eval. Exact preview == confirmed POST payload or no write occurs.
 
 ---
 

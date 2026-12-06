@@ -129,7 +129,12 @@ Return a single JSON object with EXACTLY these keys:
 """
 
 
-def extract_recipe(text: str, cfg: dict | None = None, llm=None) -> dict:
+def extract_recipe(
+    text: str,
+    cfg: dict | None = None,
+    llm=None,
+    model: str | None = None,
+) -> dict:
     """Pasted text -> validated, converted spec (see module docstring).
 
     `llm` is injectable for tests (anything with .invoke returning a message
@@ -147,7 +152,7 @@ def extract_recipe(text: str, cfg: dict | None = None, llm=None) -> dict:
         raise ExtractError("no recipe text to extract")
 
     if llm is None:
-        llm = _make_llm(cfg, intake)
+        llm = _make_llm(cfg, intake, selected_model=model)
     spec = _validate(_invoke_json(llm, text))  # parse + one repair retry inside
     spec = _convert(spec)
     spec["missing_fields"] = _missing_fields(spec)
@@ -157,13 +162,12 @@ def extract_recipe(text: str, cfg: dict | None = None, llm=None) -> dict:
 
 # ------------------------------------------------------------ internals ----
 
-def _make_llm(cfg: dict, intake: dict):
-    """The extraction model: `intake.model` or the selected chat model, in
-    Ollama JSON mode. The parsed object is validated regardless of mode."""
+def _make_llm(cfg: dict, intake: dict, selected_model: str | None = None):
+    """Use intake.model's explicit pin, else the selected chat model."""
     from config import model_settings
     from langchain_ollama import ChatOllama
 
-    model = intake.get("model") or cfg["model"]
+    model = intake.get("model") or selected_model or cfg["model"]
     settings = model_settings(cfg, model)
     return ChatOllama(
         model=model,
@@ -412,8 +416,8 @@ def _convert(spec: dict) -> dict:
         for line in spec.get(kind) or []:
             if line.get("amount") is None:
                 continue  # already raw/flagged; the review form handles it
-            amount, out_unit, converted = units.convert_amount(
-                float(line["amount"]), line.get("unit"))
+            amount, out_unit, converted = units.convert_ingredient_amount(
+                float(line["amount"]), line.get("unit"), kind)
             if converted:
                 line["original"] = line.get("original") or \
                     f"{line['amount']} {line.get('unit') or ''}".strip()

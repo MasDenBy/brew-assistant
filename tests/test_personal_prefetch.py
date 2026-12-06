@@ -104,6 +104,40 @@ def test_build_inventory(tmp: Path) -> None:
     assert any(r["kind"] == "hops" and r["id"] == "h1" for r in ctx.records)
 
 
+def test_inventory_context_supplier_lab_origin() -> None:
+    """A name alone is not brewer context: malt supplier, yeast lab, hop origin."""
+    rows = [
+        {"id": "m1", "kind": "fermentables", "name": "Pilsner",
+         "amount": 5.0, "unit": "kg", "alpha": None, "supplier": "BEST",
+         "origin": None, "lab": None, "type": "Grain",
+         "updated_at": None, "raw_json": "{}"},
+        {"id": "y1", "kind": "yeasts", "name": "US-05",
+         "amount": 2.0, "unit": "pkg", "alpha": None, "supplier": None,
+         "origin": None, "lab": "Fermentis", "type": "Ale",
+         "updated_at": None, "raw_json": "{}"},
+        {"id": "h1", "kind": "hops", "name": "Saaz",
+         "amount": 90.0, "unit": "g", "alpha": 3.5, "supplier": "Hop Union",
+         "origin": "CZ", "lab": None, "type": "Pellet",
+         "updated_at": None, "raw_json": "{}"},
+    ]
+    text, records = prefetch._render_inventory(rows)
+    # fermentables -> supplier; yeasts -> laboratory (supplier fallback);
+    # hops -> origin (supplier fallback). Missing values are omitted, never
+    # invented; the key prefix disambiguates the label from the name.
+    assert "Pilsner (5 kg, supplier BEST" in text
+    assert "US-05 (2 pkg, lab Fermentis" in text
+    assert "Saaz (90 g, alpha 3.5, origin CZ" in text
+    # a yeast with only a supplier (older sync) still gets a label
+    text2, _ = prefetch._render_inventory([
+        {"id": "y2", "kind": "yeasts", "name": "Mystery",
+         "amount": None, "unit": "pkg", "alpha": None,
+         "supplier": "Wyeast", "origin": None, "lab": None,
+         "type": None, "updated_at": None, "raw_json": "{}"},
+    ])
+    assert "Mystery (not tracked, supplier Wyeast)" in text2
+    assert len(records) == 3  # one record per rendered item
+
+
 def test_build_recipe_lookup(tmp: Path) -> None:
     path = tmp / "brew.db"
     seed(path)
@@ -204,6 +238,8 @@ def main() -> None:
     print("PASS: intents classify deterministically; no match -> None")
     test_classify_uses_recent_user_turns()
     print("PASS: classification includes the recent user turns")
+    test_inventory_context_supplier_lab_origin()
+    print("PASS: inventory lines carry supplier/lab/origin context by kind")
     with tempfile.TemporaryDirectory() as t:
         test_build_inventory(Path(t))
     print("PASS: inventory render: amounts, alpha, not-tracked (never 0), envelope, brackets neutralized")

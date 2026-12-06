@@ -77,6 +77,7 @@ agent:
   max_tool_steps: 3
   personal_context_max_chars: 4500
   personal_top_k_cut: 4
+  import_context_max_chars: 6000        # draft+plan+coverage first; inventory tail truncated first
 
 # Text intake (PERSONAL_DATA_PLAN.md §12): one extraction LLM call per paste;
 # `model: null` uses the selected chat model. max_source_chars caps the

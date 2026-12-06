@@ -41,6 +41,27 @@ INVENTORY_WORDS = (
     "on hand", "what hops do i have", "what yeasts do i have",
     "what malts do i have", "what malt do i have", "how much",
 )
+IMPORT_ASK_WORDS = (
+    "import", "add this recipe", "make a draft", "draft this",
+    "start a draft", "what do i need", "check my stock", "can i brew this",
+    "help me brew this", "i want to brew this",
+)
+
+
+def import_ask(text: str) -> bool:
+    """True only for an explicit recipe-import/stock/brew request.
+
+    This examines the CURRENT message, not expanded dialogue history. Routing
+    with `looks_like_recipe`, active drafts, and `classify(...) == "create"`
+    belongs to the chat caller. Punctuation is normalized to spaces and
+    phrases match whole tokens, so "important" is not an import request.
+    """
+    q = " ".join((text or "").lower().split())
+    q = " ".join(re.sub(r"[^\w]+", " ", q).split())
+    if not q:
+        return False
+    padded = f" {q} "
+    return any(f" {phrase} " in padded for phrase in IMPORT_ASK_WORDS)
 
 
 def classify(text: str) -> str | None:
@@ -144,7 +165,12 @@ def _fmt_amount(amount: float | None, unit: str | None) -> str:
 
 
 def _render_inventory(items: list) -> tuple[str, list[dict]]:
-    """Active inventory grouped by kind, compact, with amounts and alpha."""
+    """Active inventory grouped by kind, compact, with brewer context.
+
+    A name alone is not enough context for a brewer: malts are identified by
+    their supplier, yeasts by their laboratory, hops by their origin. Missing
+    values are simply omitted (never invented).
+    """
     by_kind: dict[str, list] = {}
     for item in items:
         by_kind.setdefault(item["kind"], []).append(item)
@@ -158,6 +184,9 @@ def _render_inventory(items: list) -> tuple[str, list[dict]]:
             bits = [_fmt_amount(item["amount"], item["unit"])]
             if item["alpha"] is not None:
                 bits.append(f"alpha {_fmt_num(item['alpha'])}")
+            context = _item_context(item)
+            if context:
+                bits.append(context)
             if item["type"]:
                 bits.append(str(item["type"]).lower())
             when = _short_date(item["updated_at"])
@@ -171,6 +200,21 @@ def _render_inventory(items: list) -> tuple[str, list[dict]]:
         lines.append(f"- {kind}: " + "; ".join(parts))
     header = "inventory (from your Brewfather sync):"
     return "\n".join([header, *lines]), records
+
+
+def _item_context(item) -> str | None:
+    """Supplier/lab/origin label for one inventory item, by kind."""
+    keys = {
+        "fermentables": ("supplier",),
+        "yeasts": ("lab", "supplier"),
+        "hops": ("origin", "supplier"),
+        "miscs": ("supplier",),
+    }.get(item["kind"], ())
+    for key in keys:
+        value = item[key] if key in item.keys() else None
+        if value:
+            return f"{key} {value}"
+    return None
 
 
 def _render_recipe(row, ingredients: dict[str, list]) -> tuple[str, list[dict]]:

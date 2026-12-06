@@ -124,8 +124,8 @@ root; absolute paths (e.g. a UNC share) are used as-is.
 | `chroma_dir` | `chroma_db` | Persisted vector store (gitignored) |
 | `embedding_model` | `all-MiniLM-L6-v2` | sentence-transformers embedding model |
 | `user_db` | `user_data/brew.db` | Personal-data SQLite (gitignored; Brewfather sync cache, drafts, audit) |
-| `integrations.brewfather.*` | `enabled: false` | Optional Brewfather sync: enabled/base_url/env-var names/resources/`allow_writes`/sync TTLs — see the Brewfather section above |
-| `agent.*` | `tools: auto`, `max_tool_steps: 3`, `personal_context_max_chars: 4500`, `personal_top_k_cut: 4` | Personal-data chat budget and the bounded tool loop |
+| `integrations.brewfather.*` | explicit `enabled: true/false` | Optional Brewfather sync: enabled/base_url/env-var names/resources/`allow_writes`/sync TTLs — see the Brewfather section below; the checked config is authoritative |
+| `agent.*` | `tools: auto`, `max_tool_steps: 3`, `personal_context_max_chars: 4500`, `personal_top_k_cut: 4`, `import_context_max_chars: 6000` | Personal/import context budgets and the bounded tool loop |
 | `intake.*` | `model: null`, `extraction_temperature: 0.1`, `max_source_chars: 20000`, `unit_system: metric` | Pasted-recipe extraction settings |
 
 ### Sidebar controls
@@ -288,7 +288,14 @@ questions + 10 Phase 2 questions).
 .venv\Scripts\python.exe tests\run_eval.py --retrieval-only # top-k sources only, no LLM call
 .venv\Scripts\python.exe tests\run_eval.py --personal       # Brewfather rows (enabled + synced DB required)
 .venv\Scripts\python.exe tests\run_eval.py --intake         # text-intake rows (no Brewfather needed)
+.venv\Scripts\python.exe tests\run_eval.py --import         # conversational import (enabled + synced inventory)
 ```
+
+`--import` runs the live import/review/edit/discussion sequence in
+[`tests/eval_import.csv`](tests/eval_import.csv). It refuses to start when the
+integration is disabled or no inventory is synced. Create and re-confirm rows
+are **manual Streamlit checks only**: the runner never checks the confirmation
+box, enables writes, or calls the Brewfather provider.
 
 Each run writes the answer excerpt and verdict back into the CSV (`actual_excerpt`, `pass_fail`),
 so the file always shows the latest baseline. Rows marked `MANUAL` are skipped and need human
@@ -324,6 +331,19 @@ The citation audit is console-only and does not change pass/fail scoring.
 | `tests/test_model_selection.py` | `models:` merge, dropdown candidates, switch detection, `get_llm` precedence | Nothing (offline, no Ollama) |
 | `tests/verify_model_swap.py` | Config-only model swap is actually served | Ollama + ingested store |
 
+The conversational-import unit suites are standalone offline scripts (no LLM or network):
+
+```powershell
+.venv\Scripts\python.exe tests\test_import_intent.py
+.venv\Scripts\python.exe tests\test_draft_ops.py
+.venv\Scripts\python.exe tests\test_agent_tools.py
+.venv\Scripts\python.exe tests\test_import_context.py
+.venv\Scripts\python.exe tests\test_import_prompt.py
+.venv\Scripts\python.exe tests\test_import_flow.py
+.venv\Scripts\python.exe tests\test_no_brewfather.py
+.venv\Scripts\python.exe tests\test_write_invariant.py
+```
+
 ---
 
 ## Project layout
@@ -344,6 +364,8 @@ brew-assistant/
 │   ├── db.py               # schema, connections (WAL), clear-data
 │   ├── repository.py       # upserts, queries, drafts, write audit
 │   ├── prefetch.py         # deterministic intent classification + context
+│   ├── draft_ops.py        # pure validated draft edits, change logs, create validation
+│   ├── import_context.py   # fresh draft/plan/coverage/inventory context + gating
 │   ├── matching.py         # ingredient identity (aliases, no guessing)
 │   ├── stock.py            # deterministic stock coverage + "what can I brew"
 │   ├── extract.py          # pasted-text recipe extraction (LLM, validated)
@@ -351,8 +373,8 @@ brew-assistant/
 │   └── units.py render.py  # unit math; injection-safe rendering
 ├── integrations/           # the ONLY code allowed to touch the network for data
 │   └── brewfather/         # allowlisted client, mapper, sync provider, CLI
-├── agent/                  # tool-capability detection + bounded read-only tools
-├── ui/                     # sidebar section, "Your data" panel, Import tab
+├── agent/                  # capability detection + bounded reads/local-draft edit loop
+├── ui/                     # chat import, shared create widget, fallback tab, personal panel
 ├── data/                   # committed fixtures only
 │   ├── styles/  ingredients/  recipes/  tables/
 ├── collected_data/         # gitignored collector output
@@ -404,15 +426,22 @@ Plans: [`PERSONAL_DATA_PLAN.md`](PERSONAL_DATA_PLAN.md) (design + decisions) and
   your synced data with a freshness caption (`your Brewfather data · synced 23 min ago · …`).
   Personal facts never get `[N]` citations; missing items are "not tracked in Brewfather",
   never "you have 0 g".
-- **Three read-only tools** for tool-capable models (`search_my_data`, `get_my_recipe`,
-  `check_recipe_stock`), detected via Ollama's `/api/show`; a model without tool support still
-  answers from deterministic prefetch. The model can never write.
-- **Import recipe tab** — paste a magazine/web recipe as plain text: one extraction call turns
-  it into an editable draft, a deterministic process plan is proposed from stated values only
-  (gaps read "not stated"), units convert to metric with the originals preserved, and stock
-  coverage (`needs 5.5 kg, you have 3.2 kg, 2.2 kg missing`) is computed in code. Works WITHOUT
-  Brewfather; the create step is what needs the connection.
-- **Create-only write-back** — preview the exact payload → explicit checkbox → one
+- **Three remote-read tools plus one local-draft exception** — tool-capable models can use
+  `search_my_data`, `get_my_recipe`, and `check_recipe_stock`; only conversational import mode
+  also binds `edit_draft`, which validates and logs edits to the server-selected local draft.
+  The model cannot write to Brewfather or adjust inventory. Models without tool support keep
+  the draft/coverage context but use the Import tab for edits.
+- **Conversational recipe import (primary flow)** — paste a recipe and explicitly ask to import
+  it. The app extracts it, immediately creates a local draft, computes current stock coverage,
+  and lets the model review it as a second brewer. Ask questions, request substitutions, or make
+  corrections in chat; every applied edit is echoed and logged. A paste without an import ask is
+  discussion-only and creates no draft. With Brewfather disabled there is no chat import/draft
+  or inventory reference; with enabled-but-unsynced inventory the draft works with a clear
+  "coverage not available" notice.
+- **Import recipe tab (fallback editor)** — paste → extraction → editable draft/process plan →
+  stock check remains available as the form fallback and draft-resume list. It also works for
+  local drafts without Brewfather; stock and create show the unconnected state.
+- **Create-only write-back** — preview the exact current payload → explicit checkbox → one
   `POST /v2/recipes` → audit row (payload hash only). No update, no delete, no inventory
   changes: the code cannot call PATCH/PUT/DELETE on any Brewfather endpoint (enforced by an
   allowlist + an AST test).

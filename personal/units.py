@@ -89,6 +89,29 @@ def convert_amount(amount: float | None, unit: str | None) -> tuple[float | None
     return None, unit, False  # household/unconvertible: raw, flagged
 
 
+def convert_ingredient_amount(
+    amount: float | None,
+    unit: str | None,
+    kind: str,
+) -> tuple[float | None, str | None, bool]:
+    """Convert one ingredient using Brewfather's kind-specific conventions.
+
+    Fermentable payloads omit their unit and therefore must always be kg;
+    hop payloads likewise must always be g. The generic converter chooses a
+    display-friendly scale and is not sufficient for either kind. Yeasts and
+    miscs retain their explicit units and use the generic conversion rules.
+    """
+    if amount is None:
+        return None, unit, False
+    if kind == "hops":
+        grams = to_g(amount, str(unit or ""))
+        return (round(grams, 2), "g", True) if grams is not None else (None, unit, False)
+    if kind == "fermentables":
+        kg = to_kg(amount, str(unit or ""))
+        return (round(kg, 4), "kg", True) if kg is not None else (None, unit, False)
+    return convert_amount(amount, unit)
+
+
 def convert_temperature(temp: float | None, unit: str | None) -> tuple[float | None, str | None, bool]:
     if temp is None:
         return None, unit, False

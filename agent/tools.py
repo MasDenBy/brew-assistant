@@ -1,11 +1,10 @@
-"""The three model-initiated tools — bounded, read-only, flat-argument
-(PERSONAL_DATA_PLAN.md §9.2, §9.5).
+"""Bounded model tools with flat arguments (PERSONAL_DATA_PLAN.md §9.2/§9.5).
 
-Deliberately ABSENT from this module: sync, Brewfather create/update/delete,
-inventory adjustment, batch/equipment reads. `draft_recipe` is invoked by the
-import UI (W5/W6), never bound as a chat tool. The model cannot write —
-there is no write tool to call, and every handler opens the SQLite store
-read-only.
+The three personal-data tools are remote-read-only. The sole model-write
+exception is `edit_draft`: validated edits to the server-selected ACTIVE LOCAL
+recipe draft, bound only in import mode. Deliberately absent are sync,
+Brewfather create/update/delete, inventory adjustment, and batch/equipment
+reads. The model can never select a draft id or reach a remote write.
 
 Interface-stability rules applied (plan §9.5): task-level tools with
 verb-noun names, flat required args, enums where choices exist, compact
@@ -13,10 +12,12 @@ typed outputs, structured error text (never a raise into the UI).
 """
 from __future__ import annotations
 
-from personal import db, prefetch, render
+import json
+
+from personal import db, draft_ops, prefetch, render, repository
 
 # Flat, required args + enums; no nested objects, no unions, no free ids.
-TOOL_SCHEMAS: list[dict] = [
+READ_TOOL_SCHEMAS: list[dict] = [
     {
         "type": "function",
         "function": {
@@ -80,10 +81,59 @@ TOOL_SCHEMAS: list[dict] = [
     },
 ]
 
+EDIT_DRAFT_SCHEMA = {
+    "type": "function",
+    "function": {
+        "name": "edit_draft",
+        "description": "Apply one explicitly requested correction to the active "
+                       "LOCAL recipe draft. This cannot create or modify anything "
+                       "in Brewfather. Prefer one call at a time; amount values "
+                       "may include their unit, for example '100 g'.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "op": {
+                    "type": "string",
+                    "enum": list(draft_ops.OPS),
+                    "description": "Which validated local draft operation to apply.",
+                },
+                "kind": {
+                    "type": "string",
+                    "enum": list(draft_ops.KINDS),
+                    "description": "Ingredient list for add/update/remove line operations.",
+                },
+                "name": {
+                    "type": "string",
+                    "description": "Ingredient line name to add, update, or remove.",
+                },
+                "field": {
+                    "type": "string",
+                    "enum": [
+                        "name", "style", "type", "batch_size_l", "boil_time_min",
+                        "efficiency_pct", "source_attribution", "amount", "unit",
+                        "use", "time", "time_unit", "alpha", "form", "lab", "original",
+                    ],
+                    "description": "Header or line field to change where required.",
+                },
+                "value": {
+                    "type": "string",
+                    "description": "New field value; amount may include a unit.",
+                },
+            },
+            "required": ["op"],
+        },
+    },
+}
+TOOL_SCHEMAS = [*READ_TOOL_SCHEMAS, EDIT_DRAFT_SCHEMA]
 TOOL_NAMES = {s["function"]["name"] for s in TOOL_SCHEMAS}
 
 
-def execute(name: str, args: dict | None, db_path: str | None = None) -> str:
+def execute(
+    name: str,
+    args: dict | None,
+    db_path: str | None = None,
+    draft_id: int | None = None,
+) -> str:
     """Run one tool; ALWAYS returns text (wrapped user data), never raises.
 
     Errors come back as structured error text for the model — a failing tool
@@ -95,9 +145,19 @@ def execute(name: str, args: dict | None, db_path: str | None = None) -> str:
                 f"error: unknown tool {name!r}; available tools: "
                 + ", ".join(sorted(TOOL_NAMES))
             )
+        if name == "edit_draft" and (
+            not isinstance(draft_id, int) or isinstance(draft_id, bool) or draft_id <= 0
+        ):
+            return render.wrap_user_data(
+                "error: no active local draft; paste a recipe and ask to import it first"
+            )
         args = args or {}
         try:
             with db.connect(db_path) as conn:
+                if name == "edit_draft":
+                    db.init_db(conn)  # upgrades pre-ops_log DBs before the first edit
+                    conn.commit()     # migration/setup is separate from the edit transaction
+                    return _edit_draft(conn, args, draft_id)
                 if name == "search_my_data":
                     return _search(conn, args)
                 if name == "get_my_recipe":
@@ -112,6 +172,55 @@ def execute(name: str, args: dict | None, db_path: str | None = None) -> str:
             )
     except Exception as exc:  # noqa: BLE001 — errors are text, not UI crashes
         return render.wrap_user_data(f"error: {type(exc).__name__}: {exc}")
+
+
+def _edit_draft(conn, args: dict, draft_id: int) -> str:
+    """Validated local-draft write; serialized against the UI create claim."""
+    conn.execute("BEGIN IMMEDIATE")
+    row = repository.get_draft(conn, draft_id)
+    if row is None:
+        return render.wrap_user_data("error: active draft not found")
+    if row["status"] == "created" or (
+        row["brewfather_id"] and row["brewfather_id"] != "pending"
+    ):
+        return render.wrap_user_data(
+            f"error: draft {draft_id} is already created; no edits were made"
+        )
+    if row["brewfather_id"] == "pending":
+        return render.wrap_user_data(
+            "error: draft creation is in progress; no edits were made"
+        )
+    try:
+        before = json.loads(row["spec_json"])
+        ops_log = json.loads(row["ops_log"] or "[]")
+    except (TypeError, json.JSONDecodeError) as exc:
+        return render.wrap_user_data(f"error: stored draft is unreadable: {exc}")
+    if not isinstance(ops_log, list):
+        return render.wrap_user_data("error: stored draft ops_log is not a list")
+
+    after, error = draft_ops.apply(before, args)
+    if error:
+        return render.wrap_user_data(error)
+    at = repository.utcnow()
+    entry = draft_ops.make_log_entry(before, after, args, at=at)
+    status = "validated" if draft_ops.validatable(after) else "draft"
+    repository.update_draft(
+        conn, draft_id, spec=after, ops_log=[*ops_log, entry],
+        status=status, error=None,
+    )
+    output = (
+        f"change: {entry['change']}\n"
+        f"draft status: {status}\n"
+        + draft_ops.render_draft_summary(after)
+    )
+    return render.wrap_user_data(output)
+
+
+def applied_change(output: str) -> str | None:
+    """Read the structured change prefix emitted only by `_edit_draft`."""
+    if not output.startswith("<user_data>\nchange: "):
+        return None
+    return output.splitlines()[1].removeprefix("change: ").strip() or None
 
 
 def _search(conn, args: dict) -> str:

@@ -59,6 +59,33 @@ def test_convert_amount_marks_converted() -> None:
     assert units.convert_amount(None, None) == (None, None, False)
 
 
+def test_convert_ingredient_amount_is_kind_specific() -> None:
+    # Payloads omit fermentable/hop units: never use display-scale guessing.
+    assert units.convert_ingredient_amount(100, "g", "hops") == (100.0, "g", True)
+    assert units.convert_ingredient_amount(200, "g", "hops") == (200.0, "g", True)
+    assert units.convert_ingredient_amount(0.5, "kg", "hops") == (500.0, "g", True)
+    assert units.convert_ingredient_amount(50, "g", "fermentables") == (0.05, "kg", True)
+    assert units.convert_ingredient_amount(1, "pkg", "yeasts") == (1.0, "pkg", False)
+    assert units.convert_ingredient_amount(100, "g", "hops")[0] != \
+        units.convert_amount(100, "g")[0]
+
+
+def test_extraction_uses_kind_specific_conversion() -> None:
+    from personal import extract
+    spec = {
+        "fermentables": [{"name": "Crystal", "amount": 50.0, "unit": "g",
+                          "original": None, "converted": False}],
+        "hops": [{"name": "Cascade", "amount": 100.0, "unit": "g",
+                  "original": None, "converted": False}],
+        "yeasts": [], "miscs": [],
+    }
+    converted = extract._convert(spec)
+    assert converted["hops"][0]["amount"] == 100.0
+    assert converted["hops"][0]["unit"] == "g"
+    assert converted["fermentables"][0]["amount"] == 0.05
+    assert converted["fermentables"][0]["unit"] == "kg"
+
+
 def test_household_units_are_raw() -> None:
     for raw in ("cup", "cups", "tsp", "tbsp", "pkg", "items"):
         assert units.normalize_unit(raw) in units.RAW_UNITS or \
@@ -91,6 +118,10 @@ def main() -> None:
     print("PASS: F/C -> °C; unknown unit refused")
     test_convert_amount_marks_converted()
     print("PASS: convert_amount -> (metric, unit, converted); small masses in g; raw units flagged")
+    test_convert_ingredient_amount_is_kind_specific()
+    print("PASS: ingredient conversion keeps hops in g and fermentables in kg at every scale")
+    test_extraction_uses_kind_specific_conversion()
+    print("PASS: extraction applies kind-specific conversion before draft storage")
     test_household_units_are_raw()
     print("PASS: household units stay raw, never converted")
     test_parse_fraction()
