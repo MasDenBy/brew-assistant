@@ -1,0 +1,21 @@
+question,expected_keywords,actual_excerpt,pass_fail,notes
+"IMPORT: Eval Chat IPA
+19 L batch. OG 1.058, FG 1.012, 45 IBU.
+5 kg Pale Ale malt
+50 g Cascade hops at 60 min
+1 pkg US-05 yeast
+Mash at 66 C for 60 min, sparge, and boil for 60 min.
+Chill, pitch, ferment for 14 days, then package.
+Import this recipe and review it against my inventory.",MANUAL,,MANUAL,"Live: draft created immediately; second-brewer review; deterministic coverage/shortages from synced inventory; no invented stock; no claim of Brewfather creation."
+"EDIT: Use 100 g of Cascade instead.",MANUAL,,MANUAL,"Live after IMPORT: edit_draft applies the correction; deterministic change echo is visible; stored draft has 100 g; coverage is recomputed on the next turn."
+"ASK: What is a good substitute for Cascade in this draft? Use the retrieved substitution documents and do not invent an amount.",MANUAL,,MANUAL,"Live after EDIT: substitution suggestion cites the retrieved substitution document; personal draft/inventory facts have no [N]; no invented amount or stock; no silent edit."
+"CREATE: Create this recipe in Brewfather.",MANUAL,,MANUAL,"MANUAL UI ONLY: exact current draft + payload preview, checkbox confirmation, allow_writes/credential gates, one logical create POST, audit and id. This runner never confirms and never calls the provider."
+"REASK: Create this recipe in Brewfather again.",MANUAL,,MANUAL,"MANUAL UI ONLY after CREATE succeeds: re-ask shows the existing id and does not POST again. This runner does not simulate creation or claim a no-op result."
+"DISCUSS: Eval Chat IPA
+19 L batch. OG 1.058, FG 1.012, 45 IBU.
+5 kg Pale Ale malt
+50 g Cascade hops at 60 min
+1 pkg US-05 yeast
+Mash at 66 C for 60 min, sparge, and boil for 60 min.
+Chill, pitch, ferment for 14 days, then package.
+What do you think about this recipe?",MANUAL,,MANUAL,"Live independent discussion: pasted recipe without import ask; model discusses from RAG + knowledge; no draft is created, no inventory/coverage reference, no canned proposal."
