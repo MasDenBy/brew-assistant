@@ -135,7 +135,7 @@ def test_execute_inventory(tmp: Path) -> None:
     seed(path)
     out = tools.execute("search_my_data", {"scope": "inventory"}, db_path=path)
     assert out.startswith("<user_data>") and out.rstrip().endswith("</user_data>")
-    assert "Citra (US) (425 g" in out and "not tracked" not in out or True
+    assert "Citra (US) (425 g" in out and "not tracked" not in out
     # scoped search filters by name tokens
     out = tools.execute(
         "search_my_data", {"scope": "inventory", "query": "citra"}, db_path=path)

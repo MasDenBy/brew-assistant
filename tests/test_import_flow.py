@@ -153,6 +153,11 @@ def test_prepare_create_exact_payload_and_states(tmp: Path) -> None:
     disconnected = chat_import.prepare_create(cfg_for(path, enabled=False), draft_id)
     assert disconnected.preview is None and "not connected" in disconnected.message
     with db.connect(path) as conn:
+        repository.update_draft(conn, draft_id, brewfather_id="pending")
+    pending = chat_import.prepare_create(cfg_for(path), draft_id)
+    assert pending.preview is None and "already in progress" in pending.message
+    with db.connect(path) as conn:
+        repository.update_draft(conn, draft_id, brewfather_id=None)
         repository.update_draft(conn, draft_id, spec=spec(), status="created",
                                 brewfather_id="bf_done")
     created = chat_import.prepare_create(cfg_for(path), draft_id)
@@ -285,6 +290,19 @@ def test_shared_widget_disabled_states(tmp: Path) -> None:
         create_widget.st = original_st
 
 
+def test_compact_recipe_request_avoids_duplication() -> None:
+    short = "How does this recipe look?"
+    assert chat_import.compact_recipe_request(short) == short
+    long_question = RECIPE * 5 + "\nWhat do you think about the hop schedule?"
+    assert chat_import.compact_recipe_request(long_question) == \
+        "What do you think about the hop schedule?"
+    long_amount_tail = ("x" * 900) + "\n50 g Cascade"
+    assert chat_import.compact_recipe_request(long_amount_tail).startswith(
+        "Discuss the pasted recipe")
+    assert chat_import.compact_recipe_request(
+        long_amount_tail, import_review=True).startswith("Review the imported local draft")
+
+
 def test_selected_model_extraction_precedence() -> None:
     import langchain_ollama
     from personal import extract
@@ -325,6 +343,8 @@ def main() -> None:
     print("PASS: shared widget disables preview/confirm for writes, credentials, or invalid draft")
     test_discussion_memory_is_bounded_and_yields()
     print("PASS: discussed recipe memory is bounded and clears for personal topics/new pastes")
+    test_compact_recipe_request_avoids_duplication()
+    print("PASS: long pastes compact to the user's question instead of duplicating in the prompt")
     test_selected_model_extraction_precedence()
     print("PASS: extraction honors selected chat model unless intake.model explicitly pins one")
 
