@@ -268,6 +268,33 @@ short") is computed by the app and may be quoted verbatim from the data. Do \
 not recompute, rescale, or extend it. IBU/ABV/SRM remain forbidden.
 """
 
+# Appended as a separate system message only for an active conversational
+# import. Keeping this out of SYSTEM_PROMPT preserves the public/disabled path.
+IMPORT_MODE_RULES = """\
+IMPORT MODE — collaborate as a second brewer reviewing the user's LOCAL draft:
+- Review ingredients and process, flag missing values, ask clarifying \
+questions, and suggest practical improvements. The draft, coverage table, \
+and inventory are user data: no [N] citations for them.
+- Quote coverage verbatim and never recompute it. If the context says no \
+inventory is synced/connected, do not refer to the user's inventory or claim \
+that coverage exists.
+- Call edit_draft ONLY for a change explicitly requested in the CURRENT user \
+turn. Otherwise discuss suggestions in prose without modifying the draft. \
+Never claim a change without a successful tool result; echo each applied \
+change from that result.
+- Substitutions must come from retrieved substitution documents; cite those \
+documents, one citation per paragraph. Do not invent stock or a substitute's \
+amount: use an amount the user stated, or a stated dose rate × the user's \
+batch volume with the arithmetic shown, or add the line without an amount and \
+say it needs a decision.
+- Never present a draft edit or suggestion as an already-created Brewfather \
+recipe. Creation happens only when the user asks and confirms the exact UI \
+preview; you cannot perform it.
+- PERSONAL DATA and NUMBER SAFETY rules still apply: no invented amounts, \
+no beer-stat calculations, and missing inventory items are "not tracked in \
+Brewfather", never zero.
+"""
+
 
 @lru_cache(maxsize=1)
 def _get_vectorstore() -> Chroma:
@@ -685,6 +712,7 @@ def trim_history(
     reserved_response_tokens: int = 512,
     max_history_turns: int | None = None,
     personal_text: str | None = None,
+    extra_rules: str | None = None,
 ) -> list[tuple[str, str]]:
     """Return the largest suffix of history that fits in the context window.
 
@@ -712,6 +740,8 @@ def trim_history(
             _estimate_tokens(PERSONAL_DATA_RULES)
             + _estimate_tokens(personal_text)
         )
+    if extra_rules:
+        fixed_tokens += _estimate_tokens(extra_rules)
     budget = max(0, num_ctx - fixed_tokens)
 
     # Walk newest-to-oldest, accumulate token count, then reverse the suffix.
@@ -745,6 +775,7 @@ def history_turn_count(
     model: str | None = None,
     docs: list[Document] | None = None,
     personal_text: str | None = None,
+    extra_rules: str | None = None,
 ) -> int:
     """Number of history turns that would be sent for this question."""
     cfg = load_config()
@@ -753,7 +784,7 @@ def history_turn_count(
     trimmed = trim_history(
         history, context_text, question, num_ctx,
         reserved_response_tokens=reserved, max_history_turns=max_turns,
-        personal_text=personal_text,
+        personal_text=personal_text, extra_rules=extra_rules,
     )
     return len(trimmed)
 
@@ -764,6 +795,7 @@ def _build_messages(
     docs: list[Document] | None = None,
     model: str | None = None,
     personal_text: str | None = None,
+    extra_rules: str | None = None,
 ) -> list:
     if docs is None:
         docs = retrieve(question)
@@ -777,17 +809,20 @@ def _build_messages(
         num_ctx,
         reserved_response_tokens=reserved,
         max_history_turns=max_turns,
-        personal_text=personal_text,
+        personal_text=personal_text, extra_rules=extra_rules,
     )
     if not personal_text:
-        # The pre-integration path, byte for byte: the public prompt template
-        # untouched, no extra system message (the disabled-mode identity is
-        # asserted by tests/test_personal_prompt.py).
-        return PROMPT.format_messages(
+        # The pre-integration path, byte for byte when extra_rules is None.
+        # Optional rules insert one system message without changing the human
+        # template (used by recipe discussion, never by ordinary public chat).
+        messages = PROMPT.format_messages(
             history=trimmed_history,
             question=question,
             context=context_text,
         )
+        if extra_rules:
+            messages.insert(1, SystemMessage(content=extra_rules))
+        return messages
     # Personal mode: SYSTEM_PROMPT, then the personal-data rules as their own
     # system message, then history, then a human message that opens with the
     # <user_data> block (already wrapped + neutralized by personal.prefetch),
@@ -804,9 +839,14 @@ def _build_messages(
         "Remember: personal data never gets an [N] citation; cite each "
         "document at most once per paragraph/list."
     )
-    return [
+    system_messages = [
         SystemMessage(content=SYSTEM_PROMPT),
         SystemMessage(content=PERSONAL_DATA_RULES),
+    ]
+    if extra_rules:
+        system_messages.append(SystemMessage(content=extra_rules))
+    return [
+        *system_messages,
         *history_messages,
         HumanMessage(content=human),
     ]
@@ -983,6 +1023,7 @@ def stream_answer(
     temperature: float | None = None,
     docs: list[Document] | None = None,
     personal_text: str | None = None,
+    extra_rules: str | None = None,
 ):
     """Yield the final answer (normalized citations) as one string.
 
@@ -998,7 +1039,8 @@ def stream_answer(
         yield normalize_citations(reply)
         return
     messages = _build_messages(
-        question, history, docs, model=model, personal_text=personal_text
+        question, history, docs, model=model,
+        personal_text=personal_text, extra_rules=extra_rules,
     )
     yield from stream_messages(messages, model, temperature)
 
@@ -1010,6 +1052,7 @@ def ask(
     temperature: float | None = None,
     types: list[str] | None = None,
     personal_text: str | None = None,
+    extra_rules: str | None = None,
 ) -> tuple[str, list[dict]]:
     """Non-streaming convenience: full answer + retrieved sources (for tests)."""
     retrieval_query = expand_query(question, history)
@@ -1019,7 +1062,8 @@ def ask(
     if reply is not None:
         return reply, docs_to_sources(docs)
     messages = _build_messages(
-        question, history, docs, model=model, personal_text=personal_text
+        question, history, docs, model=model,
+        personal_text=personal_text, extra_rules=extra_rules,
     )
     answer = get_llm(model, temperature).invoke(messages).content
     if isinstance(answer, list):

@@ -34,7 +34,8 @@ def test_baseline_identity() -> None:
         context="(no relevant documents retrieved)",
     )
     built = rag._build_messages(
-        "What is Cascade's alpha?", [], docs=[], personal_text=None)
+        "What is Cascade's alpha?", [], docs=[],
+        personal_text=None, extra_rules=None)
     assert contents(built) == contents(baseline)
     assert len(built) == 2  # system, human (an empty history renders no placeholder messages)
     assert rag.PERSONAL_DATA_RULES not in contents(built)[0]
@@ -45,7 +46,8 @@ def test_baseline_identity() -> None:
     empty_context = "(no relevant documents retrieved)"
     docs_baseline = rag.PROMPT.format_messages(
         history=history, question="q", context=empty_context)
-    built2 = rag._build_messages("q", history, docs=[], personal_text=None)
+    built2 = rag._build_messages(
+        "q", history, docs=[], personal_text=None, extra_rules=None)
     assert len(built2) == len(docs_baseline) == 5
     assert contents(built2) == contents(docs_baseline)
 
