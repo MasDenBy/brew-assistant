@@ -259,7 +259,7 @@ def _create_section(cfg: dict, settings: dict, spec: dict, draft) -> None:
     """Fallback-form surface of the ONE shared confirmed-create widget."""
     st.divider()
     stored_spec = json.loads(draft["spec_json"])
-    if json.dumps(spec, sort_keys=True) != json.dumps(stored_spec, sort_keys=True):
+    if create_widget.build_payload(spec) != create_widget.build_payload(stored_spec):
         st.info("Save the draft before previewing creation; unsaved form edits "
                 "are never sent to Brewfather.")
         return

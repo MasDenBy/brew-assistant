@@ -161,13 +161,34 @@ def test_prepare_create_exact_payload_and_states(tmp: Path) -> None:
     assert missing.preview is None and "First import a recipe" in missing.message
 
 
+def test_discussion_memory_is_bounded_and_yields() -> None:
+    state = {}
+    chat_import.remember_discussion(state, RECIPE)
+    assert chat_import.take_discussed_recipe(state, "follow-up 1", personal_intent=False) == RECIPE
+    assert chat_import.take_discussed_recipe(state, "follow-up 2", personal_intent=False) == RECIPE
+    assert chat_import.take_discussed_recipe(state, "third", personal_intent=False) is None
+    assert "discussed_recipe" not in state  # bounded, then cleared
+
+    chat_import.remember_discussion(state, RECIPE)
+    assert chat_import.take_discussed_recipe(
+        state, "What hops do I have?", personal_intent=True) is None
+    assert "discussed_recipe" not in state  # personal topic takes over immediately
+
+    chat_import.remember_discussion(state, RECIPE)
+    assert chat_import.take_discussed_recipe(
+        state, RECIPE + "\nand another thought", personal_intent=False) is None
+    assert "discussed_recipe" not in state  # a new paste replaces the old one
+
+
 class FakeStreamlit:
     def __init__(self):
         self.code_blocks = []
         self.captions = []
         self.errors = []
+        self.buttons = []
 
     def button(self, label, **kwargs):
+        self.buttons.append((label, kwargs.get("disabled", False)))
         return label.startswith("Confirm")
 
     def checkbox(self, label, **kwargs):
@@ -227,6 +248,43 @@ def test_shared_widget_previews_and_confirms_without_llm_or_network(tmp: Path) -
     assert fake_st.errors == ["no network in offline test"]
 
 
+def test_shared_widget_disabled_states(tmp: Path) -> None:
+    path = tmp / "gates.db"
+    draft_id = seed(path, status="validated")
+    draft = row_for(path, draft_id)
+    fake_st = FakeStreamlit()
+    original_st = create_widget.st
+    create_widget.st = fake_st
+    try:
+        create_widget.render(
+            {"enabled": True, "allow_writes": False}, spec(), draft,
+            cfg=cfg_for(path), surface="tab",
+        )
+        assert fake_st.code_blocks == []  # no preview / confirm when writes are off
+        assert fake_st.buttons[-1][1] is True  # disabled
+        assert any("allow_writes: false" in caption for caption in fake_st.captions)
+
+        create_widget.render(
+            {"enabled": True, "allow_writes": True,
+             "user_id_env": "TEST_MISSING_USER", "api_key_env": "TEST_MISSING_KEY"},
+            spec(), draft, cfg=cfg_for(path), surface="tab",
+        )
+        assert fake_st.code_blocks == []
+        assert fake_st.buttons[-1][1] is True
+        assert any("credentials missing" in caption for caption in fake_st.captions)
+
+        invalid = spec()
+        invalid["name"] = None
+        create_widget.render(
+            {"enabled": True, "allow_writes": True}, invalid, draft,
+            cfg=cfg_for(path), surface="tab",
+        )
+        assert fake_st.code_blocks == []
+        assert any("recipe name is missing" in caption for caption in fake_st.captions)
+    finally:
+        create_widget.st = original_st
+
+
 def test_selected_model_extraction_precedence() -> None:
     import langchain_ollama
     from personal import extract
@@ -262,6 +320,11 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         test_shared_widget_previews_and_confirms_without_llm_or_network(Path(tmp))
     print("PASS: shared widget renders exact JSON + confirm and passes the reviewed payload to UI create")
+    with tempfile.TemporaryDirectory() as tmp:
+        test_shared_widget_disabled_states(Path(tmp))
+    print("PASS: shared widget disables preview/confirm for writes, credentials, or invalid draft")
+    test_discussion_memory_is_bounded_and_yields()
+    print("PASS: discussed recipe memory is bounded and clears for personal topics/new pastes")
     test_selected_model_extraction_precedence()
     print("PASS: extraction honors selected chat model unless intake.model explicitly pins one")
 

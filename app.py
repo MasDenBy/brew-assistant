@@ -320,7 +320,7 @@ def _route_prompt(cfg, model, temperature, top_k, scope, show_sources,
         return
 
     if turn == "discussion":
-        st.session_state.discussed_recipe = prompt
+        chat_import.remember_discussion(st.session_state, prompt)
         _answer_question(
             cfg, model, temperature, top_k, scope, show_sources, prompt, history,
             recipe_source=prompt,
@@ -349,7 +349,10 @@ def _route_prompt(cfg, model, temperature, top_k, scope, show_sources,
         )
         return
 
-    discussed = st.session_state.get("discussed_recipe")
+    discussed = chat_import.take_discussed_recipe(
+        st.session_state, prompt,
+        personal_intent=prefetch.classify(prompt) is not None,
+    )
     _answer_question(
         cfg, model, temperature, top_k, scope, show_sources, prompt, history,
         recipe_source=discussed,
