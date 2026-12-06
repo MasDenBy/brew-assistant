@@ -620,6 +620,14 @@ branch from that commit deliberately).
 
 ### 10.1 Product decisions
 
+> **Superseded where they conflict (2026-12-05):** items 2, 3, and 9 are
+> replaced by the chat-first flow in `IMPORT_REWORK_PLAN.md` (implemented
+> 2026-12-06). Extraction now creates the local draft immediately, the model
+> reviews/corrects it conversationally through validated local-draft tools,
+> and creation is confirmed in chat or the retained fallback form. Item 5 is
+> NOT superseded: the Import tab still supports local-only drafts without
+> Brewfather, although chat import requires the integration to be enabled.
+
 | # | Decision | Resolution |
 |---|---|---|
 | 1 | Units | Convert deterministically to `intake.unit_system` (default metric; Brewfather is metric): gal→L, lb→kg, oz→g, °F→°C. Keep the original beside the converted value and let the user edit. No per-recipe prompt; the config default applies. Household units with no exact conversion stay raw, numeric amount null, flagged. |

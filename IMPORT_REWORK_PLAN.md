@@ -1,10 +1,10 @@
 # Import-Recipe Rework — Conversational Import (Plan)
 
-**Status:** Ready for execution — no code written
+**Status:** Implemented 2026-12-06 — full offline suite green; live/manual eval rows not yet recorded
 **Date:** Sat Dec 05 2026
 **Parent plans:** `BREW_BOT_PLAN.md`, `PERSONAL_DATA_PLAN.md` (§9–§13 still apply where not overridden here)
 **Decisions below were made with the user on 2026-12-05** — they override
-`PERSONAL_DATA_PLAN.md` §10.1 items 2, 3, 9 where they conflict.
+`PERSONAL_DATA_IMPLEMENTATION_PLAN.md` §10.1 items 2, 3, 9 where they conflict.
 
 ---
 

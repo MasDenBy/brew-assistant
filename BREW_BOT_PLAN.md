@@ -188,8 +188,14 @@ RAG tuning (not model fine-tuning in MVP):
 ### Personal brewer data & Brewfather (decided + implemented 2026-11)
 The assistant knows the user's own inventory and recipes through an optional
 Brewfather sync (local SQLite; create-only write-back; the model never
-writes). Design + decisions: `PERSONAL_DATA_PLAN.md`; implementation map:
+writes to Brewfather). Design + decisions: `PERSONAL_DATA_PLAN.md`; implementation map:
 `PERSONAL_DATA_IMPLEMENTATION_PLAN.md`; conventions: `AGENTS.md` §6.5.
+
+Conversational recipe import (implemented 2026-12-06) makes chat the primary
+paste → draft → inventory-aware review → validated local-edit → confirmed-create
+flow, while retaining the Import tab as the form fallback. The sole model-write
+exception is editing the active LOCAL draft; remote write-back remains UI-only
+and create-only. See `IMPORT_REWORK_PLAN.md` and `AGENTS.md` §6.6.
 
 ---
 
