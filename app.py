@@ -13,7 +13,7 @@ import personal.prefetch as prefetch
 import rag
 import ui.import_tab as import_tab
 from agent import capabilities, loop as agent_loop
-from config import brewfather_settings, load_config, model_settings
+from config import load_config, model_settings
 from personal import db, import_context, render
 from ui import chat_import
 from ui import personal as ui_personal
@@ -266,6 +266,16 @@ def _session_draft(cfg: dict):
     return row
 
 
+def _import_enabled(cfg: dict) -> bool:
+    """Use the same centralized §8 gate as context rendering/tests."""
+    try:
+        with db.connect(cfg.get("user_db")) as conn:
+            active, _ = import_context.import_mode_active(cfg, conn)
+    except FileNotFoundError:
+        active, _ = import_context.import_mode_active(cfg, None)
+    return active
+
+
 def _deterministic_answer(cfg, scope, model, temperature, text: str) -> None:
     with st.chat_message("assistant"):
         st.markdown(text)
@@ -279,9 +289,7 @@ def _deterministic_answer(cfg, scope, model, temperature, text: str) -> None:
 def _route_prompt(cfg, model, temperature, top_k, scope, show_sources,
                   prompt, history) -> None:
     draft = _session_draft(cfg)
-    turn = chat_import.route(
-        prompt, draft, brewfather_settings(cfg)["enabled"]
-    )
+    turn = chat_import.route(prompt, draft, _import_enabled(cfg))
     if turn != "create":
         st.session_state.pop("create_preview", None)
 

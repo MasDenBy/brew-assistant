@@ -107,12 +107,14 @@ def run(
         # No personal context in this answer: nothing for tools to add.
         return result
     if not tools_active(model or cfg["model"], cfg):
-        support = capabilities.supports_tools(model or cfg["model"], cfg)
-        if support is False:
-            result.events.append(
-                "this model does not advertise tool support — tools are "
-                "off; synced data still answers the common questions"
-            )
+        # off/disabled is deterministic: never probe Ollama just to skip tools.
+        if mode != "off" and brewfather_settings(cfg)["enabled"]:
+            support = capabilities.supports_tools(model or cfg["model"], cfg)
+            if support is False:
+                result.events.append(
+                    "this model does not advertise tool support — tools are "
+                    "off; synced data still answers the common questions"
+                )
         return result
 
     llm = _get_llm(model, temperature)
