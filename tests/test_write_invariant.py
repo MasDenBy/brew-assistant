@@ -217,6 +217,62 @@ def test_double_submit_and_failure(tmp: Path) -> None:
     assert ok is True and "bf_new_123" in message
 
 
+def test_exact_preview_and_constructor_failure(tmp: Path) -> None:
+    import os
+    path = tmp / "brew.db"
+    draft_id = seed_draft(path)
+    os.environ["TEST_BF_USER"] = "user123"
+    os.environ["TEST_BF_KEY"] = "secret"
+    with db.connect(path) as conn:
+        reviewed = build_payload(json.loads(
+            repository.get_draft(conn, draft_id)["spec_json"]
+        ))
+    stale = dict(reviewed, name="Preview and POST must not diverge")
+    factory = make_provider_factory()
+    ok, message = create_draft_in_brewfather(
+        draft_id, SETTINGS, cfg={"user_db": str(path)},
+        provider_factory=factory, expected_payload=stale,
+    )
+    assert not ok and "draft changed" in message
+    assert factory.providers == []  # mismatch aborts before claim/provider/network
+    with db.connect(path) as conn:
+        row = repository.get_draft(conn, draft_id)
+        assert row["brewfather_id"] is None
+        assert conn.execute("SELECT COUNT(*) FROM write_audit").fetchone()[0] == 0
+
+    factory = make_provider_factory()
+    ok, message = create_draft_in_brewfather(
+        draft_id, SETTINGS, cfg={"user_db": str(path)},
+        provider_factory=factory, expected_payload=reviewed,
+    )
+    assert ok, message
+    assert factory.providers[0][2].calls == [reviewed]  # POST == exact preview
+
+    second_id = seed_draft(path)
+    def broken_factory(user_id, api_key, settings, cfg):
+        raise RuntimeError("provider construction failed")
+    ok, message = create_draft_in_brewfather(
+        second_id, SETTINGS, cfg={"user_db": str(path)},
+        provider_factory=broken_factory, expected_payload=reviewed,
+    )
+    assert not ok and "draft is intact" in message
+    with db.connect(path) as conn:
+        row = repository.get_draft(conn, second_id)
+        assert row["brewfather_id"] is None and "construction" in row["error"]
+        assert conn.execute(
+            "SELECT COUNT(*) FROM write_audit WHERE draft_id = ? AND result LIKE 'failed%'",
+            (second_id,),
+        ).fetchone()[0] == 1
+
+    third_id = seed_draft(path)
+    factory = make_provider_factory()
+    ok, message = create_draft_in_brewfather(
+        third_id, dict(SETTINGS, enabled=False), cfg={"user_db": str(path)},
+        provider_factory=factory, expected_payload=reviewed,
+    )
+    assert not ok and "not connected" in message and factory.providers == []
+
+
 def test_edit_draft_exception_is_local_only() -> None:
     from agent import tools as agent_tools
     assert set(agent_tools.TOOL_NAMES) == {
@@ -284,6 +340,9 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as t:
         test_double_submit_and_failure(Path(t))
     print("PASS: pending claim blocks concurrent confirm; failed POST is recoverable")
+    with tempfile.TemporaryDirectory() as t:
+        test_exact_preview_and_constructor_failure(Path(t))
+    print("PASS: exact preview==POST; mismatch aborts; constructor failure releases claim + audits")
     test_edit_draft_exception_is_local_only()
     print("PASS: edit_draft sole model-write exception is local-only; no HTTP/Brewfather/audit path")
     test_personal_modules_stay_off_chroma()

@@ -13,11 +13,11 @@ import json
 import pandas as pd
 import streamlit as st
 
-from config import brewfather_credentials, brewfather_settings
-from personal import db, extract, repository, stock
-from personal.extract import ExtractError, extract_recipe
-from personal.prefetch import looks_like_recipe  # noqa: F401 (re-exported for app)
-from personal.render import wrap_user_data
+from config import brewfather_settings
+from personal import db, draft_ops, extract, repository, stock
+from personal.extract import ExtractError
+from personal.prefetch import looks_like_recipe  # noqa: F401 (back-compat re-export)
+from ui import create_widget
 
 DRAFT_KINDS = ("fermentables", "hops", "yeasts", "miscs")
 DRAFT_COLUMNS = ("name", "amount", "unit", "original", "converted")
@@ -26,18 +26,9 @@ DRAFT_COLUMNS = ("name", "amount", "unit", "original", "converted")
 def render(cfg: dict, model: str, chat_history=None) -> None:
     st.subheader("Import recipe")
     settings = brewfather_settings(cfg)
-
-    # A chat-pasted proposal arrives here as session state; opening this
-    # view IS the explicit review that creates the DB draft (§10.1.9).
-    pending = st.session_state.get("pending_import")
-    if pending and st.session_state.get("import_draft_id") is None:
-        with db.connect() as conn:
-            st.session_state.import_draft_id = repository.create_draft(
-                conn, source_kind="paste", source_ref=None,
-                source_text=pending["source"], spec=pending["spec"],
-                status="draft",
-            )
-        st.session_state.pop("pending_import", None)
+    # The fallback editor intentionally creates/upgrades the local store even
+    # when Brewfather is disabled. Ordinary public chat never creates it.
+    db.init_db_file()
 
     source = st.text_area(
         "Paste a recipe as plain text (magazine/web style)",
@@ -86,7 +77,11 @@ def render(cfg: dict, model: str, chat_history=None) -> None:
     _plan_panel(spec, draft)
     _stock_panel(cfg, settings, conn, spec)
     _save_draft(draft_id, spec)
-    _create_section(settings, spec, draft)
+    # A Save click updates the row during this same rerun; preview the fresh
+    # stored revision so the displayed and confirmed payloads cannot diverge.
+    with db.connect() as conn:
+        draft = repository.get_draft(conn, draft_id)
+    _create_section(cfg, settings, spec, draft)
     _draft_list()
 
 
@@ -95,7 +90,7 @@ def render(cfg: dict, model: str, chat_history=None) -> None:
 def _parse(cfg: dict, model: str, source: str) -> None:
     with st.spinner("Extracting the recipe (one local LLM call)..."):
         try:
-            spec = extract.extract_recipe(source, cfg=cfg)
+            spec = extract.extract_recipe(source, cfg=cfg, model=model)
         except ExtractError as exc:
             st.error(
                 f"Extraction failed: {exc}. The pasted text is kept below — "
@@ -204,12 +199,15 @@ def _plan_panel(spec: dict, draft) -> None:
 def _stock_panel(cfg, settings, conn, spec: dict) -> None:
     if not st.button("🧺 Check stock"):
         return
-    if not settings["enabled"] or not settings_ok_inventory(conn):
-        st.info("Brewfather not connected / no inventory synced.")
-        return
-    lines = stock.check_spec_stock(conn, spec)
-    st.code(stock.render_coverage(lines), language=None)
-    _alias_picker(conn, lines)
+    # The draft lookup connection is closed before forms render; use a fresh
+    # short-lived connection for this explicit local stock check.
+    with db.connect() as live_conn:
+        if not settings["enabled"] or not settings_ok_inventory(live_conn):
+            st.info("Brewfather not connected / no inventory synced.")
+            return
+        lines = stock.check_spec_stock(live_conn, spec)
+        st.code(stock.render_coverage(lines), language=None)
+        _alias_picker(live_conn, lines)
 
 
 def settings_ok_inventory(conn) -> bool:
@@ -253,185 +251,38 @@ def _save_draft(draft_id: int, spec: dict) -> None:
 
 
 def _validatable(spec: dict) -> bool:
-    """Same gate as the create button (plan §11.2)."""
-    has_name = bool(spec.get("name"))
-    has_batch = (spec.get("batch_size_l") or 0) >= 0.5
-    has_fermentables = bool(spec.get("fermentables"))
-    blocking_missing = [m for m in (spec.get("missing_fields") or [])
-                        if "out of range" in m or "not a number" in m]
-    return has_name and has_batch and has_fermentables and not blocking_missing
+    """Back-compat wrapper around the UI-independent create validator."""
+    return draft_ops.validatable(spec)
 
 
-def _create_section(settings: dict, spec: dict, draft) -> None:
-    """Create-only write-back (plan §11.3): preview -> explicit checkbox ->
-    ONE `POST /v2/recipes` -> audit. No update, no delete, no inventory
-    calls; the model never reaches this code path."""
-    if draft["status"] == "created":
-        st.success(f"Created in Brewfather (id {draft['brewfather_id']}).")
-        return
+def _create_section(cfg: dict, settings: dict, spec: dict, draft) -> None:
+    """Fallback-form surface of the ONE shared confirmed-create widget."""
     st.divider()
-    can_create = _validatable(spec)
-    if not can_create:
-        st.caption("Create needs: a name, batch size >= 0.5 L, at least one "
-                   "fermentable, and no unresolved validation errors.")
-    if not settings["enabled"]:
-        st.button("➕ Create in Brewfather", disabled=True, use_container_width=True)
-        st.caption("Connect Brewfather to create this recipe.")
+    stored_spec = json.loads(draft["spec_json"])
+    if json.dumps(spec, sort_keys=True) != json.dumps(stored_spec, sort_keys=True):
+        st.info("Save the draft before previewing creation; unsaved form edits "
+                "are never sent to Brewfather.")
         return
-    if not settings.get("allow_writes", False):
-        st.button("➕ Create in Brewfather", disabled=True, use_container_width=True)
-        st.caption("Recipe creation is disabled (allow_writes: false).")
-        return
-
-    credentials = brewfather_credentials(settings)
-    if credentials is None:
-        st.button("➕ Create in Brewfather", disabled=True, use_container_width=True)
-        st.caption("Brewfather credentials missing (user id / API key).")
-        return
-
-    payload = build_payload(spec)
-    with st.expander("Create in Brewfather — preview", expanded=True):
-        st.caption(
-            "Target account (user id): " + credentials[0][:4] + "… "
-            "· this creates ONE NEW recipe; the app never updates or deletes."
-        )
-        st.code(json.dumps(payload, indent=2, ensure_ascii=False), language="json")
-        confirmed = st.checkbox("This creates a new recipe in my Brewfather account.")
-        if st.button(
-            "Confirm — create in Brewfather", type="primary",
-            disabled=not confirmed or not can_create, use_container_width=True,
-        ):
-            ok, message = create_draft_in_brewfather(draft["id"], settings)
-            (st.success if ok else st.error)(message)
-            if ok:
-                st.rerun()
+    create_widget.render(settings, spec, draft, cfg=cfg, surface="tab")
 
 
 def build_payload(spec: dict) -> dict:
-    """Draft spec -> the exact Brewfather create payload.
-
-    - metric throughout (the extractor already converted);
-    - only stated fields are sent (no invented defaults);
-    - NO equipment object: equipment is out of scope (plan §3.8); if
-      Brewfather rejects that, the create stops with a clear message;
-    - source attribution goes into `notes` (plan §10.1 item 10);
-    - `mash`/`fermentation` stay LOCAL until the live API shape is
-      confirmed (plan §10.1 item 7) — the plan renders them in the app.
-    """
-    def lines(kind: str, mapping: dict[str, str]) -> list[dict]:
-        out = []
-        for line in spec.get(kind) or []:
-            if not line.get("name"):
-                continue
-            out.append({
-                api_key: line[spec_key]
-                for api_key, spec_key in mapping.items()
-                if line.get(spec_key) is not None
-            })
-        return out
-
-    payload: dict = {
-        "name": spec.get("name") or "Untitled draft",
-        "fermentables": lines("fermentables", {
-            "name": "name", "amount": "amount", "type": "type",
-            "color": "color", "supplier": "supplier"}),
-        "hops": lines("hops", {
-            "name": "name", "amount": "amount", "alpha": "alpha",
-            "use": "use", "time": "time", "timeUnit": "time_unit"}),
-        "yeasts": lines("yeasts", {
-            "name": "name", "amount": "amount", "unit": "unit",
-            "form": "form", "laboratory": "lab"}),
-        "miscs": lines("miscs", {
-            "name": "name", "amount": "amount", "unit": "unit",
-            "use": "use", "time": "time", "timeUnit": "time_unit"}),
-    }
-    scalars = {
-        "batchSize": "batch_size_l", "boilTime": "boil_time_min",
-        "efficiency": "efficiency_pct", "og": "og", "fg": "fg",
-        "ibu": "ibu", "color": "srm", "abv": "abv",
-        "type": "type", "styleName": "style",
-    }
-    for api_key, spec_key in scalars.items():
-        if spec.get(spec_key) is not None:
-            payload[api_key] = spec[spec_key]
-    if spec.get("source_attribution"):
-        payload["notes"] = spec["source_attribution"]
-    return payload
+    """Back-compat re-export; implementation lives in ui.create_widget."""
+    return create_widget.build_payload(spec)
 
 
-def create_draft_in_brewfather(draft_id: int, settings: dict,
-                               cfg: dict | None = None,
-                               provider_factory=None) -> tuple[bool, str]:
-    """The confirmed create: exactly one POST, then audit + id.
-
-    Double-submit guard: a conditional UPDATE claims the draft
-    (`brewfather_id = 'pending'`) before the POST — a second click sees the
-    claim and no-ops. A failed POST releases the claim and leaves the draft
-    intact with the API error (plan §11.3).
-    """
-    import hashlib
-
-    cfg = cfg or load_config()
-    if not settings.get("allow_writes", False):
-        return False, "writes are disabled (allow_writes: false)"
-    credentials = brewfather_credentials(settings)
-    if credentials is None:
-        return False, "credentials missing"
-    db_path = cfg.get("user_db")
-    with db.connect(db_path) as conn:
-        draft = repository.get_draft(conn, draft_id)
-        if draft is None:
-            return False, "draft not found"
-        if draft["status"] == "created" and draft["brewfather_id"]:
-            return False, (f"already created ({draft['brewfather_id']}) — "
-                           "doing nothing")
-        # claim: only one concurrent confirm may hold 'pending'
-        cursor = conn.execute(
-            "UPDATE recipe_drafts SET brewfather_id = 'pending' "
-            "WHERE id = ? AND brewfather_id IS NULL",
-            (draft_id,),
-        )
-        if cursor.rowcount != 1:
-            return False, "creation already in progress — doing nothing"
-        payload = build_payload(json.loads(draft["spec_json"]))
-        payload_hash = hashlib.sha256(
-            json.dumps(payload, sort_keys=True, ensure_ascii=False)
-            .encode("utf-8")).hexdigest()
-
-    factory = provider_factory or _default_provider
-    provider = factory(credentials[0], credentials[1], settings, cfg)
-    try:
-        brewfather_id = provider.create_recipe(payload)
-    except Exception as exc:  # noqa: BLE001 — recoverable: the draft stays
-        error = f"{type(exc).__name__}: {exc}"
-        with db.connect(db_path) as conn:
-            repository.update_draft(conn, draft_id, brewfather_id=None,
-                                    error=error)
-            repository.record_write(
-                conn, action="create_recipe", target="brewfather",
-                draft_id=draft_id, payload_hash=payload_hash,
-                result=f"failed: {error}")
-        return False, f"create failed — the draft is intact and editable: {error}"
-    with db.connect(db_path) as conn:
-        repository.update_draft(conn, draft_id, status="created",
-                                brewfather_id=brewfather_id, error=None)
-        repository.record_write(
-            conn, action="create_recipe", target="brewfather",
-            draft_id=draft_id, payload_hash=payload_hash,
-            result="created", brewfather_id=brewfather_id)
-    return True, f"Created in Brewfather (id {brewfather_id})."
-
-
-def _default_provider(user_id: str, api_key: str, settings: dict, cfg: dict):
-    from integrations.brewfather.client import BrewfatherClient
-    from integrations.brewfather.provider import BrewfatherProvider
-    client = BrewfatherClient(
-        user_id, api_key,
-        base_url=settings["base_url"],
-        allow_writes=settings["allow_writes"],
-        timeout_s=settings["sync"]["request_timeout_s"],
+def create_draft_in_brewfather(
+    draft_id: int,
+    settings: dict,
+    cfg: dict | None = None,
+    provider_factory=None,
+    expected_payload: dict | None = None,
+) -> tuple[bool, str]:
+    """Back-compat re-export of the shared UI-only confirmed create."""
+    return create_widget.create_draft_in_brewfather(
+        draft_id, settings, cfg=cfg, provider_factory=provider_factory,
+        expected_payload=expected_payload,
     )
-    return BrewfatherProvider(client, settings=settings)
 
 
 def _draft_list() -> None:
@@ -453,52 +304,5 @@ def _draft_list() -> None:
 
 
 def _reset_draft() -> None:
-    for key in ("import_draft_id", "import_source", "force_parse", "pending_import"):
+    for key in ("import_draft_id", "import_source", "force_parse", "create_preview"):
         st.session_state.pop(key, None)
-
-
-def chat_proposal(text: str, cfg: dict) -> str:
-    """Chat paste hook (plan §13): extract ONCE (outside the tool loop),
-    propose the draft + deterministic plan, offer review.
-
-    Nothing is saved or created from chat: the spec waits in session state
-    until the user opens the review, which is what creates the DB draft
-    (plan §18 decision 9). The proposal replaces the free-form answer for
-    this turn; follow-up questions use the normal chat path with the draft
-    as personal context.
-    """
-    from personal.plan import render_plan
-    with st.spinner("Extracting the recipe (one local LLM call)..."):
-        try:
-            spec = extract_recipe(text, cfg=cfg)
-        except ExtractError as exc:
-            return (
-                "I can see a recipe in your message, but extraction failed: "
-                f"{exc}. Nothing was saved. Paste the text into the Import "
-                "recipe tab and review it there."
-            )
-        except Exception as exc:  # noqa: BLE001
-            return (
-                f"Extraction failed unexpectedly ({type(exc).__name__}: "
-                f"{exc}). Nothing was saved."
-            )
-    st.session_state["pending_import"] = {"source": text, "spec": spec}
-    missing = "; ".join(spec.get("missing_fields") or []) or "none"
-    proposals = ""
-    for suggestion in spec.get("suggestions") or []:
-        proposals += (f"- **Suggested {suggestion['field']}**: "
-                      f"{suggestion['value']} ({suggestion['reason']})\n")
-    proposal_text = (
-        "I read your recipe. Proposed draft (nothing is created yet):\n\n"
-        f"- **Name:** {spec.get('name') or 'not stated'}\n"
-        f"- **Style:** {spec.get('style') or 'not stated'}\n"
-        f"- **Batch size:** "
-        f"{spec.get('batch_size_l') or 'not stated'} L\n"
-        f"- **Missing/not stated:** {missing}\n"
-        + (proposals or "")
-        + f"\n**Proposed process plan**\n\n```text\n{render_plan(spec)}\n```"
-    )
-    if st.button("📋 Review draft"):
-        st.session_state.view_pills = "Import recipe"
-        st.rerun()
-    return proposal_text

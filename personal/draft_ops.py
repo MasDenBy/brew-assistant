@@ -346,21 +346,76 @@ def make_log_entry(
     return entry
 
 
+def _finite(value) -> float | None:
+    if isinstance(value, bool) or value is None:
+        return None
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    return number if math.isfinite(number) else None
+
+
 def validation_blockers(spec: dict) -> list[str]:
-    """Current create blockers, independent of Streamlit/UI code."""
+    """Validate CURRENT create values, not only extraction metadata."""
     blockers = []
     if not _text(spec.get("name")):
         blockers.append("recipe name is missing")
-    batch = spec.get("batch_size_l")
-    if not isinstance(batch, (int, float)) or isinstance(batch, bool) or batch < 0.5:
-        blockers.append("batch size must be at least 0.5 L")
-    if not spec.get("fermentables"):
+    batch = _finite(spec.get("batch_size_l"))
+    if batch is None or batch < 0.5 or batch > RANGES["batch_size_l"][1]:
+        blockers.append("batch size must be between 0.5 and 1000 L")
+    named_fermentables = [
+        line for line in (spec.get("fermentables") or [])
+        if _text(line.get("name"))
+    ]
+    if not named_fermentables:
         blockers.append("at least one fermentable is required")
+
+    header_ranges = {
+        "boil_time_min": "boil_time_min", "efficiency_pct": "efficiency_pct",
+        "og": "og", "fg": "fg", "ibu": "ibu", "srm": "srm", "abv": "abv",
+    }
+    for field, range_key in header_ranges.items():
+        value = spec.get(field)
+        if value is None:
+            continue
+        number = _finite(value)
+        low, high = RANGES[range_key]
+        if number is None or not low <= number <= high:
+            blockers.append(f"{field} must be a finite number between {low} and {high}")
+
+    for kind in KINDS:
+        for index, line in enumerate(spec.get(kind) or [], 1):
+            name = _text(line.get("name"))
+            if not name:
+                continue  # build_payload ignores empty editor rows too
+            amount = line.get("amount")
+            if amount is not None:
+                number = _finite(amount)
+                low, high = RANGES["amount"]
+                if number is None or not low <= number <= high:
+                    blockers.append(f"{kind} {name} amount must be between {low} and {high}")
+                expected_unit = {"hops": "g", "fermentables": "kg"}.get(kind)
+                if expected_unit and str(line.get("unit") or "").lower() != expected_unit:
+                    blockers.append(f"{kind} {name} amount must use {expected_unit}")
+                elif not line.get("unit"):
+                    blockers.append(f"{kind} {name} amount needs a unit")
+            for field, range_key in (("time", "duration_min"), ("alpha", "alpha")):
+                value = line.get(field)
+                if value is None:
+                    continue
+                number = _finite(value)
+                low, high = RANGES[range_key]
+                if number is None or not low <= number <= high:
+                    blockers.append(
+                        f"{kind} {name} {field} must be between {low} and {high}"
+                    )
     blockers.extend(
         str(message) for message in (spec.get("missing_fields") or [])
         if "out of range" in str(message) or "not a number" in str(message)
     )
-    return blockers
+    # Stable de-duplication keeps UI blocker lists readable.
+    return list(dict.fromkeys(blockers))
 
 
 def validatable(spec: dict) -> bool:

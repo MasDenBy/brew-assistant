@@ -80,6 +80,7 @@ def run(
     cfg: dict | None = None,
     draft_id: int | None = None,
     extra_rules: str | None = None,
+    recipe_text: str | None = None,
 ) -> LoopResult:
     """Prepare messages, run the bounded tool loop, return the result.
 
@@ -90,7 +91,8 @@ def run(
     cfg = cfg or load_config()
     mode, max_steps = _tools_config(cfg)
     messages = _build(
-        question, history, docs, model, personal_text, extra_rules=extra_rules
+        question, history, docs, model, personal_text,
+        extra_rules=extra_rules, recipe_text=recipe_text,
     )
     result = LoopResult(messages=messages)
     db_path = cfg.get("user_db")  # config-resolved; tests pass a temp path
@@ -155,11 +157,15 @@ def run(
     return result
 
 
-def _build(question, history, docs, model, personal_text, extra_rules=None) -> list:
+def _build(
+    question, history, docs, model, personal_text,
+    extra_rules=None, recipe_text=None,
+) -> list:
     from rag import _build_messages
     return _build_messages(
         question, history, docs, model=model,
         personal_text=personal_text, extra_rules=extra_rules,
+        recipe_text=recipe_text,
     )
 
 
