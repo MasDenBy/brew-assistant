@@ -22,7 +22,7 @@ from pathlib import Path
 
 from config import load_config
 
-SCHEMA_VERSION = "2"
+SCHEMA_VERSION = "3"
 
 # `user_data/` is gitignored (plan §14); the path itself is resolved by
 # config.py like every other path in config.yaml.
@@ -123,6 +123,8 @@ CREATE TABLE IF NOT EXISTS inventory_items(
   unit TEXT,
   alpha REAL,
   supplier TEXT,
+  origin TEXT,
+  lab TEXT,
   type TEXT,
   updated_at TEXT,
   raw_json TEXT,
@@ -219,13 +221,21 @@ def init_db(conn: sqlite3.Connection) -> None:
     """Create/upgrade the schema idempotently and stamp its current version."""
     conn.executescript(_SCHEMA)
     # CREATE TABLE IF NOT EXISTS does not add columns to an existing table.
-    # Keep this additive migration here so every setup/import/edit entry point
-    # can upgrade a pre-ops_log database without losing its drafts.
+    # Keep these additive migrations here so every setup/import/edit entry
+    # point can upgrade an older database without losing its data.
     draft_columns = {
         row["name"] for row in conn.execute("PRAGMA table_info(recipe_drafts)")
     }
     if "ops_log" not in draft_columns:
         conn.execute("ALTER TABLE recipe_drafts ADD COLUMN ops_log TEXT")
+    inventory_columns = {
+        row["name"] for row in conn.execute("PRAGMA table_info(inventory_items)")
+    }
+    # Brewer context (supplier/lab/origin) added with schema v3; existing rows
+    # pick the values up on the next Brewfather sync.
+    for column in ("origin", "lab"):
+        if column not in inventory_columns:
+            conn.execute(f"ALTER TABLE inventory_items ADD COLUMN {column} TEXT")
     conn.execute(
         "INSERT INTO meta(key, value) VALUES('schema_version', ?) "
         "ON CONFLICT(key) DO UPDATE SET value = excluded.value",

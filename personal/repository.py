@@ -30,7 +30,8 @@ DERIVED_TABLES: dict[str, tuple[str, tuple[str, ...]]] = {
 }
 
 INVENTORY_COLS = (
-    "name", "amount", "unit", "alpha", "supplier", "type", "updated_at", "raw_json",
+    "name", "amount", "unit", "alpha", "supplier", "origin", "lab",
+    "type", "updated_at", "raw_json",
 )
 
 DRAFT_STATUSES = ("draft", "validated", "created", "failed")

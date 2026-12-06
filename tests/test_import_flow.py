@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT))
 
 from personal import db, repository  # noqa: E402
 from personal.extract import ExtractError  # noqa: E402
+from personal import import_context  # noqa: E402
 from ui import chat_import, create_widget  # noqa: E402
 
 CFG = {
@@ -303,6 +304,25 @@ def test_compact_recipe_request_avoids_duplication() -> None:
         long_amount_tail, import_review=True).startswith("Review the imported local draft")
 
 
+def test_import_review_request_and_draft_prefix() -> None:
+    # The import-start question asks for review only; the recipe itself is
+    # never left to the model.
+    assert "Do not repeat the recipe" in chat_import.IMPORT_REVIEW_REQUEST
+    # The deterministic opener shows the complete saved draft: header,
+    # every ingredient line, and the extracted process plan.
+    prefix = import_context.draft_reply_prefix(spec())
+    assert "Saved as a local draft" in prefix
+    assert "draft: Chat IPA" in prefix
+    assert "- fermentables: Pale Ale \u2014 5 kg" in prefix
+    assert "- hops: Cascade \u2014 50 g" in prefix
+    assert "- yeasts: US-05 \u2014 1 pkg" in prefix
+    assert "Extracted process plan" in prefix
+    assert "Mash" in prefix and "not stated" in prefix
+    # An empty spec must not crash (extraction failure fallback path).
+    empty = import_context.draft_reply_prefix({})
+    assert "draft: not stated" in empty
+
+
 def test_selected_model_extraction_precedence() -> None:
     import langchain_ollama
     from personal import extract
@@ -345,6 +365,8 @@ def main() -> None:
     print("PASS: discussed recipe memory is bounded and clears for personal topics/new pastes")
     test_compact_recipe_request_avoids_duplication()
     print("PASS: long pastes compact to the user's question instead of duplicating in the prompt")
+    test_import_review_request_and_draft_prefix()
+    print("PASS: import review asks review-only and the opener renders the full draft deterministically")
     test_selected_model_extraction_precedence()
     print("PASS: extraction honors selected chat model unless intake.model explicitly pins one")
 

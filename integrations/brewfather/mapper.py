@@ -99,6 +99,10 @@ def inventory_row(api: dict, kind: str) -> dict:
         "unit": api.get("unit") or _INVENTORY_UNIT_BY_KIND.get(kind),
         "alpha": api.get("alpha"),
         "supplier": api.get("supplier"),
+        "origin": api.get("origin"),
+        # Brewfather names the yeast lab "laboratory"; supplier is often the
+        # same value for yeasts, but laboratory is the canonical field.
+        "lab": api.get("laboratory"),
         "type": api.get("type"),
         "updated_at": api.get("updatedAt"),
         "raw_json": json.dumps(api),

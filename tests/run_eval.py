@@ -289,7 +289,7 @@ def _import_answer(question, history, cfg, *, draft_id=None, recipe_source=None)
 def _run_import(rows: list[dict], results: list, citation_totals: dict) -> None:
     """Stateful live import eval; CREATE/REASK never invoke a provider/POST."""
     from config import load_config
-    from personal import db
+    from personal import db, import_context, repository
     from ui import chat_import
 
     cfg = load_config()
@@ -306,10 +306,16 @@ def _run_import(rows: list[dict], results: list, citation_totals: dict) -> None:
                 active_draft_id, _ = chat_import.import_start(
                     question, cfg, model=cfg["model"],
                 )
+                with db.connect(cfg.get("user_db")) as conn:
+                    draft_row = repository.get_draft(conn, active_draft_id)
                 answer, sources = _import_answer(
-                    chat_import.compact_recipe_request(question, import_review=True),
+                    chat_import.IMPORT_REVIEW_REQUEST,
                     history, cfg, draft_id=active_draft_id,
                 )
+                # Same deterministic opener the UI shows above the review.
+                answer = import_context.draft_reply_prefix(
+                    json.loads(draft_row["spec_json"]) if draft_row else {}
+                ) + "\n\n" + answer
             elif action in ("EDIT", "ASK"):
                 if active_draft_id is None:
                     raise RuntimeError("no active draft; run the IMPORT row first")

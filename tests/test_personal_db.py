@@ -285,12 +285,39 @@ def test_legacy_draft_ops_log_migration(tmp: Path) -> None:
         assert legacy["ops_log"] is None
         assert conn.execute(
             "SELECT value FROM meta WHERE key='schema_version'"
-        ).fetchone()[0] == db.SCHEMA_VERSION == "2"
+        ).fetchone()[0] == db.SCHEMA_VERSION
         ops = [{"at": "t1", "op": "remove_line", "kind": "hops"}]
         repository.update_draft(conn, 1, ops_log=ops)
         # Re-running the upgrade is harmless and preserves the new log.
         db.init_db(conn)
         assert json.loads(repository.get_draft(conn, 1)["ops_log"]) == ops
+
+
+def test_legacy_inventory_origin_lab_migration(tmp: Path) -> None:
+    """A pre-v3 inventory table gains origin/lab columns; data is preserved."""
+    path = tmp / "legacy_inv.db"
+    with db.connect(path, create=True) as conn:
+        conn.executescript("""
+            CREATE TABLE meta(key TEXT PRIMARY KEY, value TEXT);
+            INSERT INTO meta VALUES('schema_version', '2');
+            CREATE TABLE inventory_items(
+              id TEXT PRIMARY KEY, kind TEXT NOT NULL, name TEXT NOT NULL,
+              amount REAL, unit TEXT, alpha REAL, supplier TEXT, type TEXT,
+              updated_at TEXT, raw_json TEXT, deleted_at TEXT
+            );
+            INSERT INTO inventory_items(
+              id, kind, name, amount, unit, supplier, raw_json
+            ) VALUES('i1', 'fermentables', 'Pilsner', 5.0, 'kg', 'BEST', '{}');
+        """)
+        db.init_db(conn)
+        columns = {
+            row["name"] for row in conn.execute("PRAGMA table_info(inventory_items)")
+        }
+        assert {"origin", "lab"} <= columns
+        row = conn.execute(
+            "SELECT * FROM inventory_items WHERE id = 'i1'").fetchone()
+        assert row["name"] == "Pilsner" and row["supplier"] == "BEST"
+        assert row["origin"] is None and row["lab"] is None
 
 
 def test_clear_personal_data(tmp: Path) -> None:
@@ -369,6 +396,8 @@ def main() -> None:
          "drafts store spec/source/ops-log; write audit keeps hash only"),
         (test_legacy_draft_ops_log_migration,
          "legacy drafts gain ops_log idempotently without losing source/spec data"),
+        (test_legacy_inventory_origin_lab_migration,
+         "legacy inventory gains origin/lab columns idempotently, data preserved"),
         (test_clear_personal_data,
          "clear-data drops synced/aliases/drafts, keeps audit by default, still usable"),
         (test_queries_by_name,

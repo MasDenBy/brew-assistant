@@ -165,7 +165,12 @@ def _fmt_amount(amount: float | None, unit: str | None) -> str:
 
 
 def _render_inventory(items: list) -> tuple[str, list[dict]]:
-    """Active inventory grouped by kind, compact, with amounts and alpha."""
+    """Active inventory grouped by kind, compact, with brewer context.
+
+    A name alone is not enough context for a brewer: malts are identified by
+    their supplier, yeasts by their laboratory, hops by their origin. Missing
+    values are simply omitted (never invented).
+    """
     by_kind: dict[str, list] = {}
     for item in items:
         by_kind.setdefault(item["kind"], []).append(item)
@@ -179,6 +184,9 @@ def _render_inventory(items: list) -> tuple[str, list[dict]]:
             bits = [_fmt_amount(item["amount"], item["unit"])]
             if item["alpha"] is not None:
                 bits.append(f"alpha {_fmt_num(item['alpha'])}")
+            context = _item_context(item)
+            if context:
+                bits.append(context)
             if item["type"]:
                 bits.append(str(item["type"]).lower())
             when = _short_date(item["updated_at"])
@@ -192,6 +200,21 @@ def _render_inventory(items: list) -> tuple[str, list[dict]]:
         lines.append(f"- {kind}: " + "; ".join(parts))
     header = "inventory (from your Brewfather sync):"
     return "\n".join([header, *lines]), records
+
+
+def _item_context(item) -> str | None:
+    """Supplier/lab/origin label for one inventory item, by kind."""
+    keys = {
+        "fermentables": ("supplier",),
+        "yeasts": ("lab", "supplier"),
+        "hops": ("origin", "supplier"),
+        "miscs": ("supplier",),
+    }.get(item["kind"], ())
+    for key in keys:
+        value = item[key] if key in item.keys() else None
+        if value:
+            return f"{key} {value}"
+    return None
 
 
 def _render_recipe(row, ingredients: dict[str, list]) -> tuple[str, list[dict]]:

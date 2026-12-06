@@ -31,6 +31,16 @@ Do not claim that any recipe was imported or created.
 normally for ingredient/substitution facts, one citation per paragraph.
 """
 
+# Question for the import-start review turn. The complete draft is rendered
+# deterministically above the reply (import_context.draft_reply_prefix), so
+# the model must review it, not repeat it.
+IMPORT_REVIEW_REQUEST = (
+    "The complete draft you saved is already shown to the user above this "
+    "reply. Do not repeat the recipe. Respond with your review only: flag "
+    "missing or suspicious values, ask clarifying questions, and suggest "
+    "practical improvements."
+)
+
 
 class ImportUnavailable(RuntimeError):
     """Chat import was requested while the integration is disabled."""

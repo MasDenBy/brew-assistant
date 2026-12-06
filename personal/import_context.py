@@ -33,6 +33,23 @@ def import_mode_active(cfg: dict, conn) -> tuple[bool, str | None]:
     return True, None
 
 
+def draft_reply_prefix(spec: dict) -> str:
+    """Deterministic visible draft that opens the import-start reply.
+
+    The brewer must see exactly what was extracted and saved before any model
+    commentary, so the recipe is rendered in code (never by the LLM) and shown
+    above the model's review notes.
+    """
+    spec = spec or {}
+    return (
+        "Saved as a local draft — please check the details:\n\n```text\n"
+        + draft_ops.render_draft_summary(spec)
+        + "\n```\n\nExtracted process plan:\n\n```text\n"
+        + plan.render_plan(spec)
+        + "\n```"
+    )
+
+
 def _aliases(conn) -> dict[str, dict[str, str]]:
     aliases: dict[str, dict[str, str]] = {
         kind: {} for kind in draft_ops.KINDS
