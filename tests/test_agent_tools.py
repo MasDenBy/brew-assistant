@@ -430,6 +430,65 @@ def test_loop_invalid_edits_degrade_without_mutation(tmp: Path) -> None:
         assert row["ops_log"] is None
 
 
+def test_loop_no_tool_call_reuses_response(tmp: Path) -> None:
+    path = tmp / "brew.db"
+    seed(path)
+    cfg = dict(ENABLED_CFG, user_db=str(path), models={"m:1": {"supports_tools": True}})
+    # One bound-tools invoke returns the finished answer with no tool calls:
+    # the caller must reuse it instead of generating a second completion over
+    # a message list that now ends with a completed assistant turn (a fresh
+    # completion is a continuation request -> refusal echoes / phantom edits).
+    fake = FakeLLM([AIMessage(content="Here is my review of the draft.")])
+    original = loop._get_llm
+    loop._get_llm = lambda m, t: fake
+    try:
+        result = loop.run("Review the draft", [], docs=[], model="m:1",
+                          temperature=None,
+                          personal_text="<user_data>x</user_data>", cfg=cfg)
+    finally:
+        loop._get_llm = original
+    assert result.final_text == "Here is my review of the draft."
+    assert len(fake.bound) == 1  # exactly one generation — no re-ask
+    assert result.tools_used is False and result.degraded is False
+
+
+def test_loop_tool_path_reuses_post_tool_answer(tmp: Path) -> None:
+    path = tmp / "brew.db"
+    seed(path)
+    cfg = dict(ENABLED_CFG, user_db=str(path), models={"m:1": {"supports_tools": True}})
+    fake = FakeLLM([
+        tool_call("search_my_data", {"scope": "inventory"}, "c1"),
+        AIMessage(content="final"),
+    ])
+    original = loop._get_llm
+    loop._get_llm = lambda m, t: fake
+    try:
+        result = loop.run("What hops do I have?", [], docs=[], model="m:1",
+                          temperature=None,
+                          personal_text="<user_data>x</user_data>", cfg=cfg)
+    finally:
+        loop._get_llm = original
+    assert result.final_text == "final"
+    assert len(fake.bound) == 2  # tool step + answering step, nothing more
+
+
+def test_loop_early_returns_still_stream(tmp: Path) -> None:
+    """No loop invoke happened -> the caller must stream normally."""
+    path = tmp / "brew.db"
+    seed(path)
+    cfg = dict(DISABLED_CFG, user_db=str(path))
+    fake = FakeLLM([AIMessage(content="done")])
+    original = loop._get_llm
+    loop._get_llm = lambda m, t: fake
+    try:
+        result = loop.run("What hops do I have?", [], docs=[], model="m:1",
+                          temperature=None,
+                          personal_text="<user_data>x</user_data>", cfg=cfg)
+    finally:
+        loop._get_llm = original
+    assert result.final_text is None
+
+
 def main() -> None:
     test_schema_safety()
     print("PASS: 3 remote-read tools + validated local edit; flat args; no remote write tool")
@@ -466,6 +525,15 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as t:
         test_loop_invalid_edits_degrade_without_mutation(Path(t))
     print("PASS: repeated invalid edit steps degrade without changing spec or ops log")
+    with tempfile.TemporaryDirectory() as t:
+        test_loop_no_tool_call_reuses_response(Path(t))
+    print("PASS: no-tool-call response is reused as the final answer (no second generation)")
+    with tempfile.TemporaryDirectory() as t:
+        test_loop_tool_path_reuses_post_tool_answer(Path(t))
+    print("PASS: post-tool answer is reused as the final answer (two generations total)")
+    with tempfile.TemporaryDirectory() as t:
+        test_loop_early_returns_still_stream(Path(t))
+    print("PASS: early return without a loop invoke leaves streaming to the caller")
 
 
 if __name__ == "__main__":

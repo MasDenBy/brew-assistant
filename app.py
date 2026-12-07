@@ -429,9 +429,17 @@ def _answer_question(
                     st.write(event)
         if result.degraded:
             st.session_state.tools_degraded = True
-        answer = st.write_stream(
-            rag.stream_messages(result.messages, model, temperature)
-        )
+        if result.final_text is not None:
+            # The tool loop already produced the finished answer (no tool
+            # calls). Reuse it: a fresh generation over a message list that
+            # ends with a completed assistant turn is a continuation request,
+            # not a new answer (refusal echoes, phantom changes).
+            answer = rag.finalize_answer(result.final_text)
+            st.write(answer)
+        else:
+            answer = st.write_stream(
+                rag.stream_messages(result.messages, model, temperature)
+            )
         changes = ""
         if result.changes:
             changes = "**Applied draft changes:**\n" + "\n".join(

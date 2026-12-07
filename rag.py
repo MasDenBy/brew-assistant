@@ -999,6 +999,31 @@ def disambiguation_reply(question: str, docs: list[Document]) -> str | None:
     return "\n\n".join(entries) + f"\n\n{DISAMBIGUATION_QUESTION}"
 
 
+def text_of(content) -> str:
+    """Flatten model content (a string or a list of parts) to plain text."""
+    if isinstance(content, list):
+        return "".join(
+            part.get("text", "") if isinstance(part, dict) else str(part)
+            for part in content
+        )
+    return content or ""
+
+
+def finalize_answer(raw: str) -> str:
+    """Post-process a complete model answer for display.
+
+    Citation normalization plus the never-render-silence guard: an empty or
+    whitespace answer falls back to the canonical refusal (thinking models
+    can spend their whole budget on hidden reasoning and emit zero visible
+    tokens). Shared by stream_messages, ask() and the agent tool loop's
+    reuse path so every answer surface behaves identically.
+    """
+    answer = normalize_citations(raw)
+    if not answer.strip():
+        answer = REFUSAL_PHRASE.capitalize() + "."
+    return answer
+
+
 def stream_messages(messages: list, model: str | None = None,
                     temperature: float | None = None):
     """Stream an answer from prepared messages (normalized citations).
@@ -1009,22 +1034,8 @@ def stream_messages(messages: list, model: str | None = None,
     llm = get_llm(model, temperature)
     pieces = []
     for chunk in llm.stream(messages):
-        content = chunk.content
-        if isinstance(content, list):  # models that emit content parts
-            content = "".join(
-                part.get("text", "") if isinstance(part, dict) else str(part)
-                for part in content
-            )
-        if content:
-            pieces.append(content)
-    answer = normalize_citations("".join(pieces))
-    if not answer.strip():
-        # Thinking models can spend their whole budget on hidden reasoning
-        # (thinking deltas stream as empty chunks) and produce zero visible
-        # tokens. Never render a silent answer: fall back to the canonical
-        # refusal so the UI hides sources and shows the standard reply.
-        answer = REFUSAL_PHRASE.capitalize() + "."
-    yield answer
+        pieces.append(text_of(chunk.content))
+    yield finalize_answer("".join(pieces))
 
 
 def stream_answer(
@@ -1076,15 +1087,5 @@ def ask(
         question, history, docs, model=model,
         personal_text=personal_text, extra_rules=extra_rules,
     )
-    answer = get_llm(model, temperature).invoke(messages).content
-    if isinstance(answer, list):
-        answer = "".join(
-            part.get("text", "") if isinstance(part, dict) else str(part)
-            for part in answer
-        )
-    answer = normalize_citations(answer)
-    if not answer.strip():
-        # Same guard as stream_answer: an empty answer must never render
-        # silently next to a populated sources panel.
-        answer = REFUSAL_PHRASE.capitalize() + "."
+    answer = finalize_answer(text_of(get_llm(model, temperature).invoke(messages).content))
     return answer, docs_to_sources(docs)

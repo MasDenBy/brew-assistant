@@ -355,6 +355,29 @@ chat/eval. Exact preview == confirmed POST payload or no write occurs.
 
 ---
 
+### 6.7 Agent loop answer reuse (fixed 2026-12-07)
+
+In tool mode the loop's bound-tools invoke returned a complete answer with no
+tool calls, but the caller streamed a SECOND generation over the finished
+message list. A fresh completion after a trailing assistant message is a
+continuation request, not a new answer — observed live (2026-12-07, import
+review turn): qwen2.5:7b and qwen3.5:9b collapsed into the canonical refusal
+echo ("an answer and after responded with I don't have that information"),
+mistral:7b hallucinated "I've made the suggested changes" with zero applied
+changes, gemma4:12b happened to re-answer well (masking the bug). The same
+double generation fired on every personal-data question, not just import.
+
+Fix: `LoopResult.final_text` — the loop sets it from the no-tool-call
+response (`rag.text_of` flattens part lists); the caller (app.py) reuses it
+via `rag.finalize_answer` (shared citation normalization + never-render-
+silence guard) instead of re-generating. Steps exhausted, degraded sessions,
+and early returns (tools off, no personal context) leave `final_text=None`
+and the caller streams as before. Side benefit: such turns now cost one
+generation instead of two. Tests: tests/test_agent_tools.py (reuse, post-
+tool reuse, early-return streaming), tests/test_refusal.py (finalize_answer).
+
+---
+
 ## 7. Recommended Immediate Next Steps
 
 1. Install Ollama and pull a 7B model (e.g., `llama3.1:8b` or `qwen2.5:7b`) to verify it runs on the RTX 3060.
