@@ -58,20 +58,20 @@ pip install -r requirements.txt
 # 3. Pull a chat model (the app defaults to qwen2.5:7b)
 ollama pull qwen2.5:7b
 
-# 4. Build the vector store from the repo fixtures
+# 4. Download the bulk data (test fixtures are NOT ingested into production)
+python -m collectors
+
+# 5. Build the vector store
 python ingest.py
 
-# 5. Start the chat UI
+# 6. Start the chat UI
 streamlit run app.py
 ```
 
-The app works at step 4 using only the repo fixtures in `data/` (10 styles, 10 ingredient docs,
-2 sample recipes, 2 CSV reference tables). Run the collectors first if you want the full library:
-
-```powershell
-python -m collectors     # optional: downloads the bulk data into collected_data/
-python ingest.py         # then (re)build the store
-```
+Production ingest reads `collected_data/` only. The small self-authored
+fixtures now live under `tests/data/` and are used by tests exclusively
+(`tests/smoke_ingest.py`), so a fresh setup needs the collectors before
+`ingest.py` produces a usable store.
 
 If PowerShell blocks the activation script:
 
@@ -121,9 +121,9 @@ root; absolute paths (e.g. a UNC share) are used as-is.
 | `data_dirs` | `[data, collected_data]` | Directories ingest reads from; missing ones are skipped with a warning |
 | `collect_dest` | `collected_data` | Where collectors write (`<collect_dest>/<collector_id>/`) |
 | `collectors` | `[diydog, bjcp, ba, whitelabs, wyeast, omega, fermentis, brewingtools, hop_substitutions]` | Collectors run by `python -m collectors` |
-| `chroma_dir` | `chroma_db` | Persisted vector store (gitignored) |
+| `chroma_dir` | `data/chroma_db` | Persisted vector store (gitignored) |
 | `embedding_model` | `all-MiniLM-L6-v2` | sentence-transformers embedding model |
-| `user_db` | `user_data/brew.db` | Personal-data SQLite (gitignored; Brewfather sync cache, drafts, audit) |
+| `user_db` | `data/user_data/brew.db` | Personal-data SQLite (gitignored; Brewfather sync cache, drafts, audit) |
 | `integrations.brewfather.*` | explicit `enabled: true/false` | Optional Brewfather sync: enabled/base_url/env-var names/resources/`allow_writes`/sync TTLs — see the Brewfather section below; the checked config is authoritative |
 | `agent.*` | `tools: auto`, `max_tool_steps: 3`, `personal_context_max_chars: 4500`, `personal_top_k_cut: 4`, `import_context_max_chars: 6000` | Personal/import context budgets and the bounded tool loop |
 | `intake.*` | `model: null`, `extraction_temperature: 0.1`, `max_source_chars: 20000`, `unit_system: metric` | Pasted-recipe extraction settings |
@@ -208,9 +208,10 @@ useful when comparing candidate models side by side.
 
 Two layers exist:
 
-- `data/` — **repo fixtures only** (self-authored docs, sample recipes, reference tables). Safe
-  to commit and used by the tests.
-- `collected_data/` — **bulk/third-party output** from collectors. Gitignored; never commit it.
+- `tests/data/` — **test fixtures only** (self-authored docs, sample recipes, reference
+  tables). Safe to commit; used by the tests, never ingested in production.
+- `collected_data/` — **bulk/third-party output** from collectors; the only production
+  ingest source. Gitignored; never commit it.
 
 ### Run the built-in collectors
 
@@ -375,12 +376,13 @@ brew-assistant/
 │   └── brewfather/         # allowlisted client, mapper, sync provider, CLI
 ├── agent/                  # capability detection + bounded reads/local-draft edit loop
 ├── ui/                     # chat import, shared create widget, personal panel
-├── data/                   # committed fixtures only
-│   ├── styles/  ingredients/  recipes/  tables/
-├── collected_data/         # gitignored collector output
-├── user_data/              # gitignored personal SQLite (synced cache + drafts)
-├── chroma_db/              # gitignored persisted vector store
-├── tests/                  # eval CSVs + runner + offline test scripts
+├── data/                     # runtime data, all gitignored
+│   ├── chroma_db/            # persisted vector store
+│   └── user_data/            # personal SQLite (synced cache + drafts)
+├── collected_data/           # gitignored collector output (production ingest source)
+├── tests/                    # eval CSVs + runner + offline test scripts
+│   └── data/                 # committed test fixtures only
+│       ├── styles/  ingredients/  recipes/  tables/
 ├── BREW_BOT_PLAN.md        # source of truth for scope/roadmap
 ├── AGENTS.md               # conventions for contributors/agents
 └── requirements.txt
@@ -392,7 +394,7 @@ brew-assistant/
 
 The assistant can know **your** brewing data — inventory and recipes — through an optional
 [Brewfather](https://web.brewfather.app/) sync. Everything stays local: the sync writes into a
-local SQLite store (`user_data/brew.db`, gitignored), chat reads only that store, and the only
+local SQLite store (`data/user_data/brew.db`, gitignored), chat reads only that store, and the only
 remote write the app can perform is creating one new recipe after an explicit confirmation.
 
 Plans: [`PERSONAL_DATA_PLAN.md`](PERSONAL_DATA_PLAN.md) (design + decisions) and
@@ -455,7 +457,7 @@ audit is kept. Credentials are environment-owned and untouched.
   API, read scopes + optional `recipes.write`) and the local Ollama server.
 - The local cache exists solely to serve your requests in this app (per the Brewfather API
   terms): no export/mirror features, no model training on it, no embeddings over it.
-- `user_data/` and `.env` are gitignored.
+- `data/user_data/` and `.env` are gitignored.
 
 ---
 
@@ -465,7 +467,7 @@ audit is kept. Credentials are environment-owned and untouched.
 |---|---|
 | Sidebar lists only unpulled candidates as `(not installed)` | Those `models:` entries are not pulled in Ollama yet: `ollama pull <name>` (check the exact tag with `ollama list`). |
 | Sidebar lists only the configured model | Ollama is not reachable at `http://localhost:11434`. Start it (`ollama serve`, or the Ollama app) and reload the page. |
-| `Search scope: run ingestion to enable type filtering` | `chroma_db/` is empty or missing — run `python ingest.py`. |
+| `Search scope: run ingestion to enable type filtering` | `data/chroma_db/` is empty or missing — run `python ingest.py`. |
 | Answers ignore your new files | Re-ingest (`python ingest.py` or the sidebar button) after changing `data_dirs`. |
 | First question is slow | The embedding model (~90 MB) downloads once on first use, and Ollama loads the model on first request. Subsequent turns are faster. |
 | Model answers slowly / GPU idle | Check `ollama ps`; if the model reports CPU, reduce `num_ctx` or pick a smaller model. `nvidia-smi` confirms VRAM use. |
@@ -479,7 +481,7 @@ audit is kept. Credentials are environment-owned and untouched.
 - Everything runs locally. The only network access is optional: pulling Ollama models, the
   one-time embedding-model download, and running collectors.
 - No telemetry, no external model endpoints, no cloud vector store.
-- Do not commit third-party or personal data. `collected_data/` is gitignored by design; repo
-  `data/` holds small self-authored fixtures only.
+- Do not commit third-party or personal data. `collected_data/` is gitignored by design; the
+  test fixtures under `tests/data/` are small self-authored files only.
 - Collectors normalize data for personal use. Respect each source's license and terms — e.g. the
   brewing.tools ingredient database is ODbL 1.0.
