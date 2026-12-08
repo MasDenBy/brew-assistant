@@ -8,8 +8,7 @@ Retrieval runs on ChromaDB + `sentence-transformers`; generation runs on a local
 [Ollama](https://ollama.com). No cloud APIs, no telemetry — documents and models stay on your
 machine.
 
-> Project plan and conventions: [`BREW_BOT_PLAN.md`](BREW_BOT_PLAN.md) · [`AGENTS.md`](AGENTS.md).
-> Phase plans: [`PHASE_1_PLAN.md`](PHASE_1_PLAN.md), [`PHASE_2_PLAN.md`](PHASE_2_PLAN.md).
+> Conventions and decisions: [`AGENTS.md`](AGENTS.md).
 
 ---
 
@@ -23,7 +22,7 @@ machine.
 - 📝 **Inline citations** in answers (`[1]`, `[2]` — numbered like the context blocks) plus a collapsible sources panel with matching numbers
 - 🏷️ Per-answer **model provenance** (`model · T=…`) and a notice when switching models mid-chat
 - ⚙️ Temperature and Top-K controls, re-ingest button; per-model overrides (`temperature`, `num_ctx`)
-- ✅ 23-question evaluation suite with keyword scoring and a citation audit
+- ✅ 29-question evaluation suite with keyword scoring and a citation audit
 - 🍺 **Personal brewer data** (optional Brewfather sync): inventory-aware answers, stock
   coverage checks, pasted-recipe intake with a review flow, and create-only write-back
   (details below)
@@ -114,8 +113,8 @@ root; absolute paths (e.g. a UNC share) are used as-is.
 | `model` | `qwen2.5:7b` | Ollama model name. **The only place the model is configured.** |
 | `models` | absent | Chat candidates for the sidebar dropdown: a map of model name → optional per-model overrides (`temperature`, `num_ctx`). Row order = dropdown order. Absent → dropdown lists every pulled model. |
 | `temperature` | `0.3` | Generation temperature (sidebar slider overrides per session) |
-| `top_k` | `6` | Chunks retrieved per question (sidebar slider overrides per session) |
-| `num_ctx` | `8192` | Ollama context window — fits `top_k` chunks plus chat history |
+| `top_k` | `8` | Chunks retrieved per question (sidebar slider overrides per session) |
+| `num_ctx` | `16384` | Ollama context window — fits `top_k` chunks plus chat history |
 | `data_dir` | `tests/data` | Legacy single directory (test fixtures only); ingest uses `data_dirs` |
 | `data_dirs` | `[collected_data]` | Directories ingest reads from; missing ones are skipped with a warning |
 | `collect_dest` | `collected_data` | Where collectors write (`<collect_dest>/<collector_id>/`) |
@@ -172,9 +171,9 @@ dropdown then shows exactly these models (pulled ones first, unpulled ones label
 ```yaml
 model: qwen2.5:7b
 models:
-  qwen2.5:7b:   { num_ctx: 8192 }
-  gemma4:12b:   {}
-  qwen3.5:9b:   {}
+  qwen2.5:7b:   { num_ctx: 16384 }
+  gemma4:12b:   { num_ctx: 16384 }
+  qwen3.5:9b:   { num_ctx: 16384 }
   mistral:7b:   { temperature: 0.2 }   # optional per-model overrides
 ```
 
@@ -197,8 +196,8 @@ useful when comparing candidate models side by side.
 
 - Pick a **chat** model. Embedding-only models (e.g. `nomic-embed-text`) will appear in the
   dropdown but cannot answer questions.
-- `num_ctx: 8192` is sized for a 7B model on a 12 GB GPU. If you move to a larger model, raise it
-  only if the GPU has headroom — otherwise Ollama may spill to CPU and slow down.
+- `num_ctx: 16384` (16k) fits the multi-turn dialogue plus retrieval context. If you move to a
+  larger model or run out of VRAM, lower it — otherwise Ollama may spill to CPU and slow down.
 - Check GPU residency with `ollama ps` while generating.
 
 ---
@@ -227,9 +226,13 @@ error), `MISSING` (configured but no module). Exit code is non-zero only for `FA
 |---|---|---|
 | `diydog` | [stuartraetaylor/diydog-beerxml](https://github.com/stuartraetaylor/diydog-beerxml) | `recipes/*.xml` |
 | `bjcp` | BJCP 2021 style exports | `bjcp/*.md` (one style per file) |
+| `ba` | [Brewers Association](https://www.brewersassociation.org/edu/brewers-association-beer-style-guidelines/) style guidelines | `styles/*.md` (one style per file) |
 | `whitelabs` | whitelabs.com public strain pages | `ingredients/yeast-*.md` |
 | `wyeast` | wyeast.com public strain pages | `ingredients/yeast-*.md` |
+| `omega` | Omega Yeast strain pages | `ingredients/yeast-*.md` |
+| `fermentis` | fermentis.com dry yeast pages | `ingredients/yeast-*.md` |
 | `brewingtools` | [brewing.tools](https://brewing.tools/charts) open ingredient DB (ODbL 1.0) | `ingredients/hop-*.md`, `ingredients/malt-*.md` |
+| `hop_substitutions` | Four public hop-substitution tables, merged | `ingredients/hop-*.md` |
 
 Each collector owns only its own namespace (e.g. `collected_data/bjcp/`), so re-running one never
 touches another collector's files or files you placed by hand. Re-running a collector replaces
@@ -261,7 +264,6 @@ Point `data_dirs` at any folder and re-ingest — no collector needed:
 
 ```yaml
 data_dirs:
-  - data
   - collected_data
   - \\myshare\brew\personal
 ```
@@ -280,8 +282,8 @@ After changing `data_dirs`, rebuild the store with `python ingest.py` or the sid
 
 ### Evaluation suite
 
-[`tests/eval_questions.csv`](tests/eval_questions.csv) holds 23 questions (13 Phase 1 regression
-questions + 10 Phase 2 questions).
+[`tests/eval_questions.csv`](tests/eval_questions.csv) holds 29 questions (regression,
+refusal, advice, and dosage rows).
 
 ```powershell
 .venv\Scripts\python.exe tests\run_eval.py                  # ask the model, score, audit citations
@@ -359,7 +361,7 @@ brew-assistant/
 │   ├── base.py             # DataCollector ABC + registry + "how to add" docs
 │   ├── __main__.py         # python -m collectors [--only] [--dest]
 │   ├── runner.py  web.py
-│   └── {diydog,bjcp,whitelabs,wyeast,brewingtools}_collector.py
+│   └── {diydog,bjcp,ba,whitelabs,wyeast,omega,fermentis,brewingtools,hop_substitutions}_collector.py
 ├── personal/               # local personal data (SQLite; never embedded)
 │   ├── db.py               # schema, connections (WAL), clear-data
 │   ├── repository.py       # upserts, queries, drafts, write audit
@@ -382,8 +384,7 @@ brew-assistant/
 ├── tests/                    # eval CSVs + runner + offline test scripts
 │   └── data/                 # committed test fixtures only
 │       ├── styles/  ingredients/  recipes/  tables/
-├── BREW_BOT_PLAN.md        # source of truth for scope/roadmap
-├── AGENTS.md               # conventions for contributors/agents
+├── AGENTS.md                 # conventions for contributors/agents
 └── requirements.txt
 ```
 
@@ -396,8 +397,8 @@ The assistant can know **your** brewing data — inventory and recipes — throu
 local SQLite store (`data/user_data/brew.db`, gitignored), chat reads only that store, and the only
 remote write the app can perform is creating one new recipe after an explicit confirmation.
 
-Plans: [`PERSONAL_DATA_PLAN.md`](PERSONAL_DATA_PLAN.md) (design + decisions) and
-[`PERSONAL_DATA_IMPLEMENTATION_PLAN.md`](PERSONAL_DATA_IMPLEMENTATION_PLAN.md) (implementation).
+Design decisions and invariants for the personal-data integration are recorded in
+[`AGENTS.md`](AGENTS.md) (§6.5–§6.8).
 
 ### Setup
 
