@@ -79,6 +79,19 @@ def test_phrase_constant() -> None:
     assert is_refusal(REFUSAL_PHRASE.capitalize())
 
 
+def test_finalize_answer() -> None:
+    from rag import finalize_answer
+
+    # empty/whitespace answer falls back to the canonical refusal
+    assert finalize_answer("") == "I don't have that information."
+    assert finalize_answer("   \n  ") == "I don't have that information."
+    # a complete answer passes through citation normalization unchanged
+    assert finalize_answer("Cascade is at 4.5-7% [1].") == "Cascade is at 4.5-7% [1]."
+    assert finalize_answer("x [1] [1]") == "x [1]"
+    # a refusal with citations loses them (stripping leaves the join space)
+    assert finalize_answer("I don't have that information. [2]").strip() == "I don't have that information."
+
+
 def main() -> None:
     test_canonical_shapes()
     print("PASS: is_refusal accepts canonical shapes (case, apostrophe, markdown, elaboration)")
@@ -86,6 +99,8 @@ def main() -> None:
     print("PASS: is_refusal rejects real answers, mid-answer mentions, and empty output")
     test_phrase_constant()
     print("PASS: REFUSAL_PHRASE constant matches the detector")
+    test_finalize_answer()
+    print("PASS: finalize_answer guards silence and normalizes citations")
 
 
 if __name__ == "__main__":

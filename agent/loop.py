@@ -6,7 +6,9 @@
         if no tool calls: break
         execute personal-read tools (plus active local-draft edits in import
         mode); append their outputs as ToolMessages
-    final answer = stream over the finished message list
+    final answer = LoopResult.final_text when the loop produced one (no-tool
+        call response, reused verbatim), else a fresh stream over the
+        finished message list (rag.stream_messages)
 
 - Tool support is detected, not assumed (agent/capabilities): a model
   without `tools` runs the plain prompt path (prefetch-only), with a
@@ -30,6 +32,7 @@ from agent import capabilities, tools
 from config import brewfather_settings, load_config
 from personal import db
 from personal.render import wrap_user_data
+from rag import text_of as rag_text_of
 
 
 @dataclass
@@ -41,6 +44,7 @@ class LoopResult:
     degraded: bool = False              # tools disabled after invalid calls
     tools_used: bool = False
     changes: list[str] = field(default_factory=list)  # applied local-draft echoes
+    final_text: str | None = None       # set when the loop already produced the answer
 
 
 def _tools_config(cfg: dict) -> tuple[str, int]:
@@ -84,9 +88,10 @@ def run(
 ) -> LoopResult:
     """Prepare messages, run the bounded tool loop, return the result.
 
-    The caller streams the final answer from `result.messages`
-    (rag.stream_messages) — only the final answer streams, never the tool
-    steps (plan §9.2).
+    The caller uses `result.final_text` when set (the loop's no-tool-call
+    response, already the finished answer — see the note in run()); only
+    then does it fall back to streaming `result.messages`
+    (rag.stream_messages). Tool steps never stream (plan §9.2).
     """
     cfg = cfg or load_config()
     mode, max_steps = _tools_config(cfg)
@@ -124,7 +129,14 @@ def run(
         response = llm.bind_tools(tool_schemas).invoke(messages)
         calls = list(getattr(response, "tool_calls", None) or [])
         if not calls:
+            # The bound-tools invoke already produced the final answer.
+            # Reusing it is mandatory: a second generation over a message
+            # list that ends with a finished assistant turn is a CONTINUATION
+            # request, not a fresh answer — models degenerate into the
+            # canonical refusal echo or phantom "applied changes" (observed
+            # 2026-12-07 with qwen2.5:7b, qwen3.5:9b, mistral:7b).
             messages.append(response)
+            result.final_text = rag_text_of(getattr(response, "content", ""))
             return result
         result.tools_used = True
         messages.append(response)
