@@ -111,9 +111,8 @@ def import_start(
 def _no_draft_message(cfg: dict) -> str:
     if not brewfather_settings(cfg)["enabled"]:
         return (
-            "Brewfather is not connected, so chat import and creation are "
-            "unavailable. You can still paste a recipe for discussion, or use "
-            "the Import recipe tab as a local-only editor."
+            "Brewfather is not connected, so import and creation are "
+            "unavailable. You can still paste a recipe for discussion."
         )
     return "First import a recipe — paste it and ask me to import it."
 
@@ -173,7 +172,7 @@ def render_create_preview(cfg: dict) -> None:
         return
     create_widget.render(
         brewfather_settings(cfg), preview["spec"], row,
-        cfg=cfg, surface="chat",
+        cfg=cfg,
     )
 
 
@@ -221,5 +220,5 @@ def compact_recipe_request(text: str, *, import_review: bool = False) -> str:
 def tools_off_hint() -> str:
     return (
         "chat draft edits need a tool-capable model with tools enabled; "
-        "the Import recipe tab remains available as the form editor"
+        "switch to a tool-capable model to edit this draft"
     )

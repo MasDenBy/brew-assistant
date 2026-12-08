@@ -83,7 +83,7 @@ def _target_index(spec: dict, kind: str, name: str) -> tuple[int | None, str | N
         matches = [spec[kind][index].get("name") for index in indexes]
         return None, _error(
             f"{name!r} matches multiple {kind} lines {matches!r}; "
-            "rename the duplicate in the Import tab first"
+            "rename one of the duplicate lines first"
         )
     return indexes[0], None
 

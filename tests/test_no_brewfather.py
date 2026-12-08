@@ -128,7 +128,7 @@ def test_tools_off_is_context_only_without_probe_or_binding(tmp: Path) -> None:
         loop._get_llm = original_llm
     assert not result.tools_used and not result.degraded
     assert any(message.content == rag.IMPORT_MODE_RULES for message in result.messages)
-    assert "Import recipe tab" in chat_import.tools_off_hint()
+    assert "tool-capable model" in chat_import.tools_off_hint()
 
 
 def main() -> None:
@@ -142,7 +142,7 @@ def main() -> None:
     print("PASS: enabled/no inventory keeps draft mode with explicit no-coverage notice")
     with tempfile.TemporaryDirectory() as tmp:
         test_tools_off_is_context_only_without_probe_or_binding(Path(tmp))
-    print("PASS: tools off -> import context only, no capability probe/binding, form fallback hint")
+    print("PASS: tools off -> import context only, no capability probe/binding, switch-model hint")
 
 
 if __name__ == "__main__":
