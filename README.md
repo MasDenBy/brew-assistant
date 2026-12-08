@@ -350,7 +350,7 @@ The conversational-import unit suites are standalone offline scripts (no LLM or 
 
 ```
 brew-assistant/
-├── app.py                  # Streamlit chat UI (chat + Import recipe views)
+├── app.py                  # Streamlit chat UI
 ├── rag.py                  # retrieval, prompt, model, streaming
 ├── ingest.py               # data_dirs → chunks → embeddings → ChromaDB
 ├── config.py               # config.yaml loader (resolves paths, loads .env)
@@ -374,7 +374,7 @@ brew-assistant/
 ├── integrations/           # the ONLY code allowed to touch the network for data
 │   └── brewfather/         # allowlisted client, mapper, sync provider, CLI
 ├── agent/                  # capability detection + bounded reads/local-draft edit loop
-├── ui/                     # chat import, shared create widget, fallback tab, personal panel
+├── ui/                     # chat import, shared create widget, personal panel
 ├── data/                   # committed fixtures only
 │   ├── styles/  ingredients/  recipes/  tables/
 ├── collected_data/         # gitignored collector output
@@ -430,7 +430,7 @@ Plans: [`PERSONAL_DATA_PLAN.md`](PERSONAL_DATA_PLAN.md) (design + decisions) and
   `search_my_data`, `get_my_recipe`, and `check_recipe_stock`; only conversational import mode
   also binds `edit_draft`, which validates and logs edits to the server-selected local draft.
   The model cannot write to Brewfather or adjust inventory. Models without tool support keep
-  the draft/coverage context but use the Import tab for edits.
+  the draft/coverage context but cannot edit the draft (no form fallback exists).
 - **Conversational recipe import (primary flow)** — paste a recipe and explicitly ask to import
   it. The app extracts it, immediately creates a local draft, computes current stock coverage,
   and lets the model review it as a second brewer. Ask questions, request substitutions, or make
@@ -438,9 +438,6 @@ Plans: [`PERSONAL_DATA_PLAN.md`](PERSONAL_DATA_PLAN.md) (design + decisions) and
   discussion-only and creates no draft. With Brewfather disabled there is no chat import/draft
   or inventory reference; with enabled-but-unsynced inventory the draft works with a clear
   "coverage not available" notice.
-- **Import recipe tab (fallback editor)** — paste → extraction → editable draft/process plan →
-  stock check remains available as the form fallback and draft-resume list. It also works for
-  local drafts without Brewfather; stock and create show the unconnected state.
 - **Create-only write-back** — preview the exact current payload → explicit checkbox → one
   `POST /v2/recipes` → audit row (payload hash only). No update, no delete, no inventory
   changes: the code cannot call PATCH/PUT/DELETE on any Brewfather endpoint (enforced by an

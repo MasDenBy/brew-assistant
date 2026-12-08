@@ -329,8 +329,8 @@ def build(
         elif intent == "create":
             context.text = (
                 "The user asked to create a recipe in Brewfather. The chat "
-                "cannot write to Brewfather. Point them at the Import recipe "
-                "tab: review the draft, then Preview and Confirm there."
+                "cannot write to Brewfather. Import a recipe in chat first "
+                "(paste it and ask me to import it), then ask to create it."
             )
 
     # Cap the raw text FIRST, then envelope it — truncation must never cut

@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from personal import db, repository  # noqa: E402
-from ui.import_tab import build_payload, create_draft_in_brewfather  # noqa: E402
+from ui.create_widget import build_payload, create_draft_in_brewfather  # noqa: E402
 
 SCAN_DIRS = ("integrations", "personal", "ui", "agent")
 SCAN_FILES = ("app.py", "rag.py", "ingest.py", "config.py")

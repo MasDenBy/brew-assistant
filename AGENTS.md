@@ -271,7 +271,8 @@ State:
   suggestions separate) → `personal/units.py` (deterministic metric
   conversion, originals kept, household units raw+flagged) →
   `personal/plan.py` (deterministic plan; gaps read "not stated") →
-  `ui/import_tab.py` review form. Chat paste: proposal + "Review draft";
+  chat review flow (the Import tab was deleted 2026-12-08, see §6.8).
+  Chat paste: proposal + "Review draft";
   the DB draft is created only when the user opens the review.
 - Write-back: create-only. Preview → checkbox → ONE `POST /v2/recipes` →
   `write_audit` (hash only) → id shown. 'pending' claim guards double
@@ -279,8 +280,10 @@ State:
   (AST test). No equipment anywhere (out of scope, like batches).
 - Matching: `personal/matching.py` — normalize → alias → token-subset (only
   over provenance words) → difflib ≥ 0.88 with a distinctive token; else
-  unmatched (never a guess). Aliases are learned only via explicit UI
-  confirm. Stock coverage `personal/stock.py`: covered/short/untracked/
+  unmatched (never a guess). Learned aliases still feed stock coverage; the
+  explicit-confirm UI (former Import tab picker) was removed 2026-12-08
+  (§6.8), so no new aliases can be learned from the UI until a chat confirm
+  exists. Stock coverage `personal/stock.py`: covered/short/untracked/
   unit_mismatch; lots sum with the alpha spread flagged; "what can I brew"
   ranks by gaps.
 
@@ -304,8 +307,8 @@ drops synced tables + aliases + drafts (audit kept by default).
 
 ### 6.6 Conversational recipe import (implemented 2026-12-06)
 
-Plan: `IMPORT_REWORK_PLAN.md`. Chat is now the primary import surface; the
-Import tab remains the form editor + resume list, including local-only drafts.
+Plan: `IMPORT_REWORK_PLAN.md`. Chat is the ONLY import surface; the Import
+recipe view and `ui/import_tab.py` were deleted (2026-12-08, §6.8).
 
 - Deterministic routing (`ui/chat_import.py`): recipe + `prefetch.import_ask`
   starts import ONLY with Brewfather enabled; a paste without an ask is
@@ -326,11 +329,12 @@ Import tab remains the form editor + resume list, including local-only drafts.
   cannot write remotely or choose a draft id.
 - Context/gating: enabled + inventory gives full coverage; enabled + no
   inventory keeps drafts/create with "coverage not available"; disabled means
-  discussion-only in chat (the local Import tab fallback remains). Tools off /
-  unsupported models keep import context but show the form-fallback hint and
+  discussion-only in chat, with no local drafts and no DB creation (the tab
+  fallback was deleted, §6.8). Tools off /
+  unsupported models keep import context but show a switch-model hint and
   never probe capabilities just to skip tools.
-- Create: `ui/create_widget.py` is the ONLY preview/confirm implementation for
-  chat + tab. It compares the reviewed payload with the current stored draft,
+- Create: `ui/create_widget.py` is the ONLY preview/confirm implementation
+  (chat only). It compares the reviewed payload with the current stored draft,
   validates current values, uses the pending claim, audits hash-only, and
   recovers provider-construction/POST failures. The model never calls it.
   Re-ask after creation returns the existing id/no-op. No PATCH/PUT/DELETE or
@@ -375,6 +379,41 @@ and early returns (tools off, no personal context) leave `final_text=None`
 and the caller streams as before. Side benefit: such turns now cost one
 generation instead of two. Tests: tests/test_agent_tools.py (reuse, post-
 tool reuse, early-return streaming), tests/test_refusal.py (finalize_answer).
+
+---
+
+### 6.8 Import recipe view deleted — chat-only UI (2026-12-08)
+
+Decision: all work happens in chat; the second view is gone.
+
+- Deleted: the "Import recipe" view switch (`st.pills` in app.py) and
+  `ui/import_tab.py` (the form editor: header form, suggestion checkboxes,
+  ingredient data-editors, manual save, manual stock-check button, resume
+  list, alias picker). `ui/create_widget.render` lost its `surface` param
+  (chat only).
+- Deliberately dropped with the tab (user decision 2026-12-08):
+  - Local-only draft editing with Brewfather DISABLED. Disabled mode stays
+    discussion-only: `chat_import.import_start` still raises
+    `ImportUnavailable`, no drafts, and no code path creates
+    `user_data/brew.db` (the tab's `db.init_db_file()` was it).
+  - Draft resume list. An uncreated draft is unreachable after an app
+    restart until the planned conversation-history feature; `repository.
+    list_drafts` stays (DB surface + tests) with no UI caller.
+  - Alias-learning UI (unmatched ingredient → explicit confirm). Matching
+    logic, `ingredient_aliases`, and `repository.add_alias/list_aliases` are
+    kept; previously learned aliases still feed coverage. No new alias can
+    be learned from the UI until a chat confirm exists.
+- Message rewrites (pointing at the tab is now wrong):
+  `chat_import._no_draft_message` (disabled branch),
+  `chat_import.tools_off_hint` ("switch to a tool-capable model"),
+  `prefetch.create` intent context (points at chat import first),
+  `draft_ops` duplicate-line error ("rename one of the duplicate lines
+  first").
+- Tests: test_write_invariant imports `build_payload`/`create_draft_in_
+  brewfather` from `ui.create_widget`; test_import_flow drops `surface=`;
+  test_no_brewfather asserts the new hint phrase. Hard invariants unchanged:
+  disabled-mode discussion-only, no update/delete, no model-initiated remote
+  write, prompt byte-identity gates.
 
 ---
 

@@ -12,7 +12,6 @@ import streamlit as st
 
 import personal.prefetch as prefetch
 import rag
-import ui.import_tab as import_tab
 from agent import capabilities, loop as agent_loop
 from config import load_config, model_settings
 from personal import db, import_context, render
@@ -197,22 +196,9 @@ def main() -> None:
             f" · num_ctx: {int(model_settings(cfg, model)['num_ctx'])}"
         )
 
-    # ---------- Views: chat + Import recipe (plan §13) ----------
-    # st.pills instead of st.tabs so code can switch views ("Review draft"
-    # jumps to the Import view with the text preloaded).
-    view = st.pills(
-        "View", ("Chat", "Import recipe"),
-        default=st.session_state.get("view", "Chat"),
-        key="view_pills",
-    )
-    if view != st.session_state.get("view"):
-        st.session_state.view = view
+    # ---------- Chat is the only view ----------
     if "messages" not in st.session_state:
         st.session_state.messages = []
-
-    if view == "Import recipe":
-        import_tab.render(cfg, model)
-        return
 
     _render_chat(cfg, model, temperature, top_k, scope, show_sources)
 

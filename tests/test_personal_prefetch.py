@@ -166,7 +166,8 @@ def test_build_create_is_an_instruction(tmp: Path) -> None:
     ctx = prefetch.build(
         "Create this recipe in Brewfather", [], cfg=ENABLED_CFG, db_path=path)
     assert ctx is not None and ctx.intent == "create"
-    assert "Import" in ctx.text and "Confirm" in ctx.text
+    # The message points at the chat import flow, never at a UI tab.
+    assert "Import a recipe in chat first" in ctx.text
     assert ctx.records == []  # no data records were used
 
 

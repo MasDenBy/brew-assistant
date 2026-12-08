@@ -244,7 +244,7 @@ def test_shared_widget_previews_and_confirms_without_llm_or_network(tmp: Path) -
     create_widget.st = fake_st
     create_widget.create_draft_in_brewfather = fake_create
     try:
-        create_widget.render(settings, spec(), draft, cfg=cfg_for(path), surface="chat")
+        create_widget.render(settings, spec(), draft, cfg=cfg_for(path))
     finally:
         create_widget.st = original_st
         create_widget.create_draft_in_brewfather = original_create
@@ -264,7 +264,7 @@ def test_shared_widget_disabled_states(tmp: Path) -> None:
     try:
         create_widget.render(
             {"enabled": True, "allow_writes": False}, spec(), draft,
-            cfg=cfg_for(path), surface="tab",
+            cfg=cfg_for(path),
         )
         assert fake_st.code_blocks == []  # no preview / confirm when writes are off
         assert fake_st.buttons[-1][1] is True  # disabled
@@ -273,7 +273,7 @@ def test_shared_widget_disabled_states(tmp: Path) -> None:
         create_widget.render(
             {"enabled": True, "allow_writes": True,
              "user_id_env": "TEST_MISSING_USER", "api_key_env": "TEST_MISSING_KEY"},
-            spec(), draft, cfg=cfg_for(path), surface="tab",
+            spec(), draft, cfg=cfg_for(path),
         )
         assert fake_st.code_blocks == []
         assert fake_st.buttons[-1][1] is True
@@ -283,7 +283,7 @@ def test_shared_widget_disabled_states(tmp: Path) -> None:
         invalid["name"] = None
         create_widget.render(
             {"enabled": True, "allow_writes": True}, invalid, draft,
-            cfg=cfg_for(path), surface="tab",
+            cfg=cfg_for(path),
         )
         assert fake_st.code_blocks == []
         assert any("recipe name is missing" in caption for caption in fake_st.captions)

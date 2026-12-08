@@ -1,9 +1,9 @@
 """Shared exact-preview → explicit-confirm → one-create implementation.
 
-The model never imports or calls this module. Both chat and the Import tab
-render the same widget; only UI code invokes the create service. The confirmed
-payload must equal the payload rebuilt from the current stored draft, closing
-the old preview-A/post-B race. No update/delete/inventory-write path exists.
+The model never imports or calls this module. Only the chat renders this
+widget; only UI code invokes the create service. The confirmed payload must
+equal the payload rebuilt from the current stored draft, closing the old
+preview-A/post-B race. No update/delete/inventory-write path exists.
 """
 from __future__ import annotations
 
@@ -161,39 +161,38 @@ def render(
     draft,
     *,
     cfg: dict | None = None,
-    surface: str,
 ) -> None:
-    """Render one rerun-safe shared widget on chat or the Import tab."""
+    """Render one rerun-safe shared widget in chat."""
     if draft["status"] == "created":
         st.success(f"Created in Brewfather (id {draft['brewfather_id']}).")
         return
     blockers = draft_ops.validation_blockers(spec)
     if blockers:
         st.button("➕ Create in Brewfather", disabled=True,
-                  use_container_width=True, key=f"create_invalid_{surface}_{draft['id']}")
+                  use_container_width=True, key=f"create_invalid_{draft['id']}")
         st.caption("Create needs: " + "; ".join(blockers))
         return
     if not settings["enabled"]:
         st.button("➕ Create in Brewfather", disabled=True,
-                  use_container_width=True, key=f"create_disconnected_{surface}_{draft['id']}")
+                  use_container_width=True, key=f"create_disconnected_{draft['id']}")
         st.caption("Connect Brewfather to create this recipe.")
         return
     if not settings.get("allow_writes", False):
         st.button("➕ Create in Brewfather", disabled=True,
-                  use_container_width=True, key=f"create_writes_{surface}_{draft['id']}")
+                  use_container_width=True, key=f"create_writes_{draft['id']}")
         st.caption("Recipe creation is disabled (allow_writes: false).")
         return
     credentials = brewfather_credentials(settings)
     if credentials is None:
         st.button("➕ Create in Brewfather", disabled=True,
-                  use_container_width=True, key=f"create_creds_{surface}_{draft['id']}")
+                  use_container_width=True, key=f"create_creds_{draft['id']}")
         st.caption("Brewfather credentials missing (user id / API key).")
         return
 
     cfg = cfg or load_config()
     payload = build_payload(spec)
     digest = payload_hash(payload)
-    key_prefix = f"create_{surface}_{draft['id']}_{digest[:12]}"
+    key_prefix = f"create_{draft['id']}_{digest[:12]}"
     with st.expander("Create in Brewfather — exact payload preview", expanded=True):
         st.caption(
             "Target account (user id): " + credentials[0][:4] + "… "

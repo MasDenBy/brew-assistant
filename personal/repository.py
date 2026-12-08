@@ -278,7 +278,8 @@ def get_draft(conn: sqlite3.Connection, draft_id: int) -> sqlite3.Row | None:
 
 
 def list_drafts(conn: sqlite3.Connection, status: str | None = None) -> list[sqlite3.Row]:
-    """Drafts, newest first — the Import tab's resume list."""
+    """Drafts, newest first (list_drafts has no chat surface yet; the DB/API
+    surface and its tests are kept)."""
     if status:
         return conn.execute(
             "SELECT * FROM recipe_drafts WHERE status = ? ORDER BY id DESC",
