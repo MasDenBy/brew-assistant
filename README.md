@@ -68,10 +68,9 @@ python ingest.py
 streamlit run app.py
 ```
 
-Production ingest reads `collected_data/` only. The small self-authored
-fixtures now live under `tests/data/` and are used by tests exclusively
-(`tests/smoke_ingest.py`), so a fresh setup needs the collectors before
-`ingest.py` produces a usable store.
+Note: production ingest reads `collected_data/` only — the small self-authored fixtures
+under `tests/data/` are used by tests exclusively (`tests/smoke_ingest.py`). That is why
+running the collectors (step 4) is part of the setup before the app is usable.
 
 If PowerShell blocks the activation script:
 
@@ -117,8 +116,8 @@ root; absolute paths (e.g. a UNC share) are used as-is.
 | `temperature` | `0.3` | Generation temperature (sidebar slider overrides per session) |
 | `top_k` | `6` | Chunks retrieved per question (sidebar slider overrides per session) |
 | `num_ctx` | `8192` | Ollama context window — fits `top_k` chunks plus chat history |
-| `data_dir` | `data` | Legacy single directory; ingest uses `data_dirs` |
-| `data_dirs` | `[data, collected_data]` | Directories ingest reads from; missing ones are skipped with a warning |
+| `data_dir` | `tests/data` | Legacy single directory (test fixtures only); ingest uses `data_dirs` |
+| `data_dirs` | `[collected_data]` | Directories ingest reads from; missing ones are skipped with a warning |
 | `collect_dest` | `collected_data` | Where collectors write (`<collect_dest>/<collector_id>/`) |
 | `collectors` | `[diydog, bjcp, ba, whitelabs, wyeast, omega, fermentis, brewingtools, hop_substitutions]` | Collectors run by `python -m collectors` |
 | `chroma_dir` | `data/chroma_db` | Persisted vector store (gitignored) |
@@ -325,7 +324,7 @@ The citation audit is console-only and does not change pass/fail scoring.
 
 | Script | What it covers | Needs |
 |---|---|---|
-| `tests/smoke_ingest.py` | Ingestion over repo fixtures, per-type counts, contract shape | Nothing (offline) |
+| `tests/smoke_ingest.py` | Ingestion over the test fixtures (`tests/data/`), per-type counts, contract shape | Nothing (offline) |
 | `tests/smoke_retrieval.py` | Store counts, type filter, source shape; exits 0 with `SKIP` if not ingested | Ingested store |
 | `tests/smoke_rag.py` | End-to-end answer + scoped retrieval for the Cascade question | Ollama + ingested store |
 | `tests/smoke_collectors.py` | Registry, namespace rule, runner statuses, HTML→markdown, archive extraction | Nothing (offline, no real sources) |
@@ -467,11 +466,11 @@ audit is kept. Credentials are environment-owned and untouched.
 |---|---|
 | Sidebar lists only unpulled candidates as `(not installed)` | Those `models:` entries are not pulled in Ollama yet: `ollama pull <name>` (check the exact tag with `ollama list`). |
 | Sidebar lists only the configured model | Ollama is not reachable at `http://localhost:11434`. Start it (`ollama serve`, or the Ollama app) and reload the page. |
-| `Search scope: run ingestion to enable type filtering` | `data/chroma_db/` is empty or missing — run `python ingest.py`. |
+| `Search scope: run ingestion to enable type filtering` | `data/chroma_db/` is empty or missing — run `python -m collectors` (if you have not yet) and then `python ingest.py`. |
 | Answers ignore your new files | Re-ingest (`python ingest.py` or the sidebar button) after changing `data_dirs`. |
 | First question is slow | The embedding model (~90 MB) downloads once on first use, and Ollama loads the model on first request. Subsequent turns are faster. |
 | Model answers slowly / GPU idle | Check `ollama ps`; if the model reports CPU, reduce `num_ctx` or pick a smaller model. `nvidia-smi` confirms VRAM use. |
-| `python -m collectors` prints `SKIP` | The upstream source is unreachable right now (network, site change). Fixtures still keep the app usable; retry later. |
+| `python -m collectors` prints `SKIP` | The upstream source is unreachable right now (network, site change). Re-run it later — without collected data the store stays empty until `ingest.py` finds some. |
 | PowerShell refuses to activate the venv | `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` |
 
 ---
