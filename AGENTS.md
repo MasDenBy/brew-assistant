@@ -241,7 +241,7 @@ public chat works unchanged with `integrations.brewfather.enabled: false`
 (the shipped default).
 
 State:
-- Local store: `user_data/brew.db` (gitignored, WAL, `personal/db.py` +
+- Local store: `data/user_data/brew.db` (gitignored, WAL, `personal/db.py` +
   `personal/repository.py`). Synced recipes + derived ingredient rows +
   inventory, `sync_state`/`sync_runs`, `ingredient_aliases`, `recipe_drafts`,
   `write_audit`. Soft deletes; a failed sync pass touches nothing.
@@ -395,7 +395,7 @@ Decision: all work happens in chat; the second view is gone.
   - Local-only draft editing with Brewfather DISABLED. Disabled mode stays
     discussion-only: `chat_import.import_start` still raises
     `ImportUnavailable`, no drafts, and no code path creates
-    `user_data/brew.db` (the tab's `db.init_db_file()` was it).
+    `data/user_data/brew.db` (the tab's `db.init_db_file()` was it).
   - Draft resume list. An uncreated draft is unreachable after an app
     restart until the planned conversation-history feature; `repository.
     list_drafts` stays (DB surface + tests) with no UI caller.
@@ -414,6 +414,25 @@ Decision: all work happens in chat; the second view is gone.
   test_no_brewfather asserts the new hint phrase. Hard invariants unchanged:
   disabled-mode discussion-only, no update/delete, no model-initiated remote
   write, prompt byte-identity gates.
+
+---
+
+### 6.9 Data folder layout (2026-12-08)
+
+- `tests/data/` holds ALL committed fixtures (styles/ingredients/recipes/
+  tables, moved from the old `data/`). They are used ONLY by tests
+  (`tests/smoke_ingest.py` FIXTURE_DIR) and are NOT part of production
+  ingest: `config.yaml: data_dirs` is `[collected_data]` alone. A fresh
+  setup must run `python -m collectors` before `ingest.py` yields a usable
+  store. Legacy `data_dir` key points at `tests/data` (test sweep in
+  test_write_invariant still covers it).
+- Runtime stores moved under `data/` (all gitignored):
+  `chroma_dir: data/chroma_db`, `user_db: data/user_data/brew.db`
+  (`personal/db.py` DEFAULT_DB matches). The existing store and brew.db
+  were MOVED, not re-created — no re-ingest or re-sync was needed.
+- The `<user_data>` prompt envelope tag (personal/render.py) is unrelated
+  to the folder and unchanged.
+- README quickstart/structure/data-policy sections updated accordingly.
 
 ---
 
@@ -447,9 +466,10 @@ brew-assistant/
 ├── app.py                    # Streamlit chat UI (to be created)
 ├── ingest.py                 # data ingestion → ChromaDB (to be created)
 ├── config.yaml / .env        # model name, temperature, paths (to be created)
-├── data/                     # BeerXML, text, CSV sources
-├── chroma_db/                # persisted vector store
+├── data/                     # runtime data, gitignored (chroma_db/, user_data/)
+├── collected_data/           # gitignored collector output (production ingest source)
 └── tests/                    # test questions + pass/fail tracking
+    └── data/                 # committed test fixtures only (BeerXML, text, CSV)
 ```
 
 ---

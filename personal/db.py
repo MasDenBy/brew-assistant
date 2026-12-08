@@ -24,9 +24,9 @@ from config import load_config
 
 SCHEMA_VERSION = "3"
 
-# `user_data/` is gitignored (plan §14); the path itself is resolved by
+# `data/user_data/` is gitignored; the path itself is resolved by
 # config.py like every other path in config.yaml.
-DEFAULT_DB = "user_data/brew.db"
+DEFAULT_DB = "data/user_data/brew.db"
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS meta(

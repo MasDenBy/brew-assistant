@@ -302,7 +302,7 @@ def test_edit_draft_exception_is_local_only() -> None:
 def test_personal_modules_stay_off_chroma() -> None:
     """No embedding/vector imports in personal/ or agent/ (plan §7
     invariants): personal records are relational, never embedded, and
-    `user_data/` is never ingested."""
+    `data/user_data/` is never ingested."""
     for module_dir in ("personal", "agent"):
         for file in (ROOT / module_dir).rglob("*.py"):
             tree = ast.parse(file.read_text(encoding="utf-8"), filename=str(file))
@@ -317,7 +317,7 @@ def test_personal_modules_stay_off_chroma() -> None:
                     assert not low.startswith(("chroma", "langchain_chroma",
                                                "langchain_huggingface")), \
                         f"{file}: personal modules must not import {name}"
-    # ingestion data dirs never include user_data/
+    # ingestion data dirs never include data/user_data/
     from config import load_config
     cfg = load_config()
     user_db = Path(cfg["user_db"]).resolve()
@@ -346,7 +346,7 @@ def main() -> None:
     test_edit_draft_exception_is_local_only()
     print("PASS: edit_draft sole model-write exception is local-only; no HTTP/Brewfather/audit path")
     test_personal_modules_stay_off_chroma()
-    print("PASS: personal/agent modules never touch embeddings; user_data/ is not ingested")
+    print("PASS: personal/agent modules never touch embeddings; data/user_data/ is not ingested")
 
 
 if __name__ == "__main__":

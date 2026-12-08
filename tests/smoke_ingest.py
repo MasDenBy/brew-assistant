@@ -1,7 +1,7 @@
 """Smoke test for the ingestion contract (offline, fixtures only).
 
 Pins the collector <-> ingest contract from PHASE_2_PLAN.md §3.1:
-- fixtures under data/ load with the expected per-type counts
+- fixtures under tests/data load with the expected per-type counts
 - one chunk per <RECIPE> (recipes are never split, even oversized ones)
 - BeerXML amounts render as kg (>= 1 kg) / grams (< 1 kg); zero placeholders dropped
 - recipe notes are noise-free and capped; PunkAPI/DIY Dog metadata stripped
@@ -35,7 +35,7 @@ from ingest import (  # noqa: E402
     render_recipe,
 )
 
-FIXTURE_DIR = ROOT / "data"
+FIXTURE_DIR = ROOT / "tests" / "data"
 
 
 def _counts(chunks: list[Document]) -> dict[str, int]:
@@ -49,9 +49,9 @@ def _render(recipe_inner: str) -> str:
 
 
 def main() -> None:
-    # --- default config: both dirs present and absolute ---
+    # --- default config: collected_data present and absolute ---
     cfg = load_config()
-    assert len(cfg["data_dirs"]) == 2, cfg["data_dirs"]
+    assert len(cfg["data_dirs"]) == 1, cfg["data_dirs"]
     assert all(Path(d).is_absolute() for d in cfg["data_dirs"]), cfg["data_dirs"]
     assert cfg["top_k"] == 8, cfg["top_k"]   # raised 4 -> 6 -> 8 (see config.yaml)
 

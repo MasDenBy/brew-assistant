@@ -22,9 +22,8 @@ max_history_turns: 10
 # Percentage of num_ctx reserved for the assistant's reply, so the prompt
 # never completely fills the window.
 response_token_ratio: 0.10
-data_dir: data                        # legacy single-dir key (tests/older scripts)
-data_dirs:                            # ingest reads fixtures + collected data
-  - data                              # repo fixtures (+ self-authored CSV tables) — chat works without collectors
+data_dir: tests/data                  # legacy single-dir key (tests/older scripts) — test fixtures only
+data_dirs:                            # ingest reads collected data
   - collected_data                    # gitignored collector output; skipped with a warning if absent
 collect_dest: collected_data          # collectors write here (default for dev; point anywhere, e.g. \\myshare\brew)
 collectors:                           # enabled data collectors (python -m collectors)
@@ -37,12 +36,12 @@ collectors:                           # enabled data collectors (python -m colle
   - fermentis
   - brewingtools
   - hop_substitutions
-chroma_dir: chroma_db
+chroma_dir: data/chroma_db
 embedding_model: all-MiniLM-L6-v2
 
 # Personal data (SQLite): synced Brewfather cache, local recipe drafts, write
 # audit. Gitignored — syncs only when the Brewfather integration is enabled.
-user_db: user_data/brew.db
+user_db: data/user_data/brew.db
 
 # Brewfather integration (opt-in; PERSONAL_DATA_PLAN.md §12). Chat works
 # unchanged while `enabled: false`. Credential VALUES live in the
