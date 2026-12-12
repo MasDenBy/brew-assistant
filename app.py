@@ -3,6 +3,7 @@
 Run: streamlit run app.py
 """
 import json
+import sqlite3
 import subprocess
 import sys
 from pathlib import Path
@@ -10,11 +11,13 @@ from pathlib import Path
 import requests
 import streamlit as st
 
+import chat_store
 import personal.prefetch as prefetch
 import rag
 from agent import capabilities, loop as agent_loop
 from config import load_config, model_settings
 from personal import db, import_context, render
+from personal.render import humanize_age
 from ui import chat_import
 from ui import personal as ui_personal
 
@@ -87,6 +90,159 @@ def render_sources(sources: list[dict], scope: list[str] | None = None) -> None:
             st.markdown(s["content"])
 
 
+# ---- Chat history (CHAT_HISTORY_PLAN.md) ------------------------------------
+#
+# Conversations live in data/chats.db (chat_store); the sidebar lists them
+# and any one can be resumed. Every user message + assistant answer is
+# auto-saved; conversations are created lazily on the first user message, so
+# idle opens never pollute the list with empty chats.
+
+DELETE_CONFIRM_KEY = "confirm_delete_chat"
+
+# Session keys that belong to the currently open conversation only. They are
+# cleared by "New chat" and when a different conversation is loaded (plan §6).
+# `import_draft_id` is handled separately: it is RESTORED from the stored
+# binding when a conversation is loaded (§6.8 resume gap).
+CONVERSATION_SESSION_KEYS = (
+    "create_preview", "discussed_recipe", "tools_degraded", "import_source",
+)
+
+_STORE_ERRORS = (sqlite3.Error, OSError)
+
+
+def _start_new_chat() -> None:
+    """Fresh chat; the current conversation stays saved in the chat store."""
+    st.session_state.conversation_id = None
+    st.session_state.messages = []
+    st.session_state.pop("import_draft_id", None)
+    for key in CONVERSATION_SESSION_KEYS + (DELETE_CONFIRM_KEY,):
+        st.session_state.pop(key, None)
+
+
+def apply_loaded_conversation(state, chat_id: int, messages: list[dict],
+                              binding: int | None) -> None:
+    """Restore one loaded conversation into session state.
+
+    Extracted as a pure function so tests can pass a plain dict (plan §9):
+    messages become the renderable history, the import draft binding is
+    restored (validated lazily by _session_draft — a dangling binding after
+    "Clear personal data" degrades safely with no extra code), and the
+    transient per-conversation keys are reset.
+    """
+    state["conversation_id"] = int(chat_id)
+    state["messages"] = list(messages)
+    if binding is not None:
+        state["import_draft_id"] = int(binding)
+    else:
+        state.pop("import_draft_id", None)
+    for key in CONVERSATION_SESSION_KEYS + (DELETE_CONFIRM_KEY,):
+        state.pop(key, None)
+
+
+def _ensure_conversation(cfg: dict) -> int:
+    """Lazily create the stored conversation on the first user message."""
+    cid = st.session_state.get("conversation_id")
+    if cid is None:
+        cid = chat_store.create_conversation(cfg.get("chat_db"))
+        st.session_state.conversation_id = cid
+    return cid
+
+
+def _persist_message(cfg: dict, msg: dict) -> None:
+    """Auto-save one chat message (plan §2.4); a broken store degrades the
+    app to the previous in-memory behavior, never a hard failure (plan §8)."""
+    cid = st.session_state.get("conversation_id")
+    if cid is None:
+        return
+    try:
+        chat_store.append_message(cid, msg, cfg.get("chat_db"))
+    except _STORE_ERRORS as exc:
+        st.error(f"Chat history could not be saved ({exc}).")
+
+
+def _persist_draft_binding(cfg: dict, draft_id: int | None) -> None:
+    cid = st.session_state.get("conversation_id")
+    if cid is None:
+        return
+    try:
+        chat_store.set_draft_binding(cid, draft_id, cfg.get("chat_db"))
+    except _STORE_ERRORS as exc:
+        st.error(f"Chat history could not be saved ({exc}).")
+
+
+def _load_conversation(cfg: dict, chat_id: int) -> None:
+    try:
+        messages = chat_store.get_messages(chat_id, cfg.get("chat_db"))
+        binding = chat_store.get_draft_binding(chat_id, cfg.get("chat_db"))
+    except _STORE_ERRORS as exc:
+        st.error(f"Could not load chat history ({exc}).")
+        return
+    apply_loaded_conversation(st.session_state, chat_id, messages, binding)
+    st.rerun()
+
+
+def _saved_age(updated_at: str | None) -> str | None:
+    if not updated_at:
+        return None
+    try:
+        from datetime import datetime, timezone
+
+        saved = datetime.fromisoformat(updated_at)
+        if saved.tzinfo is None:
+            saved = saved.replace(tzinfo=timezone.utc)
+        minutes = (datetime.now(timezone.utc) - saved).total_seconds() / 60
+        return f"saved {humanize_age(minutes)}"
+    except Exception:
+        return None
+
+
+def _render_delete_confirm(cfg: dict, chat: dict) -> None:
+    st.caption(f"Delete “{chat['title']}”? This cannot be undone.")
+    col_del, col_keep = st.columns(2)
+    if col_del.button(
+        "Delete", key=f"chat_del_yes_{chat['id']}", type="primary",
+        use_container_width=True,
+    ):
+        try:
+            chat_store.delete_conversation(chat["id"], cfg.get("chat_db"))
+        except _STORE_ERRORS as exc:
+            st.error(f"Could not delete the chat ({exc}).")
+        else:
+            if st.session_state.get("conversation_id") == chat["id"]:
+                _start_new_chat()
+            st.session_state.pop(DELETE_CONFIRM_KEY, None)
+            st.rerun()
+    if col_keep.button(
+        "Keep", key=f"chat_del_no_{chat['id']}", use_container_width=True,
+    ):
+        st.session_state.pop(DELETE_CONFIRM_KEY, None)
+        st.rerun()
+
+
+def _render_chat_list(cfg: dict) -> None:
+    """Sidebar 'Chats': New chat + recent conversations (plan §5)."""
+    st.subheader("Chats")
+    if st.button("➕ New chat", use_container_width=True):
+        _start_new_chat()
+        st.rerun()
+
+    confirm_id = st.session_state.get(DELETE_CONFIRM_KEY)
+    for chat in chat_store.list_conversations(cfg.get("chat_db")):
+        if chat["id"] == confirm_id:
+            _render_delete_confirm(cfg, chat)
+            continue
+        row, trash = st.columns([5, 1])
+        if row.button(
+            chat["title"], key=f"chat_{chat['id']}", use_container_width=True,
+            help=_saved_age(chat["updated_at"]),
+        ):
+            _load_conversation(cfg, chat["id"])
+        if trash.button("🗑️", key=f"chat_del_{chat['id']}",
+                        help="Delete this chat"):
+            st.session_state[DELETE_CONFIRM_KEY] = chat["id"]
+            st.rerun()
+
+
 def main() -> None:
     st.set_page_config(page_title="Brew Assistant", page_icon="🍺", layout="wide")
     st.title("🍺 Brew Assistant")
@@ -96,6 +252,9 @@ def main() -> None:
 
     # ---------- Sidebar ----------
     with st.sidebar:
+        _render_chat_list(cfg)
+
+        st.divider()
         st.header("Settings")
 
         models = list_ollama_models()
@@ -180,15 +339,6 @@ def main() -> None:
                 last_line = lines[-1] if lines else "done"
                 st.success(f"Re-ingested: {last_line}")
 
-        if st.button("🗑️ Clear chat", use_container_width=True):
-            st.session_state.messages = []
-            for key in (
-                "import_draft_id", "import_source", "discussed_recipe",
-                "create_preview", "tools_degraded",
-            ):
-                st.session_state.pop(key, None)
-            st.rerun()
-
         ui_personal.render_sidebar(cfg)
 
         st.caption(
@@ -221,6 +371,16 @@ def _render_chat(cfg, model, temperature, top_k, scope, show_sources) -> None:
 
     if prompt := st.chat_input("Ask about beer styles, hops, malts, yeasts…"):
         st.session_state.messages.append({"role": "user", "content": prompt})
+        # Lazily creates the stored conversation on the first user message,
+        # then saves the message (plan §5). Chat answers re-run retrieval per
+        # turn, so a resumed history is fully usable without extra state.
+        try:
+            cid = _ensure_conversation(cfg)
+            chat_store.append_message(
+                cid, {"role": "user", "content": prompt}, cfg.get("chat_db"),
+            )
+        except _STORE_ERRORS as exc:
+            st.error(f"Chat history could not be saved ({exc}).")
         with st.chat_message("user"):
             st.markdown(prompt)
         history = [
@@ -266,11 +426,13 @@ def _import_enabled(cfg: dict) -> bool:
 def _deterministic_answer(cfg, scope, model, temperature, text: str) -> None:
     with st.chat_message("assistant"):
         st.markdown(text)
-    st.session_state.messages.append({
+    msg = {
         "role": "assistant", "content": text, "sources": [], "scope": scope,
         "model": model, "temperature": float(temperature), "refused": False,
         "personal_records": [], "personal_caption": None,
-    })
+    }
+    st.session_state.messages.append(msg)
+    _persist_message(cfg, msg)
 
 
 def _route_prompt(cfg, model, temperature, top_k, scope, show_sources,
@@ -295,6 +457,9 @@ def _route_prompt(cfg, model, temperature, top_k, scope, show_sources,
             return
         st.session_state.import_draft_id = draft_id
         st.session_state.import_source = prompt
+        # Bind the draft to this conversation so a resumed chat can edit,
+        # review, and create it again (plan §2.2, closes the §6.8 gap).
+        _persist_draft_binding(cfg, draft_id)
         st.session_state.pop("discussed_recipe", None)
         with db.connect(cfg.get("user_db")) as conn:
             from personal import repository
@@ -451,15 +616,15 @@ def _answer_question(
         content = changes + "\n\n" + content
     if prefix:
         content = prefix + "\n\n" + content
-    st.session_state.messages.append(
-        {
-            "role": "assistant", "content": content, "sources": sources,
-            "scope": scope, "model": model, "temperature": float(temperature),
-            "refused": refused,
-            "personal_records": personal_ctx.records if personal_ctx else [],
-            "personal_caption": personal_ctx.caption if personal_ctx else None,
-        }
-    )
+    msg = {
+        "role": "assistant", "content": content, "sources": sources,
+        "scope": scope, "model": model, "temperature": float(temperature),
+        "refused": refused,
+        "personal_records": personal_ctx.records if personal_ctx else [],
+        "personal_caption": personal_ctx.caption if personal_ctx else None,
+    }
+    st.session_state.messages.append(msg)
+    _persist_message(cfg, msg)
 
 
 if __name__ == "__main__":

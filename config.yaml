@@ -43,6 +43,10 @@ embedding_model: all-MiniLM-L6-v2
 # audit. Gitignored — syncs only when the Brewfather integration is enabled.
 user_db: data/user_data/brew.db
 
+# Chat history (SQLite): past conversations for the sidebar list and resume.
+# Gitignored; a separate file so "Clear personal data" never touches chats.
+chat_db: data/chats.db
+
 # Brewfather integration (opt-in; PERSONAL_DATA_PLAN.md §12). Chat works
 # unchanged while `enabled: false`. Credential VALUES live in the
 # environment / a gitignored .env (BREWFATHER_USER_ID / BREWFATHER_API_KEY) —

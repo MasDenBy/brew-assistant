@@ -1,6 +1,6 @@
 # CHAT_HISTORY_PLAN.md — Persisted chat history & conversation resume
 
-Status: plan (not yet implemented). Branch: `chat-history` (base `origin/main` @ 4fbb5dd).
+Status: IMPLEMENTED (2026-12-12). Branch: `chat-history` (base `origin/main` @ 4fbb5dd).
 
 ## 1. Problem
 
