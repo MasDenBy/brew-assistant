@@ -473,15 +473,15 @@ def _route_prompt(cfg, model, temperature, top_k, scope, show_sources,
         with db.connect(cfg.get("user_db")) as conn:
             from personal import repository
             row = repository.get_draft(conn, draft_id)
-        prefix = import_context.draft_reply_prefix(
-            json.loads(row["spec_json"]) if row else {}
-        )
+        prefix_spec = json.loads(row["spec_json"]) if row else {}
+        prefix = import_context.draft_reply_prefix(prefix_spec)
         _answer_question(
             cfg, model, temperature, top_k, scope, show_sources, prompt, history,
             import_ctx=ctx,
             model_prompt=chat_import.IMPORT_REVIEW_REQUEST,
             retrieval_query_override=prompt,
             prefix=prefix,
+            import_style_candidates=import_context.style_pin_candidates(prefix_spec),
         )
         return
 
@@ -509,9 +509,11 @@ def _route_prompt(cfg, model, temperature, top_k, scope, show_sources,
     if turn == "import_conversation":
         with db.connect(cfg.get("user_db")) as conn:
             ctx = import_context.build(cfg, conn, draft["id"])
+            spec = json.loads(draft["spec_json"]) if draft is not None else {}
         _answer_question(
             cfg, model, temperature, top_k, scope, show_sources,
             prompt, history, import_ctx=ctx,
+            import_style_candidates=import_context.style_pin_candidates(spec),
         )
         return
 
@@ -528,7 +530,7 @@ def _route_prompt(cfg, model, temperature, top_k, scope, show_sources,
 def _answer_question(
     cfg, model, temperature, top_k, scope, show_sources, prompt, history,
     import_ctx=None, recipe_source=None, model_prompt=None,
-    retrieval_query_override=None, prefix=None,
+    retrieval_query_override=None, prefix=None, import_style_candidates=None,
 ) -> None:
     question = model_prompt or prompt
     with st.chat_message("assistant"):
@@ -554,6 +556,17 @@ def _answer_question(
             effective_k = min(top_k, cut)
         retrieval_query = retrieval_query_override or rag.expand_query(prompt, history)
         docs = rag.retrieve(retrieval_query, k=effective_k, types=scope)
+        # Import turns retrieve with the whole pasted recipe (or a history-
+        # expanded follow-up) under a cut top-k, so the style guideline loses
+        # its slot to ingredient docs sharing literal strings with the paste.
+        # Deterministically pin ONE guideline doc matched on the draft's
+        # detected style (recipe-name windows as fallback); a user style
+        # correction via edit_draft changes the pin on the next turn.
+        pin = None
+        if import_ctx and import_style_candidates:
+            pin = rag.import_style_doc(import_style_candidates, types=scope)
+            if pin is not None:
+                docs = rag.merge_pinned(docs, [pin], effective_k)
         sources = rag.docs_to_sources(docs)
         from_disambiguation = (
             not import_ctx and not recipe_source
