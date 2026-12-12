@@ -52,12 +52,14 @@ class FakeLLM:
     def __init__(self, responses):
         self.responses = list(responses)
         self.bound: list = []
+        self.calls: list = []  # messages seen by each invoke
 
     def bind_tools(self, schemas):
         self.bound.append(list(schemas))
         return self
 
     def invoke(self, messages):
+        self.calls.append(list(messages))
         return self.responses.pop(0)
 
 
@@ -430,6 +432,121 @@ def test_loop_invalid_edits_degrade_without_mutation(tmp: Path) -> None:
         assert row["ops_log"] is None
 
 
+def test_loop_refresh_after_draft_change(tmp: Path) -> None:
+    # The draft changed mid-turn: the callback rebuilds the human turn from
+    # the UPDATED draft before the next generation answers it, and the
+    # refreshed docs flow back for the sources panel.
+    from langchain_core.documents import Document
+    from langchain_core.messages import HumanMessage
+
+    path = tmp / "brew.db"
+    seed(path)
+    draft_id = seed_draft(path)
+    cfg = dict(ENABLED_CFG, user_db=str(path), models={"m:1": {"supports_tools": True}})
+    fresh_docs = [Document(
+        page_content="Light lager guideline prose",
+        metadata={"source": "ba/styles/light-lager.md", "title": "Light Lager",
+                  "type": "style"},
+    )]
+    refresh_calls = []
+
+    def refresh():
+        refresh_calls.append(True)
+        return "<user_data>updated draft</user_data>", fresh_docs
+
+    fake = FakeLLM([
+        tool_call("edit_draft", {"op": "set_header", "field": "style",
+                                 "value": "Light American Lager"}, "e1"),
+        AIMessage(content="review of the updated draft"),
+    ])
+    original = loop._get_llm
+    loop._get_llm = lambda m, t: fake
+    try:
+        result = loop.run(
+            "Change the style to Light American Lager", [], docs=[],
+            model="m:1", temperature=None,
+            personal_text="<user_data>old draft</user_data>",
+            cfg=cfg, draft_id=draft_id, refresh=refresh,
+        )
+    finally:
+        loop._get_llm = original
+    assert len(refresh_calls) == 1
+    assert result.docs is fresh_docs
+    assert "context refreshed after draft change" in result.events
+    assert result.final_text == "review of the updated draft"
+    # the SECOND generation saw the refreshed context, not the pre-edit one
+    assert len(fake.calls) == 2
+    human = [m for m in fake.calls[1] if isinstance(m, HumanMessage)][-1]
+    assert "updated draft" in human.content
+    assert "Light lager guideline prose" in human.content
+    assert "old draft" not in human.content
+    # the tool exchange survived the rebuild
+    assert any(isinstance(m, ToolMessage) for m in fake.calls[1])
+    # the caller-facing message list carries the rebuilt human turn too
+    final_human = [m for m in result.messages if isinstance(m, HumanMessage)][-1]
+    assert "updated draft" in final_human.content
+
+
+def test_loop_refresh_failure_keeps_context(tmp: Path) -> None:
+    # A failing refresh degrades to the pre-edit context; the turn continues.
+    path = tmp / "brew.db"
+    seed(path)
+    draft_id = seed_draft(path)
+    cfg = dict(ENABLED_CFG, user_db=str(path), models={"m:1": {"supports_tools": True}})
+
+    def refresh():
+        return None
+
+    fake = FakeLLM([
+        tool_call("edit_draft", {"op": "set_header", "field": "style",
+                                 "value": "Light American Lager"}, "e1"),
+        AIMessage(content="final"),
+    ])
+    original = loop._get_llm
+    loop._get_llm = lambda m, t: fake
+    try:
+        result = loop.run(
+            "Change the style", [], docs=[], model="m:1", temperature=None,
+            personal_text="<user_data>old draft</user_data>",
+            cfg=cfg, draft_id=draft_id, refresh=refresh,
+        )
+    finally:
+        loop._get_llm = original
+    assert result.docs is None
+    assert not any("refreshed" in event for event in result.events)
+    assert result.final_text == "final"
+    human = [m for m in fake.calls[1]
+             if type(m).__name__ == "HumanMessage"][-1]
+    assert "old draft" in human.content
+
+
+def test_loop_no_change_no_refresh(tmp: Path) -> None:
+    # Read-only tool steps never trigger the refresh callback.
+    path = tmp / "brew.db"
+    seed(path)
+    cfg = dict(ENABLED_CFG, user_db=str(path), models={"m:1": {"supports_tools": True}})
+    refresh_calls = []
+
+    def refresh():
+        refresh_calls.append(True)
+        return None
+
+    fake = FakeLLM([
+        tool_call("search_my_data", {"scope": "hops", "query": "Citra"}),
+        AIMessage(content="final"),
+    ])
+    original = loop._get_llm
+    loop._get_llm = lambda m, t: fake
+    try:
+        result = loop.run("What hops do I have?", [], docs=[], model="m:1",
+                          temperature=None, personal_text="<user_data>x</user_data>",
+                          cfg=cfg, refresh=refresh)
+    finally:
+        loop._get_llm = original
+    assert refresh_calls == []
+    assert result.final_text == "final"
+
+
 def test_loop_no_tool_call_reuses_response(tmp: Path) -> None:
     path = tmp / "brew.db"
     seed(path)
@@ -525,6 +642,15 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as t:
         test_loop_invalid_edits_degrade_without_mutation(Path(t))
     print("PASS: repeated invalid edit steps degrade without changing spec or ops log")
+    with tempfile.TemporaryDirectory() as t:
+        test_loop_refresh_after_draft_change(Path(t))
+    print("PASS: applied draft change rebuilds the human turn before the final generation")
+    with tempfile.TemporaryDirectory() as t:
+        test_loop_refresh_failure_keeps_context(Path(t))
+    print("PASS: failing refresh keeps the pre-edit context and the turn continues")
+    with tempfile.TemporaryDirectory() as t:
+        test_loop_no_change_no_refresh(Path(t))
+    print("PASS: read-only tool steps never trigger the context refresh")
     with tempfile.TemporaryDirectory() as t:
         test_loop_no_tool_call_reuses_response(Path(t))
     print("PASS: no-tool-call response is reused as the final answer (no second generation)")

@@ -389,7 +389,9 @@ were correct; only retrieval never fetched them.
   the sidebar type filter. Ordinary public chat/discussion retrieval is
   unchanged. One pin on purpose (user decision): 4 slots stay mostly for
   ingredient docs; if the brewer corrects the style via `edit_draft`
-  (style is a header field), the NEXT turn pins the corrected guideline.
+  (style is a header field), the post-edit refresh (below) re-pins the
+  corrected guideline in the SAME turn.
+
 - Prompt: one added line in `rag.IMPORT_MODE_RULES` tells the model a
   style-guideline doc may be pinned to the draft's style, to cite it [N]
   and to flag a wrong style for the brewer to correct. Import prompts
@@ -403,6 +405,40 @@ were correct; only retrieval never fetched them.
   gained the style_pin_candidates test (now 7 tests). Full standalone loop
   green (32 files). Live import eval (`run_eval.py --import`) not re-run:
   MANUAL rows need a live UI session.
+
+#### Post-edit context refresh (same day, fixes "source is still old")
+
+The style correction exposed a second gap: the pin (and the whole import
+context) was built BEFORE the agent loop, and the edit happens INSIDE the
+loop — so on the very turn that changed the style, the final generation
+still reviewed the PRE-edit draft and the sources panel showed the
+pre-edit guideline (`826-american-style-lager.md` after
+"changed header style: American Lager → American Light Lager").
+
+- `agent/loop.py` now takes `refresh=` — a no-arg callback invoked after a
+  step that applied draft change(s) (delta on `result.changes`), BEFORE the
+  next generation. It returns `(personal_text, docs)` rebuilt from the
+  updated draft, or None (failure → keep the pre-edit context, never
+  break the turn). `_replace_human_context` rebuilds only the LAST
+  HumanMessage (context+question) in place; history and ToolMessages stay,
+  so the tool exchange survives. `LoopResult.docs` carries the refreshed
+  docs back; app.py recomputes `sources` from them, so the sources panel
+  matches what the final generation actually saw (citation numbering
+  stays honest — no post-hoc swap of an already-generated answer).
+- app.py callback `_import_context_refresh`: rereads the draft, rebuilds
+  `import_context.build` (fresh draft summary + coverage — fixes stale
+  coverage after ANY edit, not just style), removes the old pin by
+  source, re-pins via `import_style_doc(style_pin_candidates(updated
+  spec))`. A style that no longer matches anything drops the old pin
+  instead of keeping the wrong guideline.
+- `rag.human_turn_content` extracted from `_build_messages` (byte-identical
+  strings; the shared builder is the refresh's single source of truth).
+  Read-only tool steps never refresh; the event line "context refreshed
+  after draft change" shows in the UI status.
+- Tests: test_agent_tools.py +3 (refresh rebuilds the human turn before
+  the final generation and sets result.docs; refresh failure keeps the
+  pre-edit context; read-only steps never refresh). Full standalone loop
+  green (32 files). Live import eval still not re-run (MANUAL UI rows).
 
 ---
 

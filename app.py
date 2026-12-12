@@ -527,6 +527,42 @@ def _route_prompt(cfg, model, temperature, top_k, scope, show_sources,
     )
 
 
+def _import_context_refresh(cfg, draft_id, scope, effective_k, docs, pin):
+    """Post-edit refresh callback for the agent loop (import turns only).
+
+    Rereads the UPDATED draft, rebuilds the import context (draft summary +
+    coverage), and re-pins the style guideline, so the generation that
+    answers an edit sees the edited draft and cites the guideline for the
+    CURRENT style. Returns (personal_text, docs), or None on any failure —
+    the turn then keeps the pre-edit context instead of breaking.
+    """
+    def refresh():
+        try:
+            with db.connect(cfg.get("user_db")) as conn:
+                from personal import repository
+                row = repository.get_draft(conn, draft_id)
+                if row is None:
+                    return None
+                fresh_text = import_context.build(cfg, conn, draft_id).text
+            spec = json.loads(row["spec_json"])
+            base = docs
+            if pin is not None:
+                pin_source = rag._norm_source(pin.metadata.get("source", "?"))
+                base = [
+                    d for d in base
+                    if rag._norm_source(d.metadata.get("source", "?")) != pin_source
+                ]
+            new_pin = rag.import_style_doc(
+                import_context.style_pin_candidates(spec), types=scope
+            )
+            if new_pin is not None:
+                base = rag.merge_pinned(base, [new_pin], effective_k)
+            return fresh_text, base
+        except Exception:
+            return None
+    return refresh
+
+
 def _answer_question(
     cfg, model, temperature, top_k, scope, show_sources, prompt, history,
     import_ctx=None, recipe_source=None, model_prompt=None,
@@ -593,7 +629,19 @@ def _answer_question(
             already_degraded=already_degraded, cfg=cfg,
             draft_id=st.session_state.get("import_draft_id") if import_ctx else None,
             extra_rules=extra_rules, recipe_text=recipe_text,
+            refresh=(
+                _import_context_refresh(
+                    cfg, st.session_state.get("import_draft_id"),
+                    scope, effective_k, docs, pin,
+                )
+                if import_ctx else None
+            ),
         )
+        if result.docs is not None:
+            # The loop refreshed the context after an applied draft change;
+            # the sources panel must match what the final generation saw.
+            docs = result.docs
+            sources = rag.docs_to_sources(docs)
         if result.events:
             title = "working with your recipe and local data…" if import_ctx \
                 else "checking your inventory…"
