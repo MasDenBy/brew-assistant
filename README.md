@@ -122,12 +122,17 @@ root; absolute paths (e.g. a UNC share) are used as-is.
 | `chroma_dir` | `data/chroma_db` | Persisted vector store (gitignored) |
 | `embedding_model` | `all-MiniLM-L6-v2` | sentence-transformers embedding model |
 | `user_db` | `data/user_data/brew.db` | Personal-data SQLite (gitignored; Brewfather sync cache, drafts, audit) |
+| `chat_db` | `data/chats.db` | Chat-history SQLite (gitignored; past conversations, resume, draft binding) |
 | `integrations.brewfather.*` | explicit `enabled: true/false` | Optional Brewfather sync: enabled/base_url/env-var names/resources/`allow_writes`/sync TTLs — see the Brewfather section below; the checked config is authoritative |
 | `agent.*` | `tools: auto`, `max_tool_steps: 3`, `personal_context_max_chars: 4500`, `personal_top_k_cut: 4`, `import_context_max_chars: 6000` | Personal/import context budgets and the bounded tool loop |
 | `intake.*` | `model: null`, `extraction_temperature: 0.1`, `max_source_chars: 20000`, `unit_system: metric` | Pasted-recipe extraction settings |
 
 ### Sidebar controls
 
+- **Chats** — every conversation is auto-saved to `data/chats.db` (first user message creates
+  the stored chat and titles it). "New chat" starts a fresh one and keeps the current chat in
+  the list; click any chat to resume it with full history (sources panels included) and its
+  bound import draft; the 🗑️ button deletes a chat after a confirmation.
 - **Ollama model** — populated from the `models:` shortlist in `config.yaml` when present
   (pulled candidates first, unpulled ones labeled `(not installed)`); otherwise from Ollama's
   `/api/tags` with the configured default preselected. The choice applies to the current
@@ -354,6 +359,7 @@ The conversational-import unit suites are standalone offline scripts (no LLM or 
 brew-assistant/
 ├── app.py                  # Streamlit chat UI
 ├── rag.py                  # retrieval, prompt, model, streaming
+├── chat_store.py           # chat history SQLite: conversations, resume, draft binding
 ├── ingest.py               # data_dirs → chunks → embeddings → ChromaDB
 ├── config.py               # config.yaml loader (resolves paths, loads .env)
 ├── config.yaml             # model, temperature, top_k, num_ctx, data dirs, collectors
@@ -379,7 +385,8 @@ brew-assistant/
 ├── ui/                     # chat import, shared create widget, personal panel
 ├── data/                     # runtime data, all gitignored
 │   ├── chroma_db/            # persisted vector store
-│   └── user_data/            # personal SQLite (synced cache + drafts)
+│   ├── user_data/            # personal SQLite (synced cache + drafts)
+│   └── chats.db              # chat history SQLite (conversations + messages)
 ├── collected_data/           # gitignored collector output (production ingest source)
 ├── tests/                    # eval CSVs + runner + offline test scripts
 │   └── data/                 # committed test fixtures only

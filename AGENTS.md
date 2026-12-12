@@ -436,6 +436,71 @@ Decision: all work happens in chat; the second view is gone.
 
 ---
 
+### 6.10 Chat history & conversation resume (implemented 2026-12-12)
+
+Plan: superseded by this section (the plan file was removed after
+implementation; the decisions below are the record). Previously `st.session_state.messages` was the
+only conversation store — a restart, tab close, or "Clear chat" lost the
+whole dialogue. Now every conversation is persisted locally and resumable
+from the sidebar.
+
+State:
+- Store: `chat_store.py` (repo root) over a SEPARATE SQLite file
+  `data/chats.db` (`chat_db` in config.yaml + config.py path resolution;
+  new `SCHEMA_VERSION = "1"`). Same patterns as `personal/db.py`
+  (short-lived connections, WAL, idempotent schema), but the chat DB is
+  created automatically on first use — chat history is core UI, not an
+  opt-in integration. Deliberately NOT inside brew.db: "Clear personal
+  data" must never delete chats (separate file, separate concern).
+- Schema: `conversations(id, created_at, updated_at, title, draft_id)` +
+  `messages(id, conversation_id FK CASCADE, role, content, payload_json)`.
+  Assistant extras (sources, scope, model, temperature, refused,
+  personal_records, personal_caption) live in `payload_json`;
+  `get_messages` merges them back so loaded dicts equal the
+  `st.session_state.messages` shape (no UI mapping layer). Content already
+  embeds the deterministic prefix + applied-changes block. Hard deletes
+  (no soft-delete machinery for an append-only local log).
+- Titles: auto-set from the FIRST user message (truncated 60 chars, "…"),
+  never overwritten later; no LLM titling.
+- Save policy: auto-save every turn. Conversations are created lazily on
+  the first user message (`_ensure_conversation`) so idle opens never
+  pollute the list. Store failures (sqlite3.Error/OSError) degrade to the
+  previous in-memory chat with `st.error` — never a hard failure.
+  PR-review hardening: `list_conversations` degrades to `[]` on ANY store
+  error (missing, schema-less 0-byte, or corrupt file — the sidebar is the
+  first store call the app renders and `app._render_chat_list` wraps it
+  again); `_load_conversation` additionally catches ValueError so a corrupt
+  `payload_json` (json.JSONDecodeError) hits the same degrade path; WAL
+  sidecars are gitignored via `data/chats.db*`.
+- UI: sidebar "Chats" section at the TOP (above Settings): "➕ New chat"
+  (keeps the current chat saved, starts fresh — replaced the old
+  "Clear chat" button), list rows (title button + per-row 🗑️ delete with
+  two-step confirm, tooltip shows humanized saved age via
+  `personal.render.humanize_age`), click loads the chat and reruns.
+- Resume (`apply_loaded_conversation(state, chat_id, messages, binding)`,
+  pure function — tests pass a plain dict): sets `conversation_id`,
+  replaces `messages`, restores `import_draft_id` from
+  `conversations.draft_id` (closes the §6.8 draft-resume gap; `_session_
+  draft` already pops a dangling binding after Clear personal data), and
+  pops the session-only keys `create_preview`, `discussed_recipe`,
+  `tools_degraded`, `import_source`, `confirm_delete_chat`. The draft
+  binding is written at import-start (`_persist_draft_binding`).
+- Prompt construction is untouched: restored messages feed
+  `expand_query`/`history_turn_count` exactly like live ones, so the
+  §6.5/§6.6 prompt byte-identity gates hold. Retrieval still re-runs per
+  turn; nothing about ChromaDB changes.
+- Tests (offline, no network/LLM): tests/test_chat_store.py (CRUD, title,
+  binding, payload round-trip, cascade delete, missing-db behavior) and
+  tests/test_chat_resume.py (restore glue, save→load equality, binding
+  restore, stale-key reset). Full standalone loop green.
+
+Invariants: chats.db is never touched by clear_personal_data; no new
+network path (chat_store is local-only, offline tests); no model-initiated
+write surface; deleting a chat removes its messages (cascade) and, when it
+was open, resets to a fresh chat.
+
+---
+
 ## 7. Recommended Immediate Next Steps
 
 1. Install Ollama and pull a 7B model (e.g., `llama3.1:8b` or `qwen2.5:7b`) to verify it runs on the RTX 3060.
