@@ -1,4 +1,4 @@
-"""Offline checks for the chat history store (CHAT_HISTORY_PLAN.md §9).
+"""Offline checks for the chat history store (AGENTS.md §6.10).
 
 Covers:
 - schema creation from an empty file, idempotent re-init, version stamp

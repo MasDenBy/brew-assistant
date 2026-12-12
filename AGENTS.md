@@ -438,7 +438,8 @@ Decision: all work happens in chat; the second view is gone.
 
 ### 6.10 Chat history & conversation resume (implemented 2026-12-12)
 
-Plan: `CHAT_HISTORY_PLAN.md`. Previously `st.session_state.messages` was the
+Plan: superseded by this section (the plan file was removed after
+implementation; the decisions below are the record). Previously `st.session_state.messages` was the
 only conversation store — a restart, tab close, or "Clear chat" lost the
 whole dialogue. Now every conversation is persisted locally and resumable
 from the sidebar.

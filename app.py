@@ -90,7 +90,7 @@ def render_sources(sources: list[dict], scope: list[str] | None = None) -> None:
             st.markdown(s["content"])
 
 
-# ---- Chat history (CHAT_HISTORY_PLAN.md) ------------------------------------
+# ---- Chat history (decisions: AGENTS.md §6.10) ------------------------------
 #
 # Conversations live in data/chats.db (chat_store); the sidebar lists them
 # and any one can be resumed. Every user message + assistant answer is

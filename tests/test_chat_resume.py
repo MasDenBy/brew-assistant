@@ -1,5 +1,5 @@
 """Offline checks for resuming a stored conversation into session state
-(CHAT_HISTORY_PLAN.md §9).
+(AGENTS.md §6.10).
 
 Covers the app.py restore glue (`apply_loaded_conversation`) against a plain
 dict as the session-state stand-in:

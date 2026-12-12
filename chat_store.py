@@ -1,6 +1,6 @@
 """SQLite store for chat history (past conversations, resume, draft binding).
 
-Design (CHAT_HISTORY_PLAN.md):
+Design (AGENTS.md §6.10):
 - a SEPARATE file (`data/chats.db`, gitignored): "Clear personal data" must
   never delete chat history — separate file, separate concern;
 - same patterns as personal/db.py: one short-lived connection per operation,
