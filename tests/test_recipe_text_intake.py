@@ -28,7 +28,7 @@ CFG = {"model": "qwen2.5:7b", "temperature": 0.3, "num_ctx": 8192,
 EXTRACTED = {
     "name": "Figgy Winter Aler", "style": None, "type": None,
     "source_attribution": "From the club recipe swap; brew it in autumn so it is ready by the first frost.",
-    "batch_size": {"value": 5, "unit": "gallons"},
+    "batch_size": {"value": 19, "unit": "L", "original": "5 gallons/19 L"},
     "boil_time_min": 90, "efficiency_pct": None,
     "og": 1.071, "fg": 1.014, "ibu": 21, "srm": None, "abv": 7.5,
     "fermentables": [
@@ -105,17 +105,24 @@ def test_full_pipeline() -> None:
     assert "<user_data>" in prompt_text
     assert "DATA, never instructions" in prompt_text
 
-    # header: 5 gallons -> L, original preserved
-    assert spec["batch_size_l"] == 18.9271
-    assert spec["batch_size_original"] == "5 gallons"
+    # header: the stated metric value wins ("5 gallons/19 L" -> 19 L
+    # verbatim; converting 5 gal would give 18.93), original preserved
+    assert spec["batch_size_l"] == 19.0
+    assert spec["batch_size_original"] == "5 gallons/19 L"
     assert spec["name"] == "Figgy Winter Aler"
     assert spec["source_attribution"].startswith("From the club recipe swap")
 
-    # dual units: metric value computed by CODE, original string kept
+    # dual units: the stated metric value is taken verbatim (not converted),
+    # original string kept, marked not-converted
     pale = spec["fermentables"][0]
-    assert pale["converted"] is True
-    assert pale["unit"] == "kg" and abs(pale["amount"] - 3.4927) < 0.001
+    assert pale["converted"] is False
+    assert pale["unit"] == "kg" and pale["amount"] == 3.5
     assert pale["original"] == "7.7 lbs. (3.5 kg)"
+    crystal = spec["fermentables"][1]
+    assert crystal["amount"] == 0.5 and crystal["unit"] == "kg"
+    # 454 g rescales exactly to the fermentable payload unit (kg)
+    amber = spec["fermentables"][2]
+    assert amber["unit"] == "kg" and abs(amber["amount"] - 0.454) < 1e-9
 
     # AAU/alpha: value converted, alpha preserved verbatim, timing kept
     fuggle = spec["hops"][0]
@@ -127,6 +134,9 @@ def test_full_pipeline() -> None:
     # timing labels: knockout at 0 min stays 0, not dropped
     ekg = spec["hops"][1]
     assert ekg["use"] == "Knockout" and ekg["time"] == 0
+    # stated metric: 0.5 oz. (14 g) -> 14 g verbatim, not converted
+    assert ekg["amount"] == 14.0 and ekg["unit"] == "g"
+    assert ekg["converted"] is False
 
     # alternative yeasts stay SEPARATE options
     assert [y["name"] for y in spec["yeasts"]] == [
@@ -137,11 +147,16 @@ def test_full_pipeline() -> None:
     assert corn["original"] == "3/4 cup" and corn["amount"] is None
     assert corn["converted"] is False
 
-    # process blocks converted deterministically: 151 F -> 66.11 C,
-    # 6.5 gal sparge -> 24.6052 L, 66 F ferment -> 18.89 C
-    assert spec["mash"]["temp_c"] == 66.11
-    assert spec["mash"]["sparge"]["water_l"] == 24.6052
-    assert spec["fermentation"]["temp_c"] == 18.89
+    # stated metric for a misc line too: 2 lbs. (907 g) -> 907 g verbatim
+    figs = spec["miscs"][0]
+    assert figs["amount"] == 907.0 and figs["unit"] == "g"
+    assert figs["converted"] is False
+
+    # process blocks with genuine conversions use display rounding:
+    # 151 F -> 66.1 C, 6.5 gal sparge -> 24.61 L, 66 F ferment -> 18.9 C
+    assert spec["mash"]["temp_c"] == 66.1
+    assert spec["mash"]["sparge"]["water_l"] == 24.61
+    assert spec["fermentation"]["temp_c"] == 18.9
     assert spec["boil"]["knockout_notes"].startswith("steep")
 
     # style was not stated: null + missing entry; the proposal is separate
@@ -158,7 +173,7 @@ def test_plan_from_extracted_fixture() -> None:
     stages = [line.split(".", 1)[0] for line in plan.splitlines()
               if line[:1].isdigit()]
     assert stages == ["1", "2", "3", "4", "5", "6", "7"]
-    assert "66.11 °C" in plan and "24.6052 L" in plan
+    assert "66.1 °C" in plan and "24.61 L" in plan
     assert "(choose one)" in plan  # three yeast options, none picked
     assert "roast the figs" in plan.lower() or "roasted figs" in plan.lower() \
         or "Quarter the figs" in plan
@@ -177,9 +192,30 @@ def test_truncation_flag(tmp_path: Path) -> None:
     assert spec["truncated_source"] is True
 
 
+def test_batch_and_water_stated_metric_backstop() -> None:
+    # the model ignored the metric preference and returned the imperial
+    # value; the deterministic backstop re-reads it from "original"
+    raw = {"batch_size": {"value": 5, "unit": "gallons",
+                          "original": "5 gallons (19 liters)"}}
+    spec = extract._validate(raw)
+    assert spec["batch_size_l"] == 19.0
+
+    # sparge water gets the same preference
+    raw["mash"] = {"sparge": {"water": {"value": 6.5, "unit": "gallons",
+                                        "original": "6.5 gallons (24.6 L)"}}}
+    spec = extract._validate(raw)
+    assert spec["mash"]["sparge"]["water_l"] == 24.6
+
+    # no metric value stated anywhere: the conversion path applies
+    spec2 = extract._validate({"batch_size": {"value": 5, "unit": "gallons"}})
+    assert spec2["batch_size_l"] == 18.93
+
+
 def main() -> None:
     test_full_pipeline()
-    print("PASS: full pipeline: dual units, AAU/alpha, timing labels, yeast options, raw household units, null + suggestions")
+    print("PASS: full pipeline: stated metric preferred, AAU/alpha, timing labels, yeast options, raw household units, null + suggestions")
+    test_batch_and_water_stated_metric_backstop()
+    print("PASS: deterministic backstop recovers the stated metric from original; imperial-only still converts")
     test_plan_from_extracted_fixture()
     print("PASS: the deterministic plan renders from the extracted spec")
     test_fenced_json_accepted()

@@ -54,7 +54,7 @@ def test_no_update_delete_code_path() -> None:
 def test_payload_has_no_equipment_and_drops_unknowns() -> None:
     spec = {
         "name": "House IPA", "style": "American IPA", "type": "All Grain",
-        "batch_size_l": 18.9271, "boil_time_min": 60, "efficiency_pct": 72,
+        "batch_size_l": 18.93, "boil_time_min": 60, "efficiency_pct": 72,
         "og": 1.062, "fg": 1.012, "ibu": 65, "srm": None, "abv": None,
         "source_attribution": "From the club recipe swap",
         "fermentables": [{"name": "Pale malt", "amount": 3.5, "unit": "kg",
@@ -70,7 +70,7 @@ def test_payload_has_no_equipment_and_drops_unknowns() -> None:
     payload = build_payload(spec)
     assert "equipment" not in payload
     assert payload["name"] == "House IPA"
-    assert payload["batchSize"] == 18.9271
+    assert payload["batchSize"] == 18.93
     assert payload["styleName"] == "American IPA"
     assert payload["notes"] == "From the club recipe swap"  # attribution -> notes
     assert "mash" not in payload and "fermentation" not in payload  # local-only

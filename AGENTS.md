@@ -501,6 +501,47 @@ was open, resets to a fresh chat.
 
 ---
 
+### 6.11 Stated-metric amounts & display rounding (fixed 2026-12-12)
+
+Import drafts showed over-precise converted numbers that contradicted the
+source text the brewer pasted: "5 gallons (19 liters)" → draft "batch
+18.9271 L", "3.1 lb (1.4 kg)" → "1.4061 kg", "1 oz (28 g)" → "28.35 g".
+The math was correct; the bug was WHICH written value was used. The old
+extraction rule "dual-unit lines: extract the primary (first) value" made
+the model return the imperial side and the converter then transformed it,
+discarding the metric value the author already stated.
+
+- Prompt (`extract.EXTRACT_SYSTEM`): dual-unit lines now extract the
+  METRIC value when the line states one; the first value only when no
+  metric value is stated; the whole source text goes to "original".
+- Deterministic backstop (same-day fix pattern: prompt-only is unstable):
+  `units.stated_metric(original, target)` re-parses the stored source
+  text for `number unit` pairs and returns the first metric pair on the
+  requested dimension/scale ("L"/"kg"/"g"/"°C"); exact scale shifts only
+  (454 g -> 0.454 kg), stated values never rounded. Applied to
+  ingredient lines (`extract._convert`), `batch_size_l` (`_validate`),
+  and mash/sparge water (`_convert_length_field`). Gated by
+  `is_convertible` (AAU/cup/pkg lines never trigger it — "(12 g)" after
+  a 1.5 AAU amount is a computed equivalent, not the primary) and
+  `is_metric` (already-metric extractions are untouched). Marked
+  converted=False: the value is as written, nothing was converted.
+- Schema: `original` added to batch_size, mash.water, sparge.water so
+  the backstop can see the parenthetical for scalar fields.
+- Rounding policy (`units.sensible_round`): genuine conversions now
+  round for display — L/kg 2 decimals, g 1 decimal, °C 1 decimal — with
+  a small-value guard (coarse rounding that would distort a value by
+  >5% keeps finer precision; 0.005 kg must not become 0.01 kg).
+- Tests: test_unit_conversion.py (stated_metric/is_metric/is_convertible/
+  sensible_round), test_recipe_text_intake.py (fixture uses the new
+  prompt contract; batch/water backstop test), updated rounding
+  assertions in test_draft_ops.py and test_write_invariant.py. Full
+  standalone loop green (32 files).
+- Verified live (2026-12-12): the three reported examples extract as
+  batch 19.0 L, pilsner 1.4 kg, Hallertauer Mittelfrüh 28.0 g, mash
+  67.0 °C verbatim.
+
+---
+
 ## 7. Recommended Immediate Next Steps
 
 1. Install Ollama and pull a 7B model (e.g., `llama3.1:8b` or `qwen2.5:7b`) to verify it runs on the RTX 3060.
