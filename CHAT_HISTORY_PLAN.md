@@ -139,9 +139,12 @@ Config: new key `chat_db: data/chats.db` in config.yaml; `config.py`
 
 ## 8. Edge cases
 
-- chat_store failures (corrupt/unopenable db): catch on load and on append,
-  show `st.error`, degrade to the in-memory chat as today. Chat must never
-  hard-fail because its history store is broken.
+- chat_store failures (corrupt/unopenable/0-byte-schema-less db): degrade to
+  the in-memory chat as today — `list_conversations` returns [], the sidebar
+  call is double-guarded in app.py, and `_load_conversation` catches
+  ValueError (covers json.JSONDecodeError from a corrupt payload row).
+  Chat must never hard-fail because its history store is broken. WAL
+  sidecars (`-wal`/`-shm`/`-journal`) are gitignored via `data/chats.db*`.
 - The chat-input turn runs before the rerun in which the sidebar list
   refreshes; `updated_at`/titles simply catch up on the next rerun.
 - Unbounded storage: local disk; delete is per-chat. No cap (MVP).

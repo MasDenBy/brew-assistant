@@ -28,7 +28,7 @@ from personal import db, repository  # noqa: E402
 from ui.create_widget import build_payload, create_draft_in_brewfather  # noqa: E402
 
 SCAN_DIRS = ("integrations", "personal", "ui", "agent")
-SCAN_FILES = ("app.py", "rag.py", "ingest.py", "config.py")
+SCAN_FILES = ("app.py", "rag.py", "chat_store.py", "ingest.py", "config.py")
 FORBIDDEN_ATTRS = {"patch", "put", "delete"}
 
 

@@ -5,5 +5,5 @@ data/chroma_db/
 .streamlit/secrets.toml
 collected_data/
 data/user_data/
-data/chats.db
+data/chats.db*
 .env

@@ -195,7 +195,14 @@ def get_draft_binding(conversation_id: int, db_path=None) -> int | None:
 
 
 def list_conversations(db_path=None, limit: int = 50) -> list[dict]:
-    """Recent conversations, newest first (id, title, updated_at, draft_id)."""
+    """Recent conversations, newest first (id, title, updated_at, draft_id).
+
+    Degrades to [] on ANY store failure — missing file, schema-less 0-byte
+    file (a window `connect(create=True)` itself has before init_db), or a
+    corrupt "not a database" file. The sidebar is the first thing the app
+    renders, so it must never hard-fail (plan §8); the open chat keeps
+    working via the guarded write/load paths.
+    """
     try:
         with connect(db_path, create=False) as conn:
             rows = conn.execute(
@@ -203,7 +210,7 @@ def list_conversations(db_path=None, limit: int = 50) -> list[dict]:
                 "ORDER BY updated_at DESC, id DESC LIMIT ?",
                 (int(limit),),
             ).fetchall()
-    except FileNotFoundError:
+    except (sqlite3.Error, OSError):
         return []
     return [
         {

@@ -171,10 +171,12 @@ def _persist_draft_binding(cfg: dict, draft_id: int | None) -> None:
 
 
 def _load_conversation(cfg: dict, chat_id: int) -> None:
+    # ValueError covers json.JSONDecodeError: a corrupt payload row must hit
+    # the same degrade path as store failures, not crash the rerun.
     try:
         messages = chat_store.get_messages(chat_id, cfg.get("chat_db"))
         binding = chat_store.get_draft_binding(chat_id, cfg.get("chat_db"))
-    except _STORE_ERRORS as exc:
+    except _STORE_ERRORS + (ValueError,) as exc:
         st.error(f"Could not load chat history ({exc}).")
         return
     apply_loaded_conversation(st.session_state, chat_id, messages, binding)
@@ -227,7 +229,14 @@ def _render_chat_list(cfg: dict) -> None:
         st.rerun()
 
     confirm_id = st.session_state.get(DELETE_CONFIRM_KEY)
-    for chat in chat_store.list_conversations(cfg.get("chat_db")):
+    try:
+        chats = chat_store.list_conversations(cfg.get("chat_db"))
+    except _STORE_ERRORS as exc:
+        # list_conversations degrades internally; this guard keeps the
+        # documented invariant if the store call ever broadens.
+        st.error(f"Chat list is unavailable ({exc}).")
+        chats = []
+    for chat in chats:
         if chat["id"] == confirm_id:
             _render_delete_confirm(cfg, chat)
             continue

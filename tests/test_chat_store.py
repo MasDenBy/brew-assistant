@@ -11,6 +11,8 @@ Covers:
 
 Run: .venv\\Scripts\\python.exe tests\\test_chat_store.py
 """
+import json
+import sqlite3
 import sys
 import tempfile
 from pathlib import Path
@@ -149,6 +151,44 @@ def main():
             check(False, "connect(create=False) on a missing DB should raise")
         except FileNotFoundError:
             check(True, "connect(create=False) on a missing DB raises FileNotFoundError")
+
+        # ---- degrade: schema-less / corrupt DB must not hard-fail the UI -----
+        # (PR #23 review issue 1: the sidebar list is the first store call
+        # the app renders; a 0-byte or corrupt file must yield [], not raise.)
+        schemaless = Path(tmp) / "schemaless.db"
+        schemaless.write_bytes(b"")  # e.g. interrupted copy; sqlite creates
+        # the empty file BEFORE init_db runs, so this state is reachable.
+        check(chat_store.list_conversations(schemaless) == [],
+              "schema-less 0-byte DB lists as empty instead of raising")
+        corrupt = Path(tmp) / "corrupt.db"
+        corrupt.write_text("this is not a database", encoding="utf-8")
+        check(chat_store.list_conversations(corrupt) == [],
+              "corrupt DB lists as empty instead of raising")
+        try:
+            chat_store.get_messages(1, corrupt)
+            check(False, "get_messages on a corrupt DB should raise")
+        except sqlite3.DatabaseError:
+            check(True,
+                  "get_messages on a corrupt DB raises sqlite3.DatabaseError "
+                  "(a _STORE_ERRORS member; _load_conversation catches it)")
+
+        # ---- corrupt payload row: JSONDecodeError is a ValueError, so the
+        # _load_conversation guard (which catches ValueError) covers it.
+        bad_payload = Path(tmp) / "badpayload.db"
+        cid_bad = chat_store.create_conversation(bad_payload)
+        with chat_store.connect(bad_payload) as conn:
+            conn.execute(
+                "INSERT INTO messages(conversation_id, role, content, "
+                "payload_json) VALUES(?, 'assistant', 'x', '{not json')",
+                (cid_bad,),
+            )
+        try:
+            chat_store.get_messages(cid_bad, bad_payload)
+            check(False, "corrupt payload_json should raise")
+        except ValueError:
+            check(True,
+                  "corrupt payload_json raises ValueError (JSONDecodeError); "
+                  "_load_conversation catches ValueError alongside _STORE_ERRORS")
 
     print("all test_chat_store checks passed")
 

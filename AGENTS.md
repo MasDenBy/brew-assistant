@@ -465,6 +465,12 @@ State:
   the first user message (`_ensure_conversation`) so idle opens never
   pollute the list. Store failures (sqlite3.Error/OSError) degrade to the
   previous in-memory chat with `st.error` — never a hard failure.
+  PR-review hardening: `list_conversations` degrades to `[]` on ANY store
+  error (missing, schema-less 0-byte, or corrupt file — the sidebar is the
+  first store call the app renders and `app._render_chat_list` wraps it
+  again); `_load_conversation` additionally catches ValueError so a corrupt
+  `payload_json` (json.JSONDecodeError) hits the same degrade path; WAL
+  sidecars are gitignored via `data/chats.db*`.
 - UI: sidebar "Chats" section at the TOP (above Settings): "➕ New chat"
   (keeps the current chat saved, starts fresh — replaced the old
   "Clear chat" button), list rows (title button + per-row 🗑️ delete with
