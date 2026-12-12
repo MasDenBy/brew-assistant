@@ -435,9 +435,35 @@ pre-edit guideline (`826-american-style-lager.md` after
   strings; the shared builder is the refresh's single source of truth).
   Read-only tool steps never refresh; the event line "context refreshed
   after draft change" shows in the UI status.
-- Tests: test_agent_tools.py +3 (refresh rebuilds the human turn before
-  the final generation and sets result.docs; refresh failure keeps the
-  pre-edit context; read-only steps never refresh). Full standalone loop
+- Guideline preference (added after the first live re-test — the brewer's
+  "Change the style to American Light Lager from BJCP" still pinned the BA
+  doc, which ranks tighter than BJCP "1A American Light Lager"):
+  `rag.style_guideline_preference(prompt)` parses a standalone "BJCP"/"BA"
+  mention in the CURRENT user turn (import turns only; "BA" can also mean
+  barrel-aged — accepted, the preference only reorders tight matches and
+  never invents a pin). `tightest_style_doc(..., guideline=)` searches the
+  tightest match within that guideline first, falling back to all
+  guidelines when it has no such style. `_pin_query_tokens` also drops
+  guideline names, so a style VALUE like "American Light Lager (BJCP)"
+  still matches a title. The preference applies to the initial pin AND the
+  post-edit refresh. Verified live: "from BJCP" pins BJCP
+  `1a-american-light-lager.md`; no mention still pins BA `827-...`.
+- No-op edits (same trigger — the echo read "changed header style:
+  American Light Lager → American Light Lager"): `draft_ops.is_noop`
+  compares the TARGETED field semantically (plain `before == after` never
+  fires because `apply` refreshes `missing_fields` bookkeeping;
+  update_line compares amount+unit or the field value). `_edit_draft`
+  returns "no change: the draft already had these values; nothing was
+  saved" + the current summary, persists NOTHING, writes no ops_log entry,
+  and records no applied change (so no refresh fires either). The model
+  can then answer the actual request (e.g. the BJCP question) instead of
+  re-echoing.
+- Tests: test_agent_tools.py +4 total with the refresh trio (refresh
+  rebuilds the human turn before the final generation and sets
+  result.docs; refresh failure keeps the pre-edit context; read-only
+  steps never refresh) plus the no-op edit test; test_style_pins.py
+  extended to 16 (preference parsing, BJCP-over-tighter-BA, "(BJCP)"
+  suffix in the style value, guideline fallback). Full standalone loop
   green (32 files). Live import eval still not re-run (MANUAL UI rows).
 
 ---

@@ -527,14 +527,17 @@ def _route_prompt(cfg, model, temperature, top_k, scope, show_sources,
     )
 
 
-def _import_context_refresh(cfg, draft_id, scope, effective_k, docs, pin):
+def _import_context_refresh(
+    cfg, draft_id, scope, effective_k, docs, pin, guideline=None,
+):
     """Post-edit refresh callback for the agent loop (import turns only).
 
     Rereads the UPDATED draft, rebuilds the import context (draft summary +
     coverage), and re-pins the style guideline, so the generation that
     answers an edit sees the edited draft and cites the guideline for the
-    CURRENT style. Returns (personal_text, docs), or None on any failure —
-    the turn then keeps the pre-edit context instead of breaking.
+    CURRENT style (``guideline``: an explicit BJCP/BA mention in the user's
+    turn). Returns (personal_text, docs), or None on any failure — the turn
+    then keeps the pre-edit context instead of breaking.
     """
     def refresh():
         try:
@@ -553,7 +556,8 @@ def _import_context_refresh(cfg, draft_id, scope, effective_k, docs, pin):
                     if rag._norm_source(d.metadata.get("source", "?")) != pin_source
                 ]
             new_pin = rag.import_style_doc(
-                import_context.style_pin_candidates(spec), types=scope
+                import_context.style_pin_candidates(spec), types=scope,
+                guideline=guideline,
             )
             if new_pin is not None:
                 base = rag.merge_pinned(base, [new_pin], effective_k)
@@ -599,8 +603,14 @@ def _answer_question(
         # detected style (recipe-name windows as fallback); a user style
         # correction via edit_draft changes the pin on the next turn.
         pin = None
+        guideline_preference = (
+            rag.style_guideline_preference(prompt) if import_ctx else None
+        )
         if import_ctx and import_style_candidates:
-            pin = rag.import_style_doc(import_style_candidates, types=scope)
+            pin = rag.import_style_doc(
+                import_style_candidates, types=scope,
+                guideline=guideline_preference,
+            )
             if pin is not None:
                 docs = rag.merge_pinned(docs, [pin], effective_k)
         sources = rag.docs_to_sources(docs)
@@ -633,6 +643,7 @@ def _answer_question(
                 _import_context_refresh(
                     cfg, st.session_state.get("import_draft_id"),
                     scope, effective_k, docs, pin,
+                    guideline=guideline_preference,
                 )
                 if import_ctx else None
             ),

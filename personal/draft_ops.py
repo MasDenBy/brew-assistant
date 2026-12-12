@@ -327,6 +327,34 @@ def change_line(before: dict, after: dict, op_args: dict) -> str:
     return f"changed {kind} {name} {field}: {old} -> {new}"
 
 
+def is_noop(before: dict, after: dict, op_args: dict) -> bool:
+    """True when the op requested a state the draft already had.
+
+    Semantic comparison of the targeted field only — ``apply`` refreshes
+    ``missing_fields`` bookkeeping, so a plain ``before == after`` never
+    fires. A no-op request must not echo "changed X -> X" nor write an
+    ops_log entry. add/remove_line always change the draft.
+    """
+    op = op_args.get("op")
+    if op == "set_header":
+        field = op_args.get("field")
+        return _display(before.get(field)) == _display(after.get(field))
+    if op == "update_line":
+        kind, name = op_args.get("kind"), _text(op_args.get("name"))
+        field = op_args.get("field")
+        old_idx = _line_indexes(before, kind or "", name)
+        new_idx = _line_indexes(after, kind or "", name)
+        if not old_idx or not new_idx:
+            return False
+        old, new = before[kind][old_idx[0]], after[kind][new_idx[0]]
+        if field == "amount":
+            return (old.get("amount"), old.get("unit")) == (
+                new.get("amount"), new.get("unit")
+            )
+        return old.get(field) == new.get(field)
+    return False
+
+
 def make_log_entry(
     before: dict,
     after: dict,

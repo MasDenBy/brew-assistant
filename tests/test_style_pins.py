@@ -232,6 +232,58 @@ def test_import_pin_candidate_windows():
         _restore_store()
 
 
+# --- guideline preference ("from BJCP") --------------------------------------
+
+def test_guideline_preference_parsing():
+    assert tightest_style_doc is not None  # sanity import
+    assert rag.style_guideline_preference(
+        "Change the style to American Light Lager from BJCP") == "BJCP"
+    assert rag.style_guideline_preference("Use the BA guideline instead") == "BA"
+    assert rag.style_guideline_preference("Change the style to Light Lager") is None
+    assert rag.style_guideline_preference("") is None
+    # not a standalone word
+    assert rag.style_guideline_preference("change to amber") is None
+
+
+def test_import_pin_prefers_requested_guideline():
+    # BA "American-Style Light Lager" is the tightest match overall, but an
+    # explicit BJCP request must pin the BJCP doc
+    _patch_store(LAGER_STORE)
+    try:
+        doc = tightest_style_doc("American Light Lager", guideline="BJCP")
+        assert doc.metadata["source"] == "bjcp/bjcp/1a-american-light-lager.md"
+        # same without a preference: overall tightest (BA) still wins
+        doc = tightest_style_doc("American Light Lager")
+        assert doc.metadata["source"] == "ba/styles/american-style-light-lager.md"
+    finally:
+        _restore_store()
+
+
+def test_import_pin_style_text_with_guideline_suffix():
+    # "American Light Lager (BJCP)" as a style VALUE: the guideline name is
+    # dropped from the tokens so the title rule still matches
+    _patch_store(LAGER_STORE)
+    try:
+        doc = tightest_style_doc("American Light Lager (BJCP)", guideline="BJCP")
+        assert doc.metadata["source"] == "bjcp/bjcp/1a-american-light-lager.md"
+        doc = tightest_style_doc("American Light Lager (BJCP)")
+        assert doc is not None  # matches (BA wins unfiltered), never None
+    finally:
+        _restore_store()
+
+
+def test_import_pin_guideline_fallback():
+    # The requested guideline has no such style -> fall back to the overall
+    # tightest doc instead of pinning nothing
+    _patch_store(LAGER_STORE)
+    try:
+        doc = tightest_style_doc("Contemporary Light Lager", guideline="BJCP")
+        assert doc.metadata["source"] == (
+            "ba/styles/contemporary-american-style-light-lager.md")
+    finally:
+        _restore_store()
+
+
 def main() -> None:
     test_english_ipa_pins_bjcp_style()
     print("PASS: 'English IPA' question pins the BJCP style doc")
@@ -255,7 +307,15 @@ def main() -> None:
     print("PASS: no title coverage -> no import pin (never a guess)")
     test_import_pin_candidate_windows()
     print("PASS: import pin tries candidates in priority order")
-    print("ALL 11 PASSED")
+    test_guideline_preference_parsing()
+    print("PASS: style_guideline_preference parses explicit BJCP/BA mentions")
+    test_import_pin_prefers_requested_guideline()
+    print("PASS: explicit BJCP request pins the BJCP doc over the tighter BA doc")
+    test_import_pin_style_text_with_guideline_suffix()
+    print("PASS: '(BJCP)' suffix in the style value still matches a guideline")
+    test_import_pin_guideline_fallback()
+    print("PASS: requested guideline without the style falls back to tightest")
+    print("ALL 16 PASSED")
 
 
 if __name__ == "__main__":

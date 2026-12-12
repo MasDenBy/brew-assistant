@@ -406,6 +406,29 @@ def test_loop_scripted_draft_edits_and_echoes(tmp: Path) -> None:
         assert [(line["name"], line["amount"]) for line in spec["hops"]] == [("Citra", 100.0)]
 
 
+def test_execute_noop_edit_returns_no_change(tmp: Path) -> None:
+    # set_header / update_line with the CURRENT value: "no change" output
+    # instead of a misleading "changed X -> X"; nothing persisted, no
+    # recorded change, no refresh trigger for the loop (applied_change None).
+    path = tmp / "brew.db"
+    seed(path)
+    draft_id = seed_draft(path)
+    calls = [
+        {"op": "set_header", "field": "style", "value": "American IPA"},
+        {"op": "update_line", "kind": "hops", "name": "Cascade",
+         "field": "amount", "value": "50 g"},
+    ]
+    for args in calls:
+        out = tools.execute("edit_draft", args, db_path=path, draft_id=draft_id)
+        assert "no change:" in out, (args, out[:200])
+        assert "changed " not in out  # no misleading "changed X -> X" echo
+        assert tools.applied_change(out) is None
+    with db.connect(path) as conn:
+        row = repository.get_draft(conn, draft_id)
+        assert json.loads(row["spec_json"]) == draft_spec()  # untouched
+        assert row["ops_log"] is None  # no log entries for no-ops
+
+
 def test_loop_invalid_edits_degrade_without_mutation(tmp: Path) -> None:
     path = tmp / "brew.db"
     seed(path)
@@ -642,6 +665,9 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as t:
         test_loop_invalid_edits_degrade_without_mutation(Path(t))
     print("PASS: repeated invalid edit steps degrade without changing spec or ops log")
+    with tempfile.TemporaryDirectory() as t:
+        test_execute_noop_edit_returns_no_change(Path(t))
+    print("PASS: no-op edit answers 'no change' without persisting or recording")
     with tempfile.TemporaryDirectory() as t:
         test_loop_refresh_after_draft_change(Path(t))
     print("PASS: applied draft change rebuilds the human turn before the final generation")

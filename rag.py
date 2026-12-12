@@ -593,16 +593,37 @@ def merge_pinned(
 def _pin_query_tokens(text: str) -> frozenset:
     """Style-phrase tokens for import pinning: :func:`_tokens` plus a
     ``lite``->``light`` normalization (US lager names say "Lite", guideline
-    titles say "Light": "Just Lite American Lager")."""
+    titles say "Light") and guideline names dropped ("American Light Lager
+    (BJCP)" must still match a guideline title; no title contains
+    "BJCP"/"BA")."""
     tokens = set(_tokens(text))
     if "lite" in tokens:
         tokens.discard("lite")
         tokens.add("light")
+    for name in ("bjcp", "ba"):
+        tokens.discard(name)
     return frozenset(tokens)
 
 
+def style_guideline_preference(text: str) -> str | None:
+    """Guideline explicitly named in the user's turn, or None.
+
+    "Change the style to American Light Lager from BJCP" -> "BJCP". Only
+    standalone word mentions count. Caveat: a standalone "BA" can also mean
+    barrel-aged ("BA imperial stout"); accepted because the preference only
+    reorders tight title matches (see :func:`tightest_style_doc`) and never
+    invents a pin.
+    """
+    tokens = set(re.findall(r"[a-z]+", (text or "").lower()))
+    if "bjcp" in tokens:
+        return "BJCP"
+    if "ba" in tokens:
+        return "BA"
+    return None
+
+
 def tightest_style_doc(
-    style_text: str, types: list[str] | None = None
+    style_text: str, types: list[str] | None = None, guideline: str | None = None
 ) -> Document | None:
     """The single best style-guideline doc for a detected style phrase.
 
@@ -613,11 +634,16 @@ def tightest_style_doc(
     token, deterministically ranked: fewest extra title tokens first (so
     "American Lager" pins the American Lager guideline, not every Lager
     title that merely contains both words), then closest title string,
-    then store order. ``types`` scopes the pin like :func:`retrieve`.
+    then store order. ``types`` scopes the pin like :func:`retrieve`;
+    ``guideline`` (from :func:`style_guideline_preference`) restricts the
+    tightest-match search to that guideline, falling back to all
+    guidelines when it has no such style — a pin is still better than
+    none.
 
     A slightly-off detection is acceptable by design: the brewer corrects
-    the draft's style field (edit_draft) and the NEXT turn pins the
-    corrected style. Returns None when no title covers the tokens.
+    the draft's style field (edit_draft) and the post-edit refresh pins
+    the corrected style in the SAME turn. Returns None when no title
+    covers the tokens.
     """
     q_tokens = _pin_query_tokens(style_text)
     if not q_tokens:
@@ -626,6 +652,8 @@ def tightest_style_doc(
     allowed = set(types) if types else None
     best_key: tuple | None = None
     best_doc: Document | None = None
+    best_g_key: tuple | None = None
+    best_g_doc: Document | None = None
     for title_tokens, i in _style_title_index():
         if not q_tokens <= title_tokens:
             continue
@@ -633,6 +661,7 @@ def tightest_style_doc(
         if allowed and meta.get("type") not in allowed:
             continue
         title = str(meta.get("title", ""))
+        source = _norm_source(str(meta.get("source", "")))
         key = (
             len(title_tokens - q_tokens),
             -difflib.SequenceMatcher(
@@ -643,11 +672,19 @@ def tightest_style_doc(
         if best_key is None or key < best_key:
             best_key = key
             best_doc = Document(page_content=documents[i], metadata=meta)
+        if guideline and guideline_of(source) == guideline and (
+            best_g_key is None or key < best_g_key
+        ):
+            best_g_key = key
+            best_g_doc = Document(page_content=documents[i], metadata=meta)
+    if guideline and best_g_doc is not None:
+        return best_g_doc
     return best_doc
 
 
 def import_style_doc(
-    candidates: list[str], types: list[str] | None = None
+    candidates: list[str], types: list[str] | None = None,
+    guideline: str | None = None,
 ) -> Document | None:
     """First candidate that yields a :func:`tightest_style_doc` match.
 
@@ -657,7 +694,7 @@ def import_style_doc(
     pins the style the model actually chose.
     """
     for text in candidates:
-        doc = tightest_style_doc(text, types=types)
+        doc = tightest_style_doc(text, types=types, guideline=guideline)
         if doc is not None:
             return doc
     return None
