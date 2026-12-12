@@ -183,14 +183,14 @@ def test_kind_specific_amount_conversion() -> None:
         assert updated["hops"][0]["original"] == raw
     updated = ok(spec, op="update_line", kind="hops", name="Cascade",
                  field="amount", value="0.42 oz")
-    assert updated["hops"][0]["amount"] == 11.91
+    assert updated["hops"][0]["amount"] == 11.9
     updated = ok(spec, op="update_line", kind="fermentables", name="Pale Ale",
                  field="amount", value="50 g")
     assert updated["fermentables"][0]["amount"] == 0.05
     assert updated["fermentables"][0]["unit"] == "kg"
     updated = ok(spec, op="update_line", kind="fermentables", name="Pale Ale",
                  field="amount", value="7.7 lb")
-    assert updated["fermentables"][0]["amount"] == 3.4927
+    assert updated["fermentables"][0]["amount"] == 3.49
     updated = ok(spec, op="update_line", kind="yeasts", name="US-05",
                  field="amount", value="2 pkg")
     assert updated["yeasts"][0]["amount"] == 2.0
@@ -208,7 +208,7 @@ def test_amount_unit_edit_semantics_and_failures() -> None:
     assert updated["hops"][0]["amount"] == 100.0
     updated = ok(updated, op="update_line", kind="hops", name="Cascade",
                  field="unit", value="oz")
-    assert updated["hops"][0]["amount"] == 2834.95
+    assert updated["hops"][0]["amount"] == 2835.0
     assert updated["hops"][0]["unit"] == "g"
     assert updated["hops"][0]["original"] == "100.0 oz"
     updated = ok(updated, op="update_line", kind="hops", name="Cascade",

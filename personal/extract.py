@@ -9,8 +9,12 @@ conversion happen in CODE, never in the model:
   text; missing values stay null and are listed in `missing_fields`;
 - proposals (a name, a style, an absent default) go to `suggestions` with a
   reason and require explicit user acceptance — nothing is silently filled;
-- unit conversion is deterministic math (gal->L, lb->kg, oz->g, °F->°C);
-  the original value travels beside the converted one, marked converted;
+- dual-unit lines prefer the METRIC value the author already stated
+  ("5 gallons (19 liters)" -> 19 liters), enforced by a deterministic
+  backstop in code that re-reads the stated value from `original`;
+- unit conversion is deterministic math (gal->L, lb->kg, oz->g, °F->°C)
+  with display rounding; the original value travels beside the converted
+  one, marked converted;
   household units ("3/4 cup") stay raw with a null amount, flagged;
 - one repair retry on invalid JSON; then ExtractError with no partial draft
   (the raw text is preserved by the caller);
@@ -77,8 +81,10 @@ values stay null. NEVER compute, convert, or fill in a value.
 5.4 with unit "lb"); the app converts units itself.
 - Household amounts with no exact number ("3/4 cup corn sugar"): amount \
 null, unit "cup", and put the exact source text in "original".
-- Dual-unit lines ("5.4 lbs. (2.4 kg)"): extract the primary (first) \
-value; put the whole source text in "original".
+- Dual-unit lines ("5.4 lbs. (2.4 kg)", "5 gallons (19 liters)"): extract \
+the METRIC value when the line states one (2.4 with unit "kg"; 19 with \
+unit "liters"); extract the first value only when no metric value is \
+stated. Put the whole source text in "original" either way.
 - Alternative yeasts are SEPARATE entries — one per option, never merged.
 - A source attribution line ("From the club recipe swap") goes to \
 "source_attribution", preserved as written.
@@ -95,7 +101,8 @@ Return a single JSON object with EXACTLY these keys:
 {
   "name": string|null, "style": string|null, "type": string|null,
   "source_attribution": string|null,
-  "batch_size": {"value": number|null, "unit": string|null},
+  "batch_size": {"value": number|null, "unit": string|null,
+                 "original": string|null},
   "boil_time_min": number|null, "efficiency_pct": number|null,
   "og": number|null, "fg": number|null, "ibu": number|null,
   "srm": number|null, "abv": number|null,
@@ -113,8 +120,10 @@ Return a single JSON object with EXACTLY these keys:
   "mash": {"type": string|null,
            "temp": {"value": number|null, "unit": string|null},
            "duration_min": number|null,
-           "water": {"value": number|null, "unit": string|null},
-           "sparge": {"water": {"value": number|null, "unit": string|null},
+           "water": {"value": number|null, "unit": string|null,
+                     "original": string|null},
+           "sparge": {"water": {"value": number|null, "unit": string|null,
+                                "original": string|null},
                       "temp": {"value": number|null, "unit": string/null}}|null,
            "notes": string|null},
   "boil": {"duration_min": number|null, "notes": string|null,
@@ -268,14 +277,21 @@ def _validate(raw: dict) -> dict:
         return _num(value, range_key, missing, label)
 
     batch = raw.get("batch_size") or {}
+    # Prefer the metric value the author stated ("5 gallons (19 liters)"
+    # -> 19 L) over converting the imperial side (18.9271 L). Applied only
+    # when the extracted unit is convertible-but-not-metric; a stated
+    # value passes through verbatim, never rounded.
+    batch_l = _metric_length(batch.get("value"), batch.get("unit"))
+    if batch_l is not None and not units.is_metric(batch.get("unit")):
+        stated = units.stated_metric(batch.get("original"), target="L")
+        if stated is not None:
+            batch_l = stated[0]
     spec = {
         "name": _clean(raw.get("name")),
         "style": _clean(raw.get("style")),
         "type": _clean(raw.get("type")),
         "source_attribution": _clean(raw.get("source_attribution")),
-        "batch_size_l": maybe_num(
-            _metric_length(batch.get("value"), batch.get("unit")),
-            "batch_size_l", "batch_size_l"),
+        "batch_size_l": maybe_num(batch_l, "batch_size_l", "batch_size_l"),
         "batch_size_original": _clean(
             batch.get("original") or _original_of(batch)),
         "boil_time_min": maybe_num(raw.get("boil_time_min"), "duration_min",
@@ -383,7 +399,7 @@ def _metric_length(value, unit) -> float | None:
     if value is None:
         return None
     liters = units.to_l(float(value), str(unit or ""))
-    return round(liters, 4) if liters is not None else None
+    return units.sensible_round(liters, 2, 4) if liters is not None else None
 
 
 def _convert_temp_field(temp_raw, maybe_num, missing) -> float | None:
@@ -395,7 +411,7 @@ def _convert_temp_field(temp_raw, maybe_num, missing) -> float | None:
         missing.append("temperature: unit not convertible "
                        f"({temp_raw.get('value')} {temp_raw.get('unit')})")
         return None
-    return maybe_num(round(c, 2), "temp_c", "temperature")
+    return maybe_num(units.sensible_round(c, 1, 2), "temp_c", "temperature")
 
 
 def _convert_length_field(length_raw, maybe_num, missing) -> float | None:
@@ -407,15 +423,36 @@ def _convert_length_field(length_raw, maybe_num, missing) -> float | None:
             "water amount: unit not convertible "
             f"({length_raw.get('value')} {length_raw.get('unit')})")
         return None
-    return maybe_num(round(liters, 4), "water_l", "water_l")
+    # stated-metric preference, same rule as batch_size / ingredients
+    if not units.is_metric(length_raw.get("unit")):
+        stated = units.stated_metric(length_raw.get("original"), target="L")
+        if stated is not None:
+            liters = stated[0]
+    return maybe_num(liters, "water_l", "water_l")
 
 
 def _convert(spec: dict) -> dict:
-    """Deterministic unit conversion of ingredient lines (plan §18.11)."""
+    """Deterministic unit conversion of ingredient lines (plan §18.11).
+
+    Preference for a convertible, non-metric line whose `original` source
+    text states a metric value: the stated value wins verbatim
+    ("7.7 lbs. (3.5 kg)" -> 3.5 kg, marked not-converted — nothing was
+    converted). Otherwise the unit math runs ("7.7 lbs." -> 3.49 kg).
+    Raw-unit lines (AAU, cup, pkg) are untouched: amount None / preserved.
+    """
     for kind in ("fermentables", "hops", "yeasts", "miscs"):
+        target = {"hops": "g", "fermentables": "kg"}.get(kind)
         for line in spec.get(kind) or []:
             if line.get("amount") is None:
                 continue  # already raw/flagged; the review form handles it
+            stated = None
+            if line.get("original") and units.is_convertible(line.get("unit")) \
+                    and not units.is_metric(line.get("unit")):
+                stated = units.stated_metric(line.get("original"), target=target)
+            if stated is not None:
+                line["amount"], line["unit"], line["converted"] = \
+                    stated[0], stated[1], False
+                continue
             amount, out_unit, converted = units.convert_ingredient_amount(
                 float(line["amount"]), line.get("unit"), kind)
             if converted:
