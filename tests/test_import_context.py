@@ -167,6 +167,33 @@ def test_oversized_fixed_draft_is_preserved(tmp: Path) -> None:
     assert ctx.text.rstrip().endswith("</user_data>")
 
 
+def test_style_pin_candidates_priority_and_windows(tmp: Path) -> None:
+    # detected style first, verbatim
+    assert import_context.style_pin_candidates({"style": "American Lager"}) == [
+        "American Lager",
+    ]
+    # no style field: trailing windows of the name, longest first, brand
+    # words dropped by failing the full name ("Just Lite American Lager")
+    assert import_context.style_pin_candidates(
+        {"name": "Just Lite American Lager"}
+    ) == ["Just Lite American Lager", "Lite American Lager", "American Lager"]
+    # style field wins over the name windows, which remain fallbacks for
+    # when the style field matches no guideline title
+    assert import_context.style_pin_candidates(
+        {"style": "Light American Lager", "name": "Just Lite American Lager"}
+    ) == ["Light American Lager", "Just Lite American Lager",
+          "Lite American Lager", "American Lager"]
+    # names longer than 4 words cap at the last 4
+    long = import_context.style_pin_candidates(
+        {"name": "Big Brewing Co Old Time American Lager"}
+    )
+    assert long == ["Old Time American Lager", "Time American Lager",
+                    "American Lager"]
+    # nothing to match on -> no pin candidates (never a guess)
+    assert import_context.style_pin_candidates({}) == []
+    assert import_context.style_pin_candidates(None) == []
+
+
 def main() -> None:
     tests = [
         test_spec_plan_coverage_inventory_and_records,
@@ -175,6 +202,7 @@ def main() -> None:
         test_aliases_feed_coverage,
         test_inventory_tail_truncated_not_draft,
         test_oversized_fixed_draft_is_preserved,
+        test_style_pin_candidates_priority_and_windows,
     ]
     for test in tests:
         with tempfile.TemporaryDirectory() as tmp:

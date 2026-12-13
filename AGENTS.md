@@ -357,6 +357,115 @@ ordinary public chat and retrieval unchanged; no personal data in Chroma; no
 Brewfather update/delete; no model-initiated remote write; no auto-create in
 chat/eval. Exact preview == confirmed POST payload or no write occurs.
 
+#### Import style pin (added 2026-12-12)
+
+Reported with the "Just Lite American Lager" paste: import turns retrieved
+with the WHOLE pasted recipe as the query under `personal_top_k_cut` (4), so
+style-guideline docs never reached the sources panel — ingredient docs
+sharing literal strings with the paste ("Hallertauer Mittelfrüh", "WLP001",
+"pilsner") always outranked them, and `style_title_docs` could not fire on a
+full recipe paste (the title rule needs every query token inside one style
+title). Existing store docs (BJCP 1A/1B, BA American-Style (Light) Lager)
+were correct; only retrieval never fetched them.
+
+- Deterministic one-doc pin: `rag.tightest_style_doc` matches style docs
+  whose TITLE covers every token of the detected style phrase, ranked by
+  FEWEST extra title tokens (so "American Lager" pins the actual American
+  Lager guideline, never the Amber/Dark/India Pale/Light variants that
+  merely contain both words), then closest title string (difflib), then
+  store order. `_pin_query_tokens` adds lite→light normalization (US names
+  say "Lite"). `rag.import_style_doc` takes a candidate list in priority
+  order and returns the first match.
+- Candidates from `personal/import_context.style_pin_candidates(spec)`:
+  the draft's detected `style` field first (the extractor's guess is
+  ACCEPTED by design — the pinned guideline shows the style the model
+  chose), then trailing word windows of the recipe name (max last 4 words)
+  when the style field is absent or matches nothing ("Just Lite American
+  Lager" → "Lite American Lager"). No match anywhere → no pin; never a
+  guess.
+- Wiring (app.py): both import call sites (import_start and
+  import_conversation) pass `import_style_candidates`; `_answer_question`
+  merges the single pin via `rag.merge_pinned` after `retrieve`, scoped by
+  the sidebar type filter. Ordinary public chat/discussion retrieval is
+  unchanged. One pin on purpose (user decision): 4 slots stay mostly for
+  ingredient docs; if the brewer corrects the style via `edit_draft`
+  (style is a header field), the post-edit refresh (below) re-pins the
+  corrected guideline in the SAME turn.
+
+- Prompt: one added line in `rag.IMPORT_MODE_RULES` tells the model a
+  style-guideline doc may be pinned to the draft's style, to cite it [N]
+  and to flag a wrong style for the brewer to correct. Import prompts
+  only; public path byte-identity gates hold.
+- Verified live against the real store (2026-12-12): style "American
+  Lager" pins BA `826-american-style-lager.md`; corrected "Light American
+  Lager" and the name-only fallback both pin BA
+  `827-american-style-light-lager.md`.
+- Tests: test_style_pins.py extended to 11 (tightest ranking, light/lite,
+  scope filter, no-match, candidate priority); test_import_context.py
+  gained the style_pin_candidates test (now 7 tests). Full standalone loop
+  green (32 files). Live import eval (`run_eval.py --import`) not re-run:
+  MANUAL rows need a live UI session.
+
+#### Post-edit context refresh (same day, fixes "source is still old")
+
+The style correction exposed a second gap: the pin (and the whole import
+context) was built BEFORE the agent loop, and the edit happens INSIDE the
+loop — so on the very turn that changed the style, the final generation
+still reviewed the PRE-edit draft and the sources panel showed the
+pre-edit guideline (`826-american-style-lager.md` after
+"changed header style: American Lager → American Light Lager").
+
+- `agent/loop.py` now takes `refresh=` — a no-arg callback invoked after a
+  step that applied draft change(s) (delta on `result.changes`), BEFORE the
+  next generation. It returns `(personal_text, docs)` rebuilt from the
+  updated draft, or None (failure → keep the pre-edit context, never
+  break the turn). `_replace_human_context` rebuilds only the LAST
+  HumanMessage (context+question) in place; history and ToolMessages stay,
+  so the tool exchange survives. `LoopResult.docs` carries the refreshed
+  docs back; app.py recomputes `sources` from them, so the sources panel
+  matches what the final generation actually saw (citation numbering
+  stays honest — no post-hoc swap of an already-generated answer).
+- app.py callback `_import_context_refresh`: rereads the draft, rebuilds
+  `import_context.build` (fresh draft summary + coverage — fixes stale
+  coverage after ANY edit, not just style), removes the old pin by
+  source, re-pins via `import_style_doc(style_pin_candidates(updated
+  spec))`. A style that no longer matches anything drops the old pin
+  instead of keeping the wrong guideline.
+- `rag.human_turn_content` extracted from `_build_messages` (byte-identical
+  strings; the shared builder is the refresh's single source of truth).
+  Read-only tool steps never refresh; the event line "context refreshed
+  after draft change" shows in the UI status.
+- Guideline preference (added after the first live re-test — the brewer's
+  "Change the style to American Light Lager from BJCP" still pinned the BA
+  doc, which ranks tighter than BJCP "1A American Light Lager"):
+  `rag.style_guideline_preference(prompt)` parses a standalone "BJCP"/"BA"
+  mention in the CURRENT user turn (import turns only; "BA" can also mean
+  barrel-aged — accepted, the preference only reorders tight matches and
+  never invents a pin). `tightest_style_doc(..., guideline=)` searches the
+  tightest match within that guideline first, falling back to all
+  guidelines when it has no such style. `_pin_query_tokens` also drops
+  guideline names, so a style VALUE like "American Light Lager (BJCP)"
+  still matches a title. The preference applies to the initial pin AND the
+  post-edit refresh. Verified live: "from BJCP" pins BJCP
+  `1a-american-light-lager.md`; no mention still pins BA `827-...`.
+- No-op edits (same trigger — the echo read "changed header style:
+  American Light Lager → American Light Lager"): `draft_ops.is_noop`
+  compares the TARGETED field semantically (plain `before == after` never
+  fires because `apply` refreshes `missing_fields` bookkeeping;
+  update_line compares amount+unit or the field value). `_edit_draft`
+  returns "no change: the draft already had these values; nothing was
+  saved" + the current summary, persists NOTHING, writes no ops_log entry,
+  and records no applied change (so no refresh fires either). The model
+  can then answer the actual request (e.g. the BJCP question) instead of
+  re-echoing.
+- Tests: test_agent_tools.py +4 total with the refresh trio (refresh
+  rebuilds the human turn before the final generation and sets
+  result.docs; refresh failure keeps the pre-edit context; read-only
+  steps never refresh) plus the no-op edit test; test_style_pins.py
+  extended to 16 (preference parsing, BJCP-over-tighter-BA, "(BJCP)"
+  suffix in the style value, guideline fallback). Full standalone loop
+  green (32 files). Live import eval still not re-run (MANUAL UI rows).
+
 ---
 
 ### 6.7 Agent loop answer reuse (fixed 2026-12-07)

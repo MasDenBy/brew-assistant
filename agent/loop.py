@@ -45,6 +45,7 @@ class LoopResult:
     tools_used: bool = False
     changes: list[str] = field(default_factory=list)  # applied local-draft echoes
     final_text: str | None = None       # set when the loop already produced the answer
+    docs: list | None = None            # refreshed retrieval docs after a draft change
 
 
 def _tools_config(cfg: dict) -> tuple[str, int]:
@@ -85,6 +86,7 @@ def run(
     draft_id: int | None = None,
     extra_rules: str | None = None,
     recipe_text: str | None = None,
+    refresh=None,
 ) -> LoopResult:
     """Prepare messages, run the bounded tool loop, return the result.
 
@@ -92,6 +94,13 @@ def run(
     response, already the finished answer — see the note in run()); only
     then does it fall back to streaming `result.messages`
     (rag.stream_messages). Tool steps never stream (plan §9.2).
+
+    ``refresh`` (import mode): a no-argument callback invoked after the loop
+    applies a draft change and BEFORE the next generation. It returns
+    ``(personal_text, docs)`` rebuilt from the UPDATED draft — the applied
+    edit must be visible to the generation that answers it, and the sources
+    panel must match what the model saw. Returning None keeps the previous
+    context (refresh failure degrades, never breaks the turn).
     """
     cfg = cfg or load_config()
     mode, max_steps = _tools_config(cfg)
@@ -141,6 +150,7 @@ def run(
         result.tools_used = True
         messages.append(response)
         step_valid = True
+        changes_at_step_start = len(result.changes)
         for call in calls:
             name = call.get("name", "")
             output = tools.execute(
@@ -163,12 +173,48 @@ def run(
                 "tools disabled for this session after repeated invalid calls"
             )
             return result
+        if refresh is not None and len(result.changes) > changes_at_step_start:
+            # The draft changed mid-turn: rebuild the human turn from the
+            # updated draft (import context + style pin) before the next
+            # generation answers it. Otherwise the final answer reviews the
+            # PRE-edit draft and cites the pre-edit style guideline.
+            fresh = refresh()
+            if fresh is not None:
+                fresh_personal, fresh_docs = fresh
+                _replace_human_context(
+                    messages, question, fresh_docs, fresh_personal, recipe_text
+                )
+                result.docs = fresh_docs
+                result.events.append("context refreshed after draft change")
     # Steps exhausted: the final stream happens without bound tools, so the
     # model answers from what it gathered instead of calling more tools.
     result.events.append(
         f"stopped after {max_steps} tool steps — answering from what was gathered"
     )
     return result
+
+
+def _replace_human_context(
+    messages: list, question: str, docs, personal_text: str | None,
+    recipe_text: str | None,
+) -> None:
+    """Rebuild the context-bearing human turn in place.
+
+    The LAST HumanMessage carries wrapped data + retrieved context + question
+    (see rag._build_messages); history and ToolMessages stay untouched, so
+    the tool exchange remains intact for the next generation.
+    """
+    from langchain_core.messages import HumanMessage
+    from rag import format_context, human_turn_content
+
+    index = max(
+        i for i, message in enumerate(messages)
+        if isinstance(message, HumanMessage)
+    )
+    messages[index] = HumanMessage(content=human_turn_content(
+        question, format_context(docs),
+        personal_text=personal_text, recipe_text=recipe_text,
+    ))
 
 
 def _build(

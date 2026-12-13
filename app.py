@@ -473,15 +473,15 @@ def _route_prompt(cfg, model, temperature, top_k, scope, show_sources,
         with db.connect(cfg.get("user_db")) as conn:
             from personal import repository
             row = repository.get_draft(conn, draft_id)
-        prefix = import_context.draft_reply_prefix(
-            json.loads(row["spec_json"]) if row else {}
-        )
+        prefix_spec = json.loads(row["spec_json"]) if row else {}
+        prefix = import_context.draft_reply_prefix(prefix_spec)
         _answer_question(
             cfg, model, temperature, top_k, scope, show_sources, prompt, history,
             import_ctx=ctx,
             model_prompt=chat_import.IMPORT_REVIEW_REQUEST,
             retrieval_query_override=prompt,
             prefix=prefix,
+            import_style_candidates=import_context.style_pin_candidates(prefix_spec),
         )
         return
 
@@ -509,9 +509,11 @@ def _route_prompt(cfg, model, temperature, top_k, scope, show_sources,
     if turn == "import_conversation":
         with db.connect(cfg.get("user_db")) as conn:
             ctx = import_context.build(cfg, conn, draft["id"])
+            spec = json.loads(draft["spec_json"]) if draft is not None else {}
         _answer_question(
             cfg, model, temperature, top_k, scope, show_sources,
             prompt, history, import_ctx=ctx,
+            import_style_candidates=import_context.style_pin_candidates(spec),
         )
         return
 
@@ -525,10 +527,50 @@ def _route_prompt(cfg, model, temperature, top_k, scope, show_sources,
     )
 
 
+def _import_context_refresh(
+    cfg, draft_id, scope, effective_k, docs, pin, guideline=None,
+):
+    """Post-edit refresh callback for the agent loop (import turns only).
+
+    Rereads the UPDATED draft, rebuilds the import context (draft summary +
+    coverage), and re-pins the style guideline, so the generation that
+    answers an edit sees the edited draft and cites the guideline for the
+    CURRENT style (``guideline``: an explicit BJCP/BA mention in the user's
+    turn). Returns (personal_text, docs), or None on any failure — the turn
+    then keeps the pre-edit context instead of breaking.
+    """
+    def refresh():
+        try:
+            with db.connect(cfg.get("user_db")) as conn:
+                from personal import repository
+                row = repository.get_draft(conn, draft_id)
+                if row is None:
+                    return None
+                fresh_text = import_context.build(cfg, conn, draft_id).text
+            spec = json.loads(row["spec_json"])
+            base = docs
+            if pin is not None:
+                pin_source = rag._norm_source(pin.metadata.get("source", "?"))
+                base = [
+                    d for d in base
+                    if rag._norm_source(d.metadata.get("source", "?")) != pin_source
+                ]
+            new_pin = rag.import_style_doc(
+                import_context.style_pin_candidates(spec), types=scope,
+                guideline=guideline,
+            )
+            if new_pin is not None:
+                base = rag.merge_pinned(base, [new_pin], effective_k)
+            return fresh_text, base
+        except Exception:
+            return None
+    return refresh
+
+
 def _answer_question(
     cfg, model, temperature, top_k, scope, show_sources, prompt, history,
     import_ctx=None, recipe_source=None, model_prompt=None,
-    retrieval_query_override=None, prefix=None,
+    retrieval_query_override=None, prefix=None, import_style_candidates=None,
 ) -> None:
     question = model_prompt or prompt
     with st.chat_message("assistant"):
@@ -554,6 +596,23 @@ def _answer_question(
             effective_k = min(top_k, cut)
         retrieval_query = retrieval_query_override or rag.expand_query(prompt, history)
         docs = rag.retrieve(retrieval_query, k=effective_k, types=scope)
+        # Import turns retrieve with the whole pasted recipe (or a history-
+        # expanded follow-up) under a cut top-k, so the style guideline loses
+        # its slot to ingredient docs sharing literal strings with the paste.
+        # Deterministically pin ONE guideline doc matched on the draft's
+        # detected style (recipe-name windows as fallback); a user style
+        # correction via edit_draft changes the pin on the next turn.
+        pin = None
+        guideline_preference = (
+            rag.style_guideline_preference(prompt) if import_ctx else None
+        )
+        if import_ctx and import_style_candidates:
+            pin = rag.import_style_doc(
+                import_style_candidates, types=scope,
+                guideline=guideline_preference,
+            )
+            if pin is not None:
+                docs = rag.merge_pinned(docs, [pin], effective_k)
         sources = rag.docs_to_sources(docs)
         from_disambiguation = (
             not import_ctx and not recipe_source
@@ -580,7 +639,20 @@ def _answer_question(
             already_degraded=already_degraded, cfg=cfg,
             draft_id=st.session_state.get("import_draft_id") if import_ctx else None,
             extra_rules=extra_rules, recipe_text=recipe_text,
+            refresh=(
+                _import_context_refresh(
+                    cfg, st.session_state.get("import_draft_id"),
+                    scope, effective_k, docs, pin,
+                    guideline=guideline_preference,
+                )
+                if import_ctx else None
+            ),
         )
+        if result.docs is not None:
+            # The loop refreshed the context after an applied draft change;
+            # the sources panel must match what the final generation saw.
+            docs = result.docs
+            sources = rag.docs_to_sources(docs)
         if result.events:
             title = "working with your recipe and local data…" if import_ctx \
                 else "checking your inventory…"

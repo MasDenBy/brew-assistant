@@ -50,6 +50,31 @@ def draft_reply_prefix(spec: dict) -> str:
     )
 
 
+def style_pin_candidates(spec: dict) -> list[str]:
+    """Style phrases to try, in priority order, for the import style pin.
+
+    The detected style field first (possibly the extractor's guess — the
+    brewer can correct it with edit_draft and the pin follows the
+    correction on the next turn). Without a style field, trailing word
+    windows of the recipe name stand in: names carry brand words no
+    guideline title contains ("Just Lite American Lager" -> the full name
+    fails, "Lite American Lager" matches), capped at the last 4 words.
+    Empty when neither says anything style-like.
+    """
+    spec = spec or {}
+    out: list[str] = []
+    if spec.get("style"):
+        out.append(str(spec["style"]))
+    name = str(spec.get("name") or "").strip()
+    if name:
+        words = name.split()
+        for n in range(min(len(words), 4), 1, -1):
+            window = " ".join(words[-n:])
+            if window not in out:
+                out.append(window)
+    return out
+
+
 def _aliases(conn) -> dict[str, dict[str, str]]:
     aliases: dict[str, dict[str, str]] = {
         kind: {} for kind in draft_ops.KINDS

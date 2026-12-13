@@ -201,6 +201,14 @@ def _edit_draft(conn, args: dict, draft_id: int) -> str:
     after, error = draft_ops.apply(before, args)
     if error:
         return render.wrap_user_data(error)
+    if draft_ops.is_noop(before, after, args):
+        # A no-op request ("change the style" to the CURRENT value): tell the
+        # model plainly instead of echoing "changed X -> X". Nothing is
+        # persisted and no change is recorded (applied_change stays None).
+        return render.wrap_user_data(
+            "no change: the draft already had these values; nothing was saved\n"
+            + draft_ops.render_draft_summary(after)
+        )
     at = repository.utcnow()
     entry = draft_ops.make_log_entry(before, after, args, at=at)
     status = "validated" if draft_ops.validatable(after) else "draft"
