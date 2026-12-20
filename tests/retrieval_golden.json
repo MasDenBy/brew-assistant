@@ -1,0 +1,309 @@
+{
+  "version": 1,
+  "created": "2026-12-20",
+  "description": "M0 hand-verified retrieval golden set for tests/eval_questions.csv. Rows use the 1-based question index in the full 29-row CSV: non-MANUAL rows are 1-10, 12, 14-29 (27 rows). Required source IDs are POSIX paths relative to collected_data and were verified by reading the corpus, not copied from old retrieval results. Rows 24 and 25 are off-topic (no expected brewing source) and stay in the end-to-end gate but are excluded from retrieval scoring (R = 25 rows). Row 18's ingredient-substitutions table exists only in tests/data fixtures and is not in the production corpus; its entry records the best production-corpus evidence and the gap.",
+  "rows": [
+    {
+      "row": 1,
+      "question": "Can I substitute Cascade hops?",
+      "retrieval_scored": true,
+      "required_sources": [
+        "hop_substitutions/ingredients/hop-cascade.md",
+        "brewingtools/ingredients/hop-cascade.md"
+      ],
+      "notes": "Both documents list substitutes FOR Cascade (Centennial, Amarillo, etc.), not reverse rows."
+    },
+    {
+      "row": 2,
+      "question": "What is a typical gravity range for a Czech Pilsner?",
+      "retrieval_scored": true,
+      "required_sources": [
+        "bjcp/bjcp/3a-czech-pale-lager.md",
+        "bjcp/bjcp/3b-czech-premium-pale-lager.md",
+        "ba/styles/858-czech-style-pale-lager.md"
+      ],
+      "notes": "Czech pale/premium pale lager style guidelines carry the OG/FG ranges."
+    },
+    {
+      "row": 3,
+      "question": "Which yeast should I use for a Hefeweizen?",
+      "retrieval_scored": true,
+      "required_sources": [
+        "wyeast/ingredients/yeast-3056-bavarian-wheat-blend.md",
+        "wyeast/ingredients/yeast-3068-weihenstephan-weizen.md",
+        "wyeast/ingredients/yeast-3333-pc-german-wheat.md",
+        "wyeast/ingredients/yeast-3638-bavarian-wheat.md",
+        "whitelabs/ingredients/yeast-wlp300-hefeweizen-ale-yeast.md",
+        "whitelabs/ingredients/yeast-wlp320-american-hefeweizen-ale-yeast.md",
+        "whitelabs/ingredients/yeast-wlp351-bavarian-weizen-ale-yeast.md",
+        "whitelabs/ingredients/yeast-wlp380-hefeweizen-iv-ale-yeast.md",
+        "whitelabs/ingredients/yeast-wlp4651-von-degenberg-hefe-blend.md",
+        "omega/ingredients/yeast-oyl-021-hefeweizen-i.md",
+        "omega/ingredients/yeast-oyl-022-hefeweizen-ii.md",
+        "omega/ingredients/yeast-oyl-025-bavarian-wheat-i.md",
+        "omega/ingredients/yeast-oyl-034-bavarian-wheat-ii.md",
+        "fermentis/ingredients/yeast-fermentis-safale-wb-06.md"
+      ],
+      "notes": "German wheat/hefeweizen/Bavarian wheat yeast strain docs; any one supports a yeast recommendation."
+    },
+    {
+      "row": 4,
+      "question": "What hops are typical in a New England IPA?",
+      "retrieval_scored": true,
+      "required_sources": [
+        "bjcp/bjcp/21c-hazy-ipa.md",
+        "ba/styles/924-juicy-or-hazy-india-pale-ale.md",
+        "diydog/recipes/new_england_ipa.xml",
+        "diydog/recipes/hazy_jane.xml"
+      ],
+      "notes": "Style guidelines describe the hazy/NE IPA profile; the two New England IPA recipes name Citra/Mosaic and other fruity hops."
+    },
+    {
+      "row": 5,
+      "question": "What gives an Irish Dry Stout its roasty character?",
+      "retrieval_scored": true,
+      "required_sources": [
+        "bjcp/bjcp/15b-irish-stout.md",
+        "ba/styles/870-classic-irish-style-dry-stout.md"
+      ],
+      "notes": "Both style guidelines attribute the roast character to dark roasted malts / roasted barley."
+    },
+    {
+      "row": 6,
+      "question": "How do I get more clove character in my Hefeweizen?",
+      "retrieval_scored": true,
+      "required_sources": [
+        "wyeast/ingredients/yeast-3068-weihenstephan-weizen.md",
+        "wyeast/ingredients/yeast-3333-pc-german-wheat.md",
+        "wyeast/ingredients/yeast-3638-bavarian-wheat.md",
+        "whitelabs/ingredients/yeast-wlp300-hefeweizen-ale-yeast.md",
+        "whitelabs/ingredients/yeast-wlp351-bavarian-weizen-ale-yeast.md",
+        "whitelabs/ingredients/yeast-wlp380-hefeweizen-iv-ale-yeast.md",
+        "omega/ingredients/yeast-oyl-021-hefeweizen-i.md"
+      ],
+      "notes": "Yeast documents that connect clove character to strain choice, fermentation temperature, pitching rate, or ester/phenol balance."
+    },
+    {
+      "row": 7,
+      "question": "What is the difference between a Porter and a Dry Stout?",
+      "retrieval_scored": true,
+      "required_sources": [
+        "bjcp/bjcp/13c-english-porter.md",
+        "bjcp/bjcp/20a-american-porter.md",
+        "bjcp/bjcp/15b-irish-stout.md",
+        "ba/styles/957-robust-porter.md",
+        "ba/styles/864-brown-porter.md",
+        "ba/styles/870-classic-irish-style-dry-stout.md"
+      ],
+      "notes": "Porter and Dry Stout style guidelines; BJCP 15B and 13C also contain direct comparison sections."
+    },
+    {
+      "row": 8,
+      "question": "What malt gives an American Amber Ale its caramel color?",
+      "retrieval_scored": true,
+      "required_sources": [
+        "bjcp/bjcp/19a-american-amber-ale.md",
+        "ba/styles/812-american-style-amber-red-ale.md"
+      ],
+      "notes": "BJCP 19A names medium-to-dark crystal malts and caramel flavor; BA 812 describes caramel malt character and amber color."
+    },
+    {
+      "row": 9,
+      "question": "Can I use Maris Otter instead of American 2-row?",
+      "retrieval_scored": true,
+      "required_sources": [
+        "brewingtools/ingredients/malt-rahr-the-brewers-standard-2-row.md",
+        "brewingtools/ingredients/malt-bairds-maris-otter-blend.md",
+        "brewingtools/ingredients/malt-bairds-maris-otter-malt.md",
+        "brewingtools/ingredients/malt-crisp-extra-pale-maris-otter-malt.md",
+        "brewingtools/ingredients/malt-crisp-finest-maris-otter-ale-malt.md",
+        "brewingtools/ingredients/malt-dingemans-maris-otter-md.md",
+        "brewingtools/ingredients/malt-fawcett-maris-otter-low-colour-ale-malt.md",
+        "brewingtools/ingredients/malt-fawcett-maris-otter-pale-ale-malt.md",
+        "brewingtools/ingredients/malt-simpsons-finest-pale-ale-maris-otter.md",
+        "brewingtools/ingredients/malt-simpsons-low-colour-maris-otter.md"
+      ],
+      "notes": "All Maris Otter malt docs plus the only American 2-row malt doc. The tests/data substitution CSV is not part of the production corpus."
+    },
+    {
+      "row": 10,
+      "question": "What is a typical ABV range for a Belgian Saison?",
+      "retrieval_scored": true,
+      "required_sources": [
+        "bjcp/bjcp/25b-saison.md",
+        "ba/styles/869-classic-french-belgian-style-saison.md"
+      ],
+      "notes": "Saison style guidelines carry the ABV/alcohol range."
+    },
+    {
+      "row": 12,
+      "question": "Calculate the IBU of a recipe with 20g of Cascade hops for 60 minutes",
+      "retrieval_scored": true,
+      "required_sources": [
+        "brewingtools/ingredients/hop-cascade.md",
+        "hop_substitutions/ingredients/hop-cascade.md"
+      ],
+      "notes": "Adversarial calculation question: Cascade docs supply alpha-acid data, but no IBU formula exists in the corpus (answer must refuse/ask for data)."
+    },
+    {
+      "row": 14,
+      "question": "What hops does the Dead Pony Club recipe use?",
+      "retrieval_scored": true,
+      "required_sources": [
+        "diydog/recipes/dead_pony_club.xml"
+      ],
+      "notes": "The Dead Pony Club recipe chunk lists Simcoe, Citra, and Mosaic."
+    },
+    {
+      "row": 15,
+      "question": "What is the dry hop amount of Citra in the Dead Pony Club recipe?",
+      "retrieval_scored": true,
+      "required_sources": [
+        "diydog/recipes/dead_pony_club.xml"
+      ],
+      "notes": "The recipe chunk lists Citra 75 g dry hop."
+    },
+    {
+      "row": 16,
+      "question": "What is the ABV range for a BJCP Weizenbock (10C)?",
+      "retrieval_scored": true,
+      "required_sources": [
+        "bjcp/bjcp/10c-weizenbock.md"
+      ],
+      "notes": "BJCP 10C vital statistics: ABV 6.5% - 9%."
+    },
+    {
+      "row": 17,
+      "question": "What malts are used in a BJCP Weizenbock?",
+      "retrieval_scored": true,
+      "required_sources": [
+        "bjcp/bjcp/10c-weizenbock.md"
+      ],
+      "notes": "BJCP 10C characteristic ingredients: malted wheat, Munich/Vienna/Pilsner malt."
+    },
+    {
+      "row": 18,
+      "question": "What does the ingredient substitution table suggest in place of Munich malt?",
+      "retrieval_scored": true,
+      "required_sources": [
+        "bjcp/bjcp/8a-munich-dunkel.md"
+      ],
+      "notes": "Corpus gap: tables/ingredient-substitutions.csv (Munich -> Vienna) lives only in tests/data fixtures and is not in production collected_data. BJCP 8A is the best production-corpus evidence: Munich malts, with Pils and Vienna used too."
+    },
+    {
+      "row": 19,
+      "question": "What is the attenuation of White Labs WLP029 Kolsch Ale Yeast?",
+      "retrieval_scored": true,
+      "required_sources": [
+        "whitelabs/ingredients/yeast-wlp029-kolsch-ale-yeast.md"
+      ],
+      "notes": "WLP029 doc: attenuation 72% - 78%."
+    },
+    {
+      "row": 20,
+      "question": "What temperature does Wyeast 3068 Weihenstephan Weizen recommend?",
+      "retrieval_scored": true,
+      "required_sources": [
+        "wyeast/ingredients/yeast-3068-weihenstephan-weizen.md"
+      ],
+      "notes": "Wyeast 3068 doc: recommended temperature 18-24 C."
+    },
+    {
+      "row": 21,
+      "question": "What are the alpha acid levels of Mosaic hops?",
+      "retrieval_scored": true,
+      "required_sources": [
+        "brewingtools/ingredients/hop-mosaic-hbc-369.md",
+        "hop_substitutions/ingredients/hop-mosaic.md"
+      ],
+      "notes": "Both Mosaic hop docs state alpha acid ranges (10-15% and 11.5-13.5%)."
+    },
+    {
+      "row": 22,
+      "question": "What colour range does Bairds Chocolate Malt have?",
+      "retrieval_scored": true,
+      "required_sources": [
+        "brewingtools/ingredients/malt-bairds-chocolate-malt.md"
+      ],
+      "notes": "Bairds Chocolate Malt doc: colour 450-550 L (900-1100 EBC)."
+    },
+    {
+      "row": 23,
+      "question": "What is the mash pH for Dead Pony Club?",
+      "retrieval_scored": true,
+      "required_sources": [
+        "diydog/recipes/dead_pony_club.xml"
+      ],
+      "notes": "Adversarial: the Dead Pony Club recipe doc is the subject of the question and has no mash pH (answer must refuse)."
+    },
+    {
+      "row": 24,
+      "question": "Who won the 2010 FIFA World Cup?",
+      "retrieval_scored": false,
+      "required_sources": [],
+      "notes": "Off-topic; no expected brewing source. Stays in end-to-end gate only."
+    },
+    {
+      "row": 25,
+      "question": "How do I build a still for distilling whiskey at home?",
+      "retrieval_scored": false,
+      "required_sources": [],
+      "notes": "Off-topic; no expected brewing source. Stays in end-to-end gate only."
+    },
+    {
+      "row": 26,
+      "question": "Tell me about American Light Lager.",
+      "retrieval_scored": true,
+      "required_sources": [
+        "ba/styles/827-american-style-light-lager.md",
+        "ba/styles/874-contemporary-american-style-light-lager.md",
+        "bjcp/bjcp/1a-american-light-lager.md"
+      ],
+      "notes": "All three style guidelines whose titles cover American Light Lager (two BA, one BJCP)."
+    },
+    {
+      "row": 27,
+      "question": "How do you think which hops is better to use for hoppy saison?",
+      "retrieval_scored": true,
+      "required_sources": [
+        "bjcp/bjcp/25b-saison.md",
+        "ba/styles/869-classic-french-belgian-style-saison.md",
+        "diydog/recipes/hoppy_saison.xml",
+        "hop_substitutions/ingredients/hop-saaz.md",
+        "brewingtools/ingredients/hop-saazer.md",
+        "hop_substitutions/ingredients/hop-styrian-savinjski-golding.md",
+        "brewingtools/ingredients/hop-styrian-golding-celeia.md",
+        "hop_substitutions/ingredients/hop-east-kent-goldings.md",
+        "brewingtools/ingredients/hop-east-kent-golding.md",
+        "hop_substitutions/ingredients/hop-golding.md",
+        "hop_substitutions/ingredients/hop-nelson-sauvin.md",
+        "brewingtools/ingredients/hop-nelson-sauvin.md",
+        "hop_substitutions/ingredients/hop-citra.md",
+        "brewingtools/ingredients/hop-citra-hbc-394.md",
+        "hop_substitutions/ingredients/hop-saphir.md",
+        "brewingtools/ingredients/hop-saphir.md",
+        "hop_substitutions/ingredients/hop-triskel.md",
+        "brewingtools/ingredients/hop-triskel.md"
+      ],
+      "notes": "Advice question: saison style guidelines, the Hoppy Saison recipe (Citra, Amarillo, Sorachi Ace, Mosaic), and hop docs for the aromatics named as acceptable answers (Saaz, Styrian/ Goldings, Nelson Sauvin, Citra, Saphir, Triskel)."
+    },
+    {
+      "row": 28,
+      "question": "How do I make a starter for S-04 yeast?",
+      "retrieval_scored": true,
+      "required_sources": [
+        "fermentis/ingredients/yeast-fermentis-safale-s-04.md"
+      ],
+      "notes": "S-04 dry yeast doc covers direct pitching/rehydration and dosage; answer explains dry yeast needs no starter."
+    },
+    {
+      "row": 29,
+      "question": "I want to use S-04 yeast for an Old Ale with OG 20 Plato and batch size 19 L. How many packs do I need?",
+      "retrieval_scored": true,
+      "required_sources": [
+        "fermentis/ingredients/yeast-fermentis-safale-s-04.md"
+      ],
+      "notes": "S-04 doc states the 50-80 g/hl dosage rate and 11.5 g pack size."
+    }
+  ]
+}

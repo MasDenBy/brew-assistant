@@ -1,0 +1,538 @@
+{
+  "retrieval_gate": {
+    "scored_rows": 25,
+    "baseline": {
+      "backend": "python-minilm-chroma",
+      "embedding_model": "all-MiniLM-L6-v2",
+      "hit_at_8": 17,
+      "hit_at_8_rate": 0.68,
+      "recall_at_8_macro": 0.4946031746031746,
+      "recall_at_8_micro": 0.3181818181818182
+    },
+    "candidate": {
+      "backend": "go-embedding",
+      "embedding_model": "qwen3-embedding:0.6b",
+      "hit_at_8": 25,
+      "hit_at_8_rate": 1.0,
+      "recall_at_8_macro": 0.8547619047619048,
+      "recall_at_8_micro": 0.5795454545454546
+    },
+    "per_row_losses": [],
+    "hit_at_8_pass": true,
+    "recall_pass": true,
+    "no_losses_pass": true,
+    "pass": true,
+    "per_row": {
+      "1": {
+        "hit_at_8": true,
+        "recall_at_8": 1.0,
+        "baseline_hit_at_8": false,
+        "baseline_recall_at_8": 0.0,
+        "matched_sources": [
+          "hop_substitutions/ingredients/hop-cascade.md",
+          "brewingtools/ingredients/hop-cascade.md"
+        ],
+        "top_sources": [
+          "brewingtools/ingredients/hop-cascade.md",
+          "hop_substitutions/ingredients/hop-cascade.md",
+          "diydog/recipes/cascade_centennial_willamette_ipa.xml",
+          "hop_substitutions/ingredients/hop-bullion.md",
+          "hop_substitutions/ingredients/hop-pacific-crest.md",
+          "hop_substitutions/ingredients/hop-mosaic.md",
+          "hop_substitutions/ingredients/hop-brewer-s-gold.md",
+          "hop_substitutions/ingredients/hop-citra.md"
+        ]
+      },
+      "2": {
+        "hit_at_8": true,
+        "recall_at_8": 1.0,
+        "baseline_hit_at_8": true,
+        "baseline_recall_at_8": 0.6666666666666666,
+        "matched_sources": [
+          "bjcp/bjcp/3a-czech-pale-lager.md",
+          "bjcp/bjcp/3b-czech-premium-pale-lager.md",
+          "ba/styles/858-czech-style-pale-lager.md"
+        ],
+        "top_sources": [
+          "ba/styles/858-czech-style-pale-lager.md",
+          "bjcp/bjcp/3a-czech-pale-lager.md",
+          "ba/styles/1001-czech-style-dark-lager.md",
+          "bjcp/bjcp/3b-czech-premium-pale-lager.md",
+          "bjcp/bjcp/3d-czech-dark-lager.md",
+          "ba/styles/1000-czech-style-amber-lager.md",
+          "wyeast/ingredients/yeast-2278-czech-pils.md",
+          "bjcp/bjcp/3c-czech-amber-lager.md"
+        ]
+      },
+      "3": {
+        "hit_at_8": true,
+        "recall_at_8": 0.35714285714285715,
+        "baseline_hit_at_8": true,
+        "baseline_recall_at_8": 0.35714285714285715,
+        "matched_sources": [
+          "whitelabs/ingredients/yeast-wlp300-hefeweizen-ale-yeast.md",
+          "whitelabs/ingredients/yeast-wlp320-american-hefeweizen-ale-yeast.md",
+          "whitelabs/ingredients/yeast-wlp380-hefeweizen-iv-ale-yeast.md",
+          "whitelabs/ingredients/yeast-wlp4651-von-degenberg-hefe-blend.md",
+          "omega/ingredients/yeast-oyl-021-hefeweizen-i.md"
+        ],
+        "top_sources": [
+          "whitelabs/ingredients/yeast-wlp300-hefeweizen-ale-yeast.md",
+          "ba/styles/969-south-german-style-hefeweizen.md",
+          "whitelabs/ingredients/yeast-wlp320-american-hefeweizen-ale-yeast.md",
+          "whitelabs/ingredients/yeast-wlp4651-von-degenberg-hefe-blend.md",
+          "diydog/recipes/bavarian_weizen.xml",
+          "whitelabs/ingredients/yeast-wlp380-hefeweizen-iv-ale-yeast.md",
+          "omega/ingredients/yeast-oyl-021-hefeweizen-i.md",
+          "diydog/recipes/small_batch_imperial_pale_weizen.xml"
+        ]
+      },
+      "4": {
+        "hit_at_8": true,
+        "recall_at_8": 0.75,
+        "baseline_hit_at_8": true,
+        "baseline_recall_at_8": 0.5,
+        "matched_sources": [
+          "bjcp/bjcp/21c-hazy-ipa.md",
+          "diydog/recipes/new_england_ipa.xml",
+          "diydog/recipes/hazy_jane.xml"
+        ],
+        "top_sources": [
+          "diydog/recipes/new_england_ipa.xml",
+          "bjcp/bjcp/21a-american-ipa.md",
+          "diydog/recipes/hardcore_ipa.xml",
+          "diydog/recipes/hazy_jane.xml",
+          "bjcp/bjcp/22a-double-ipa.md",
+          "diydog/recipes/hop_shot.xml",
+          "bjcp/bjcp/21c-hazy-ipa.md",
+          "whitelabs/ingredients/yeast-wldnewengland-lalbrew-new-england.md"
+        ]
+      },
+      "5": {
+        "hit_at_8": true,
+        "recall_at_8": 1.0,
+        "baseline_hit_at_8": true,
+        "baseline_recall_at_8": 1.0,
+        "matched_sources": [
+          "bjcp/bjcp/15b-irish-stout.md",
+          "ba/styles/870-classic-irish-style-dry-stout.md"
+        ],
+        "top_sources": [
+          "ba/styles/870-classic-irish-style-dry-stout.md",
+          "bjcp/bjcp/15c-irish-extra-stout.md",
+          "bjcp/bjcp/15b-irish-stout.md",
+          "bjcp/bjcp/20c-imperial-stout.md",
+          "ba/styles/891-export-style-stout.md",
+          "bjcp/bjcp/16b-oatmeal-stout.md",
+          "bjcp/bjcp/16a-sweet-stout.md",
+          "bjcp/bjcp/16c-tropical-stout.md"
+        ]
+      },
+      "6": {
+        "hit_at_8": true,
+        "recall_at_8": 0.42857142857142855,
+        "baseline_hit_at_8": true,
+        "baseline_recall_at_8": 0.2857142857142857,
+        "matched_sources": [
+          "whitelabs/ingredients/yeast-wlp300-hefeweizen-ale-yeast.md",
+          "whitelabs/ingredients/yeast-wlp380-hefeweizen-iv-ale-yeast.md",
+          "omega/ingredients/yeast-oyl-021-hefeweizen-i.md"
+        ],
+        "top_sources": [
+          "omega/ingredients/yeast-oyl-021-hefeweizen-i.md",
+          "ba/styles/969-south-german-style-hefeweizen.md",
+          "omega/ingredients/yeast-oyl-022-hefeweizen-ii.md",
+          "whitelabs/ingredients/yeast-wlp300-hefeweizen-ale-yeast.md",
+          "whitelabs/ingredients/yeast-wlp4651-von-degenberg-hefe-blend.md",
+          "whitelabs/ingredients/yeast-wlp320-american-hefeweizen-ale-yeast.md",
+          "whitelabs/ingredients/yeast-wlp380-hefeweizen-iv-ale-yeast.md",
+          "bjcp/bjcp/10a-weissbier.md"
+        ]
+      },
+      "7": {
+        "hit_at_8": true,
+        "recall_at_8": 0.6666666666666666,
+        "baseline_hit_at_8": true,
+        "baseline_recall_at_8": 0.3333333333333333,
+        "matched_sources": [
+          "bjcp/bjcp/13c-english-porter.md",
+          "bjcp/bjcp/20a-american-porter.md",
+          "ba/styles/864-brown-porter.md",
+          "ba/styles/870-classic-irish-style-dry-stout.md"
+        ],
+        "top_sources": [
+          "bjcp/bjcp/20a-american-porter.md",
+          "bjcp/bjcp/13c-english-porter.md",
+          "ba/styles/966-smoke-porter.md",
+          "bjcp/bjcp/20c-imperial-stout.md",
+          "ba/styles/864-brown-porter.md",
+          "ba/styles/870-classic-irish-style-dry-stout.md",
+          "bjcp/bjcp/9c-baltic-porter.md",
+          "diydog/recipes/libertine_porter.xml"
+        ]
+      },
+      "8": {
+        "hit_at_8": true,
+        "recall_at_8": 1.0,
+        "baseline_hit_at_8": true,
+        "baseline_recall_at_8": 0.5,
+        "matched_sources": [
+          "bjcp/bjcp/19a-american-amber-ale.md",
+          "ba/styles/812-american-style-amber-red-ale.md"
+        ],
+        "top_sources": [
+          "bjcp/bjcp/19a-american-amber-ale.md",
+          "ba/styles/812-american-style-amber-red-ale.md",
+          "bjcp/bjcp/19c-american-brown-ale.md",
+          "brewingtools/ingredients/malt-bestmalz-caramel-amber.md",
+          "bjcp/bjcp/2b-international-amber-lager.md",
+          "brewingtools/ingredients/malt-simpsons-amber-malt.md",
+          "ba/styles/811-american-style-amber-lager.md",
+          "brewingtools/ingredients/malt-crisp-amber-malt.md"
+        ]
+      },
+      "9": {
+        "hit_at_8": true,
+        "recall_at_8": 0.5,
+        "baseline_hit_at_8": false,
+        "baseline_recall_at_8": 0.0,
+        "matched_sources": [
+          "brewingtools/ingredients/malt-bairds-maris-otter-blend.md",
+          "brewingtools/ingredients/malt-bairds-maris-otter-malt.md",
+          "brewingtools/ingredients/malt-dingemans-maris-otter-md.md",
+          "brewingtools/ingredients/malt-fawcett-maris-otter-pale-ale-malt.md",
+          "brewingtools/ingredients/malt-simpsons-low-colour-maris-otter.md"
+        ],
+        "top_sources": [
+          "brewingtools/ingredients/malt-bairds-maris-otter-malt.md",
+          "brewingtools/ingredients/malt-dingemans-maris-otter-md.md",
+          "diydog/recipes/ab02.xml",
+          "brewingtools/ingredients/malt-fawcett-maris-otter-pale-ale-malt.md",
+          "diydog/recipes/movember.xml",
+          "brewingtools/ingredients/malt-bairds-maris-otter-blend.md",
+          "brewingtools/ingredients/malt-simpsons-low-colour-maris-otter.md",
+          "diydog/recipes/ab08.xml"
+        ]
+      },
+      "10": {
+        "hit_at_8": true,
+        "recall_at_8": 1.0,
+        "baseline_hit_at_8": false,
+        "baseline_recall_at_8": 0.0,
+        "matched_sources": [
+          "bjcp/bjcp/25b-saison.md",
+          "ba/styles/869-classic-french-belgian-style-saison.md"
+        ],
+        "top_sources": [
+          "ba/styles/869-classic-french-belgian-style-saison.md",
+          "bjcp/bjcp/25b-saison.md",
+          "ba/styles/975-specialty-saison.md",
+          "whitelabs/ingredients/yeast-wlp565-belgian-saison-i-ale-yeast.md",
+          "wyeast/ingredients/yeast-3724-belgian-saison.md",
+          "whitelabs/ingredients/yeast-wldbellesaison-lalbrew-belle-saison.md",
+          "diydog/recipes/blitz_saison.xml",
+          "whitelabs/ingredients/yeast-wlp566-belgian-saison-ii-ale-yeast.md"
+        ]
+      },
+      "12": {
+        "hit_at_8": true,
+        "recall_at_8": 0.5,
+        "baseline_hit_at_8": false,
+        "baseline_recall_at_8": 0.0,
+        "matched_sources": [
+          "brewingtools/ingredients/hop-cascade.md"
+        ],
+        "top_sources": [
+          "diydog/recipes/cascade_centennial_willamette_ipa.xml",
+          "brewingtools/ingredients/hop-cascade.md",
+          "diydog/recipes/ab06.xml",
+          "diydog/recipes/hop_rocker.xml",
+          "diydog/recipes/sub_hop.xml",
+          "diydog/recipes/hop_shot.xml",
+          "diydog/recipes/russian_doll_double_ipa.xml",
+          "diydog/recipes/cult_lager.xml"
+        ]
+      },
+      "14": {
+        "hit_at_8": true,
+        "recall_at_8": 1.0,
+        "baseline_hit_at_8": false,
+        "baseline_recall_at_8": 0.0,
+        "matched_sources": [
+          "diydog/recipes/dead_pony_club.xml"
+        ],
+        "top_sources": [
+          "diydog/recipes/dead_pony_club.xml",
+          "diydog/recipes/sub_hop.xml",
+          "diydog/recipes/chinook.xml",
+          "bjcp/bjcp/x5-new-zealand-pilsner.md",
+          "diydog/recipes/goldings.xml",
+          "diydog/recipes/catherines_pony.xml",
+          "diydog/recipes/kamikaze_knitting_club.xml",
+          "diydog/recipes/hop_shot.xml"
+        ]
+      },
+      "15": {
+        "hit_at_8": true,
+        "recall_at_8": 1.0,
+        "baseline_hit_at_8": true,
+        "baseline_recall_at_8": 1.0,
+        "matched_sources": [
+          "diydog/recipes/dead_pony_club.xml"
+        ],
+        "top_sources": [
+          "diydog/recipes/dead_pony_club.xml",
+          "diydog/recipes/citra.xml",
+          "diydog/recipes/ace_of_citra.xml",
+          "diydog/recipes/sub_hop.xml",
+          "bjcp/bjcp/x5-new-zealand-pilsner.md",
+          "diydog/recipes/growler.xml",
+          "diydog/recipes/chinook.xml",
+          "diydog/recipes/nuns_with_guns.xml"
+        ]
+      },
+      "16": {
+        "hit_at_8": true,
+        "recall_at_8": 1.0,
+        "baseline_hit_at_8": true,
+        "baseline_recall_at_8": 1.0,
+        "matched_sources": [
+          "bjcp/bjcp/10c-weizenbock.md"
+        ],
+        "top_sources": [
+          "bjcp/bjcp/10c-weizenbock.md",
+          "bjcp/bjcp/10a-weissbier.md",
+          "bjcp/bjcp/10b-dunkles-weissbier.md",
+          "ba/styles/971-south-german-style-weizenbock.md",
+          "diydog/recipes/ab14.xml",
+          "diydog/recipes/bavarian_weizen.xml",
+          "bjcp/bjcp/9b-eisbock.md",
+          "bjcp/bjcp/4c-helles-bock.md"
+        ]
+      },
+      "17": {
+        "hit_at_8": true,
+        "recall_at_8": 1.0,
+        "baseline_hit_at_8": true,
+        "baseline_recall_at_8": 1.0,
+        "matched_sources": [
+          "bjcp/bjcp/10c-weizenbock.md"
+        ],
+        "top_sources": [
+          "bjcp/bjcp/10c-weizenbock.md",
+          "bjcp/bjcp/6c-dunkles-bock.md",
+          "ba/styles/971-south-german-style-weizenbock.md",
+          "bjcp/bjcp/4c-helles-bock.md",
+          "brewingtools/ingredients/malt-weyermann-floor-malted-bohemian-pilsner-malt.md",
+          "bjcp/bjcp/9a-doppelbock.md",
+          "brewingtools/ingredients/malt-weyermann-bohemian-pilsner-malt.md",
+          "bjcp/bjcp/10b-dunkles-weissbier.md"
+        ]
+      },
+      "18": {
+        "hit_at_8": true,
+        "recall_at_8": 1.0,
+        "baseline_hit_at_8": false,
+        "baseline_recall_at_8": 0.0,
+        "matched_sources": [
+          "bjcp/bjcp/8a-munich-dunkel.md"
+        ],
+        "top_sources": [
+          "bjcp/bjcp/8a-munich-dunkel.md",
+          "bjcp/bjcp/4a-munich-helles.md",
+          "diydog/recipes/kamikaze_knitting_club.xml",
+          "hop_substitutions/ingredients/hop-german-spalt-select.md",
+          "brewingtools/ingredients/malt-fawcett-munich-malt.md",
+          "diydog/recipes/ab07.xml",
+          "hop_substitutions/ingredients/hop-zlatan.md",
+          "hop_substitutions/ingredients/hop-northern-brewer.md"
+        ]
+      },
+      "19": {
+        "hit_at_8": true,
+        "recall_at_8": 1.0,
+        "baseline_hit_at_8": true,
+        "baseline_recall_at_8": 1.0,
+        "matched_sources": [
+          "whitelabs/ingredients/yeast-wlp029-kolsch-ale-yeast.md"
+        ],
+        "top_sources": [
+          "whitelabs/ingredients/yeast-wlp029-kolsch-ale-yeast.md",
+          "whitelabs/ingredients/yeast-wlp009-australian-ale-yeast.md",
+          "whitelabs/ingredients/yeast-wlp003-german-ale-ii-yeast.md",
+          "whitelabs/ingredients/yeast-wlp001-california-ale-yeast.md",
+          "whitelabs/ingredients/yeast-wlp002-english-ale-yeast.md",
+          "whitelabs/ingredients/yeast-wlp800-pilsner-lager-yeast.md",
+          "whitelabs/ingredients/yeast-wlp011-european-ale-yeast.md",
+          "whitelabs/ingredients/yeast-wlp4022-wallonian-farmhouse-ii-ale-yeast.md"
+        ]
+      },
+      "20": {
+        "hit_at_8": true,
+        "recall_at_8": 1.0,
+        "baseline_hit_at_8": true,
+        "baseline_recall_at_8": 1.0,
+        "matched_sources": [
+          "wyeast/ingredients/yeast-3068-weihenstephan-weizen.md"
+        ],
+        "top_sources": [
+          "wyeast/ingredients/yeast-3068-weihenstephan-weizen.md",
+          "whitelabs/ingredients/yeast-wlp300-hefeweizen-ale-yeast.md",
+          "whitelabs/ingredients/yeast-wlp380-hefeweizen-iv-ale-yeast.md",
+          "wyeast/ingredients/yeast-3056-bavarian-wheat-blend.md",
+          "whitelabs/ingredients/yeast-wlp351-bavarian-weizen-ale-yeast.md",
+          "wyeast/ingredients/yeast-3333-pc-german-wheat.md",
+          "wyeast/ingredients/yeast-2308-munich-lager.md",
+          "diydog/recipes/india_pale_weizen.xml"
+        ]
+      },
+      "21": {
+        "hit_at_8": true,
+        "recall_at_8": 1.0,
+        "baseline_hit_at_8": true,
+        "baseline_recall_at_8": 1.0,
+        "matched_sources": [
+          "brewingtools/ingredients/hop-mosaic-hbc-369.md",
+          "hop_substitutions/ingredients/hop-mosaic.md"
+        ],
+        "top_sources": [
+          "brewingtools/ingredients/hop-mosaic-hbc-369.md",
+          "hop_substitutions/ingredients/hop-mosaic.md",
+          "diydog/recipes/moshi_moshi_15.xml",
+          "diydog/recipes/hello_my_name_holy_moose.xml",
+          "brewingtools/ingredients/hop-zeus.md",
+          "brewingtools/ingredients/hop-azacca.md",
+          "hop_substitutions/ingredients/hop-multihead.md",
+          "brewingtools/ingredients/hop-sla-dek.md"
+        ]
+      },
+      "22": {
+        "hit_at_8": true,
+        "recall_at_8": 1.0,
+        "baseline_hit_at_8": true,
+        "baseline_recall_at_8": 1.0,
+        "matched_sources": [
+          "brewingtools/ingredients/malt-bairds-chocolate-malt.md"
+        ],
+        "top_sources": [
+          "brewingtools/ingredients/malt-bairds-chocolate-malt.md",
+          "brewingtools/ingredients/malt-bairds-black-malt.md",
+          "brewingtools/ingredients/malt-bairds-brown-malt.md",
+          "brewingtools/ingredients/malt-briess-chocolate-malt.md",
+          "brewingtools/ingredients/malt-bairds-dark-crystal-malt.md",
+          "brewingtools/ingredients/malt-bairds-lager-malt.md",
+          "brewingtools/ingredients/malt-briess-organic-chocolate-malt.md",
+          "brewingtools/ingredients/malt-bairds-medium-caramalt.md"
+        ]
+      },
+      "23": {
+        "hit_at_8": true,
+        "recall_at_8": 1.0,
+        "baseline_hit_at_8": true,
+        "baseline_recall_at_8": 1.0,
+        "matched_sources": [
+          "diydog/recipes/dead_pony_club.xml"
+        ],
+        "top_sources": [
+          "diydog/recipes/dead_pony_club.xml",
+          "diydog/recipes/kamikaze_knitting_club.xml",
+          "bjcp/bjcp/x5-new-zealand-pilsner.md",
+          "diydog/recipes/sub_hop.xml",
+          "diydog/recipes/chinook.xml",
+          "diydog/recipes/pioneer.xml",
+          "bjcp/bjcp/12b-australian-sparkling-ale.md",
+          "bjcp/bjcp/x1-dorada-pampeana.md"
+        ]
+      },
+      "26": {
+        "hit_at_8": true,
+        "recall_at_8": 1.0,
+        "baseline_hit_at_8": true,
+        "baseline_recall_at_8": 0.6666666666666666,
+        "matched_sources": [
+          "ba/styles/827-american-style-light-lager.md",
+          "ba/styles/874-contemporary-american-style-light-lager.md",
+          "bjcp/bjcp/1a-american-light-lager.md"
+        ],
+        "top_sources": [
+          "bjcp/bjcp/1a-american-light-lager.md",
+          "ba/styles/874-contemporary-american-style-light-lager.md",
+          "ba/styles/827-american-style-light-lager.md",
+          "bjcp/bjcp/1b-american-lager.md",
+          "ba/styles/826-american-style-lager.md",
+          "ba/styles/817-american-style-dark-lager.md",
+          "ba/styles/873-contemporary-american-style-lager.md",
+          "ba/styles/1002-mexican-style-light-lager.md"
+        ]
+      },
+      "27": {
+        "hit_at_8": true,
+        "recall_at_8": 0.16666666666666666,
+        "baseline_hit_at_8": true,
+        "baseline_recall_at_8": 0.05555555555555555,
+        "matched_sources": [
+          "bjcp/bjcp/25b-saison.md",
+          "ba/styles/869-classic-french-belgian-style-saison.md",
+          "diydog/recipes/hoppy_saison.xml"
+        ],
+        "top_sources": [
+          "diydog/recipes/hoppy_saison.xml",
+          "bjcp/bjcp/25b-saison.md",
+          "diydog/recipes/blitz_saison.xml",
+          "diydog/recipes/baby_saison.xml",
+          "ba/styles/975-specialty-saison.md",
+          "ba/styles/869-classic-french-belgian-style-saison.md",
+          "diydog/recipes/small_batch_spelt_and_honey_saison.xml",
+          "diydog/recipes/rhubarb_saison.xml"
+        ]
+      },
+      "28": {
+        "hit_at_8": true,
+        "recall_at_8": 1.0,
+        "baseline_hit_at_8": false,
+        "baseline_recall_at_8": 0.0,
+        "matched_sources": [
+          "fermentis/ingredients/yeast-fermentis-safale-s-04.md"
+        ],
+        "top_sources": [
+          "fermentis/ingredients/yeast-fermentis-safale-s-04.md",
+          "wyeast/ingredients/yeast-4134-sake.md",
+          "fermentis/ingredients/yeast-fermentis-safbrew-la-01.md",
+          "omega/ingredients/yeast-oyl-440-american-saison.md",
+          "omega/ingredients/yeast-oyl-404-star-party.md",
+          "fermentis/ingredients/yeast-fermentis-saflager-sh-45.md",
+          "whitelabs/ingredients/yeast-wlp4684-the-yeast-bay-house-sour-blend.md",
+          "whitelabs/ingredients/yeast-wlp4051-framgarden-kveik-ale-yeast.md"
+        ]
+      },
+      "29": {
+        "hit_at_8": true,
+        "recall_at_8": 1.0,
+        "baseline_hit_at_8": false,
+        "baseline_recall_at_8": 0.0,
+        "matched_sources": [
+          "fermentis/ingredients/yeast-fermentis-safale-s-04.md"
+        ],
+        "top_sources": [
+          "fermentis/ingredients/yeast-fermentis-safale-s-04.md",
+          "omega/ingredients/yeast-oyl-404-star-party.md",
+          "fermentis/ingredients/yeast-fermentis-safale-s-33.md",
+          "omega/ingredients/yeast-oyl-440-american-saison.md",
+          "fermentis/ingredients/yeast-fermentis-safale-us-05.md",
+          "omega/ingredients/yeast-oyl-010-british-ale-iv.md",
+          "whitelabs/ingredients/yeast-wlp004-irish-ale-yeast.md",
+          "omega/ingredients/yeast-oyl-001-alt.md"
+        ]
+      }
+    }
+  },
+  "parity_gate": {
+    "rows_checked": 27,
+    "rows_matched": 27,
+    "score_tolerance": 0.0001,
+    "max_score_diff": 2.886579864025407e-15,
+    "mismatches": [],
+    "pass": true
+  },
+  "pass": true
+}

@@ -1,9 +1,9 @@
 # Go + React Migration Plan
 
-- **Status:** Proposed
+- **Status:** In progress — **M0 and M1 complete (2026-12-20)**; M2 next
 - **Created:** 2026-12-20
 - **Scope:** Rewrite Brew Assistant's Python/Streamlit application as a Go backend and React frontend
-- **Embedding decision:** Ollama `embeddinggemma-2:270m`; fallback `qwen3-embedding:0.6b` (see [Embedding model and fallback](#embedding-model-and-fallback))
+- **Embedding decision:** Ollama `embeddinggemma-2:270m` was evaluated in M0 and rejected by the retrieval gate; planned fallback **`qwen3-embedding:0.6b` adopted** (see [Embedding model and fallback](#embedding-model-and-fallback) and `tests/baselines/M0_BASELINE.md`)
 
 ## Branch and PR policy
 
@@ -12,6 +12,7 @@
 - All migration PRs must target `vnext`, not `main`.
 - `main` is treated as legacy/frozen while the migration is in progress.
 - Repository setting follow-up: change GitHub's default branch for `MasDenBy/brew-assistant` from `main` to `vnext`. At plan creation, `origin/HEAD` still points to `origin/main`.
+- Progress (2026-12-20): migration branch `feat/go-react-walking-skeleton` created from `origin/vnext` (`a29930e`); PR against `vnext` still to open. GitHub default branch still `main`.
 
 ---
 
@@ -49,7 +50,7 @@ Go server (net/http, single binary, localhost only)
 | Backend HTTP | Go standard library `net/http` + `ServeMux` | Enough for this API; best for learning Go |
 | Streaming | Server-Sent Events | One-way token/status streaming fits chat; simpler than WebSockets |
 | LLM | Direct Ollama HTTP API | Removes LangChain; streaming and tool calling are straightforward JSON |
-| Embeddings | **Chosen:** `embeddinggemma-2:270m` via Ollama `/api/embed` | Strong English retrieval, 8K context, ~300–380 MB, one runtime dependency, no CGO/ONNX packaging |
+| Embeddings | **Adopted:** `qwen3-embedding:0.6b` via Ollama `/api/embed` (M0 fallback; `embeddinggemma-2:270m` rejected by the retrieval gate) | Strong English retrieval, one runtime dependency, no CGO/ONNX packaging; accepts Go/Python parity (27/27) |
 | Vector store | SQLite tables + in-process exact cosine similarity | At about 1,700 chunks brute-force search is milliseconds; no vector database needed |
 | Chat/personal DB | Existing SQLite files and schemas | Preserves user data; no migration project for chats or recipes |
 | SQLite driver | Pure-Go driver such as `modernc.org/sqlite` | No C compiler on Windows; easier single-binary builds |
@@ -60,7 +61,17 @@ Go server (net/http, single binary, localhost only)
 
 ### Embedding model and fallback
 
-**Chosen model:** `embeddinggemma-2:270m`, served by Ollama through `/api/embed`.
+> **M0 outcome (2026-12-20):** `embeddinggemma-2:270m` failed the retrieval gate
+> (22/25 Hit@8, one per-row loss on row 8; recall 0.6963). The planned
+> Fallback 1, **`qwen3-embedding:0.6b`, is adopted**: 1024 dimensions,
+> `generation_id: "2"`, Qwen3 query instruction template
+> (`Instruct: Given a brewing question, retrieve relevant brewing documents that answer the question\nQuery: {text}`)
+> and raw document text. Results: 25/25 Hit@8, recall 0.8548, 27/27
+> end-to-end PASS, 0 INVALID citations, conversations 3/3, Go/Python parity
+> 27/27 (max score diff 2.89e-15). Evidence: `tests/baselines/M0_BASELINE.md`.
+> The original EmbeddingGemma rationale below is kept as historical context.
+
+**Initially planned model:** `embeddinggemma-2:270m`, served by Ollama through `/api/embed`.
 
 ```powershell
 ollama pull embeddinggemma-2:270m
@@ -279,61 +290,94 @@ The React app keeps a small state machine: streaming state, optimistic user bubb
 
 **Size: small**
 
-- Record the current test and live-eval baseline on a copy of the data.
-- Capture representative `chats.db` and `brew.db` copies as migration fixtures.
-- Write down the SSE contract, DB compatibility rules, and the embedding-model metadata contract (`embeddinggemma-2:270m`, 768 dimensions, generation ID).
-- Pull `embeddinggemma-2:270m` and run the retrieval acceptance gate on the real corpus before M1 depends on it.
-- Establish the rule: Python remains the behavioural oracle until cutover.
-- Create all migration branches from `origin/vnext` and open PRs against `vnext`.
+**Status: DONE (2026-12-20)** — embedding gate passed via the planned
+`qwen3-embedding:0.6b` fallback. Evidence: `tests/baselines/M0_BASELINE.md`,
+`tests/baselines/*.json`, `tests/retrieval_golden.json`.
 
-**Exit gate:** baseline documented; sample databases and eval fixtures saved; `embeddinggemma-2:270m` passes the [acceptance gate](#acceptance-gate-for-the-embedding-swap) (27/27 end-to-end, 25/25 hit@8, no retrieval losses vs baseline), with a `qwen3-embedding:0.6b` bake-off if the gate fails.
+- [x] Record the current test and live-eval baseline on a copy of the data
+  (local copy under gitignored `data/m0_workspace/`; retrieval MiniLM baseline
+  17/25 Hit@8; end-to-end fixed-condition baseline 23/27 PASS, conversations
+  1/3).
+- [x] Capture representative `chats.db` and `brew.db` copies as migration
+  fixtures (synthetic: `server/internal/chats/testdata/legacy_chats.db`,
+  `tests/fixtures/db/brew_schema_v3_fixture.db`).
+- [x] Write down the SSE contract, DB compatibility rules, and the embedding-model metadata contract (`server/README.md`; metadata now records model, dimensions, generation ID, and configured input templates).
+- [x] Pull `embeddinggemma-2:270m` and run the retrieval acceptance gate on the real corpus before M1 depends on it (`embeddinggemma-2:270m` failed at 22/25 Hit@8 with a row-8 loss; `qwen3-embedding:0.6b` bake-off passed 25/25 Hit@8, recall 0.8548).
+- [x] Establish the rule: Python remains the behavioural oracle until cutover.
+- [x] Create migration branch from `origin/vnext` (`feat/go-react-walking-skeleton` at `a29930e`).
+- [ ] Open migration PR against `vnext` (changes committed/pushed from the feature branch; PR pending).
+
+**Exit gate: MET via accepted fallback.** Baseline documented; fixtures and
+eval fixtures saved; `embeddinggemma-2:270m` failed the [acceptance gate](#acceptance-gate-for-the-embedding-swap)
+(22/25 retrieval Hit@8) so `qwen3-embedding:0.6b` passed the bake-off:
+25/25 retrieval Hit@8, 27/27 end-to-end PASS, 0 INVALID citations,
+conversations 3/3, Go/Python parity 27/27 (max score diff 2.89e-15).
 
 ### M1 — Go + React walking skeleton
 
 **Size: medium–large**
 
-- Create `server/` Go module and React app.
-- Port config loading so `config.yaml` remains the model/configuration source of truth.
-- Implement config/model listing, SQLite chat CRUD, Ollama streaming, and SSE.
-- Implement a first retrieval slice:
-  - port chunking and loading rules from `ingest.py`;
-  - embed chunks through Ollama with `embeddinggemma-2:270m` and the required query/document prefixes;
-  - store chunks, vectors, model metadata, and dimension in `knowledge.db`;
-  - exact cosine search with type filtering and a metadata compatibility check.
-- Build the React chat shell: history, streaming Markdown, sources, new chat, delete, resume.
-- Build the SPA into the Go binary for production.
+**Status: DONE (2026-12-20)** — exit gate verified live and by automated tests.
 
-**Exit gate:** a public brewing question streams a cited answer in the browser; refreshing the page still shows the conversation; restarting the server preserves it.
+- [x] Create `server/` Go module and React app.
+- [x] Port config loading so `config.yaml` remains the model/configuration source of truth.
+- [x] Implement config/model listing, SQLite chat CRUD, Ollama streaming, and SSE.
+- [x] Implement a first retrieval slice:
+  - [x] port chunking and loading rules from `ingest.py`;
+  - [x] embed chunks through Ollama with the configured embedding model/templates (Qwen3 after M0);
+  - [x] store chunks, vectors, model metadata, and dimension in `knowledge.db`;
+  - [x] exact cosine search with type filtering and a metadata compatibility check.
+- [x] Build the React chat shell: history, streaming Markdown, sources, new chat, delete, resume.
+- [x] Build the SPA into the Go binary for production (`server/build.ps1`; built dist is generated, not committed).
+
+**Exit gate: MET.** A public brewing question streams a cited answer in the
+browser; refreshing the page still shows the conversation; restarting the
+server preserves it.
 
 ### M2 — Public RAG parity
 
 **Size: large**
 
+**Status: NOT STARTED (next)** — several deterministic pieces were already
+ported/verified during M0/M1 and are marked below; pins, query expansion,
+disambiguation, remaining UI controls, and the Go-side eval runner remain.
+
 Port the hard-won deterministic logic:
 
-- query expansion using previous user turns;
-- short follow-up handling;
-- part-number pinning;
-- style-title pinning and tightest-style matching;
-- multi-guideline disambiguation;
-- history token budgeting;
-- two-tier factual/advice prompt and refusal phrase;
-- citation normalization and refusal source hiding;
-- never-render-empty fallback;
-- re-ingest with generation-based atomic replacement instead of stale Chroma handles.
+- [ ] query expansion using previous user turns;
+- [ ] short follow-up handling;
+- [ ] part-number pinning;
+- [ ] style-title pinning and tightest-style matching;
+- [ ] multi-guideline disambiguation;
+- [x] history token budgeting (ported in M1; `rag.trim_history` parity tested);
+- [x] two-tier factual/advice prompt and refusal phrase (ported in M1; prompt byte parity tested);
+- [x] citation normalization and refusal source hiding (Go backend + React hides sources for refused answers);
+- [x] never-render-empty fallback;
+- [x] re-ingest with generation-based atomic replacement instead of stale Chroma handles (`knowledge.db` builds + snapshot).
 
-Add the remaining UI controls: model choice, temperature, Top-K, search scope, source toggle, model provenance and switch notice, re-ingest status.
+Add the remaining UI controls:
 
-**Exit gate:** Python and Go retrieve the same expected documents for the golden cases; public eval rows pass 27/27 with `embeddinggemma-2:270m` (or the accepted fallback `qwen3-embedding:0.6b`); 25/25 retrieval hit@8, 0 INVALID citations, and deterministic replies, citation normalization, and prompt fixtures match.
+- [ ] model choice;
+- [ ] temperature;
+- [ ] Top-K;
+- [ ] search scope;
+- [ ] source toggle;
+- [x] model provenance (`model · T=…` caption; persisted in message metadata);
+- [ ] model-switch notice mid-conversation;
+- [x] re-ingest status/button.
+
+**Exit gate:** Python and Go retrieve the same expected documents for the golden cases; public eval rows pass 27/27 with `embeddinggemma-2:270m` (or the accepted fallback `qwen3-embedding:0.6b`); 25/25 retrieval hit@8, 0 INVALID citations, and deterministic replies, citation normalization, and prompt fixtures match. **Pending M2** (M0 pure-embedding gate/parity and Python-oracle end-to-end already pass with Qwen3; M2 must re-run with pins/disambiguation and via the Go API).
 
 ### M3 — Personal-data read path
 
 **Size: large, optional**
 
-- Port SQLite repository and Brewfather sync to a Go CLI/API job.
-- Port matching, stock coverage, prefetch classification, rendered `<user_data>` context, and personal prompt gating.
-- Port capability probing and the bounded tool loop for read-only tools.
-- React sidebar: sync status, sync action, personal-data panel, clear data.
+**Status: NOT STARTED (optional)** — brew.db schema fixture prepared in M0.
+
+- [ ] Port SQLite repository and Brewfather sync to a Go CLI/API job.
+- [ ] Port matching, stock coverage, prefetch classification, rendered `<user_data>` context, and personal prompt gating.
+- [ ] Port capability probing and the bounded tool loop for read-only tools.
+- [ ] React sidebar: sync status, sync action, personal-data panel, clear data.
 
 **Exit gate:** with the integration disabled, prompts are unchanged; read-only tools cannot mutate anything; missing tracked data never renders as zero.
 
@@ -341,30 +385,35 @@ Add the remaining UI controls: model choice, temperature, Top-K, search scope, s
 
 **Size: large, optional**
 
-- Port extraction, JSON repair retry, validation, unit conversion, planning.
-- Preserve `recipe_drafts` and `ops_log`.
-- Port `edit_draft`, post-edit context refresh, and import style pinning.
-- Port create preview: validate the reviewed payload against the current draft, set the pending claim, make exactly one `POST /v2/recipes`, store hash-only audit.
-- Build the React review card, preview, checkbox, and confirmation state.
+**Status: NOT STARTED (optional)**
+
+- [ ] Port extraction, JSON repair retry, validation, unit conversion, planning.
+- [ ] Preserve `recipe_drafts` and `ops_log`.
+- [ ] Port `edit_draft`, post-edit context refresh, and import style pinning.
+- [ ] Port create preview: validate the reviewed payload against the current draft, set the pending claim, make exactly one `POST /v2/recipes`, store hash-only audit.
+- [ ] Build the React review card, preview, checkbox, and confirmation state.
 
 **Exit gate:** the existing write invariants hold:
 
-- no PATCH/PUT/DELETE path exists;
-- the model cannot trigger remote creation;
-- preview payload must equal the confirmed payload;
-- retries and double-clicks cannot create twice.
+- [ ] no PATCH/PUT/DELETE path exists;
+- [ ] the model cannot trigger remote creation;
+- [ ] preview payload must equal the confirmed payload;
+- [ ] retries and double-clicks cannot create twice.
 
 ### M5 — Cutover and cleanup
 
 **Size: medium**
 
-- Run Python and Go against copies of real data and compare eval results.
-- Package the Go binary with embedded frontend.
-- Update README/launch instructions and database backup guidance.
-- Switch the default launcher.
-- Keep the Python app archived until several real sessions pass, then remove it.
-- Decide whether collectors and the eval runner stay Python.
-- Merge the completed migration into `vnext`; only after the cutover is accepted should `vnext` be promoted or made the repository default in place of `main`.
+**Status: NOT STARTED** — build script, server README, and M0 baseline/parity
+evidence are already prepared.
+
+- [ ] Run Python and Go against copies of real data and compare eval results (M0 baseline/parity + Go live smoke done; full app eval comparison pending).
+- [x] Package the Go binary with embedded frontend (`server/build.ps1`; SPA build generated into `server/internal/webui/dist`).
+- [ ] Update README/launch instructions and database backup guidance (`server/README.md` exists; root README/launcher pending).
+- [ ] Switch the default launcher.
+- [ ] Keep the Python app archived until several real sessions pass, then remove it.
+- [ ] Decide whether collectors and the eval runner stay Python.
+- [ ] Merge the completed migration into `vnext`; only after the cutover is accepted should `vnext` be promoted or made the repository default in place of `main`.
 
 **M3 and M4 can be deferred indefinitely** if the goal is a public brewing assistant. Do not let Brewfather/import complexity block replacing the core.
 
@@ -374,12 +423,12 @@ Add the remaining UI controls: model choice, temperature, Top-K, search scope, s
 
 The biggest risk is silent behaviour drift. Guard against it with:
 
-1. **Golden retrieval fixtures** — question, scope, expected ordered source IDs comparing Python and Go.
-2. **Prompt fixtures** — assert message lists are byte-identical for the same inputs, especially the "no personal data" path.
-3. **Ported unit tests** — start with citation rules, units, query expansion, style matching, draft operations, and stock checks.
-4. **Fake Ollama server** — `httptest` server emitting deterministic streaming chunks and tool calls.
-5. **Live eval** — run existing questions against the Go server and compare keyword/citation/refusal outcomes.
-6. **DB round-trip tests** — open copies of the existing SQLite files and assert titles, bindings, payload metadata, and reply rendering survive.
+1. [x] **Golden retrieval fixtures** — `tests/retrieval_golden.json` plus `tests/retrieval_gate.py`; Go/Python order+scores parity 27/27 in M0.
+2. [x] **Prompt fixtures** — `server/internal/rag/testdata/`; public-path messages byte-identical to Python golden in M1.
+3. [ ] **Ported unit tests** — done in Go: config, ingest/chunking parity, knowledge store/search, Ollama client, citations, refusal, history budget, chat store/turn idempotency, API/SSE, retrieval gate metrics. Pending with their phases: query expansion, style matching/pins, disambiguation, units, draft operations, stock checks.
+4. [x] **Fake Ollama server** — `httptest` fake used by Go Ollama/API/SSE tests.
+5. [ ] **Live eval** — Python-oracle fixed-condition gate and Go live smoke done in M0/M1; Go-API eval runner and full comparison pending M2/M5.
+6. [ ] **DB round-trip tests** — chats.db legacy fixture test done; brew.db schema fixture prepared; personal DB round-trip tests pending M3.
 
 Do not gate on token-for-token identical LLM output; gate on retrieval, prompt inputs, deterministic transformations, invariants, and eval outcomes.
 
@@ -415,4 +464,4 @@ Do not gate on token-for-token identical LLM output; gate on retrieval, prompt i
 
 Start with **M0 plus a narrow M1**: one hard-coded public question path through Go → Ollama → SSE → React, then add SQLite chat history and ingestion. That proves the architecture early without first porting Brewfather, collectors, or the agent loop.
 
-The embedding path is settled: **`embeddinggemma-2:270m` through Ollama**, with a quick retrieval acceptance check in M0. If it regresses against the Python baseline, evaluate **`qwen3-embedding:0.6b`** before considering ONNX MiniLM or a Python sidecar.
+The embedding path is settled: **`qwen3-embedding:0.6b` through Ollama** (the planned fallback accepted after `embeddinggemma-2:270m` failed the M0 retrieval gate; see `tests/baselines/M0_BASELINE.md`). ONNX MiniLM or a Python sidecar remain unnecessary.

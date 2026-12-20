@@ -1,0 +1,1685 @@
+{
+  "backend": "python-minilm-chroma",
+  "embedding_model": "all-MiniLM-L6-v2",
+  "dimensions": null,
+  "generation_id": null,
+  "top_k": 8,
+  "score_kind": "chroma_distance",
+  "generated_at": "2026-12-20T13:43:27Z",
+  "rows": [
+    {
+      "row": 1,
+      "question": "Can I substitute Cascade hops?",
+      "results": [
+        {
+          "rank": 1,
+          "source": "hop_substitutions/ingredients/hop-brewer-s-gold.md",
+          "title": "Brewer's Gold Hops",
+          "type": "hop",
+          "score": 0.7568947076797485
+        },
+        {
+          "rank": 2,
+          "source": "hop_substitutions/ingredients/hop-admiral.md",
+          "title": "Admiral Hops",
+          "type": "hop",
+          "score": 0.7826540470123291
+        },
+        {
+          "rank": 3,
+          "source": "hop_substitutions/ingredients/hop-bullion.md",
+          "title": "Bullion Hops",
+          "type": "hop",
+          "score": 0.7887128591537476
+        },
+        {
+          "rank": 4,
+          "source": "hop_substitutions/ingredients/hop-glacier.md",
+          "title": "Glacier Hops",
+          "type": "hop",
+          "score": 0.7932150959968567
+        },
+        {
+          "rank": 5,
+          "source": "hop_substitutions/ingredients/hop-galena.md",
+          "title": "Galena Hops",
+          "type": "hop",
+          "score": 0.8161872625350952
+        },
+        {
+          "rank": 6,
+          "source": "hop_substitutions/ingredients/hop-bramling-cross.md",
+          "title": "Bramling Cross Hops",
+          "type": "hop",
+          "score": 0.8219599723815918
+        },
+        {
+          "rank": 7,
+          "source": "hop_substitutions/ingredients/hop-crystal.md",
+          "title": "Crystal Hops",
+          "type": "hop",
+          "score": 0.8260583877563477
+        },
+        {
+          "rank": 8,
+          "source": "hop_substitutions/ingredients/hop-tettnang.md",
+          "title": "Tettnang Hops",
+          "type": "hop",
+          "score": 0.8298755288124084
+        }
+      ]
+    },
+    {
+      "row": 2,
+      "question": "What is a typical gravity range for a Czech Pilsner?",
+      "results": [
+        {
+          "rank": 1,
+          "source": "bjcp/bjcp/3a-czech-pale-lager.md",
+          "title": "3A Czech Pale Lager (BJCP style)",
+          "type": "bjcp_style",
+          "score": 1.09999418258667
+        },
+        {
+          "rank": 2,
+          "source": "bjcp/bjcp/3b-czech-premium-pale-lager.md",
+          "title": "3B Czech Premium Pale Lager (BJCP style)",
+          "type": "bjcp_style",
+          "score": 1.1355178356170654
+        },
+        {
+          "rank": 3,
+          "source": "bjcp/bjcp/3d-czech-dark-lager.md",
+          "title": "3D Czech Dark Lager (BJCP style)",
+          "type": "bjcp_style",
+          "score": 1.1701948642730713
+        },
+        {
+          "rank": 4,
+          "source": "wyeast/ingredients/yeast-2278-czech-pils.md",
+          "title": "2278 Czech Pils (Wyeast)",
+          "type": "yeast",
+          "score": 1.2038363218307495
+        },
+        {
+          "rank": 5,
+          "source": "omega/ingredients/yeast-oyl-108-pilsner-ii.md",
+          "title": "OYL-108 Pilsner II (Omega Yeast)",
+          "type": "yeast",
+          "score": 1.2112090587615967
+        },
+        {
+          "rank": 6,
+          "source": "bjcp/bjcp/3c-czech-amber-lager.md",
+          "title": "3C Czech Amber Lager (BJCP style)",
+          "type": "bjcp_style",
+          "score": 1.2447599172592163
+        },
+        {
+          "rank": 7,
+          "source": "brewingtools/ingredients/malt-weyermann-floor-malted-bohemian-pilsner-malt.md",
+          "title": "Floor-Malted Bohemian Pilsner Malt",
+          "type": "malt",
+          "score": 1.2560291290283203
+        },
+        {
+          "rank": 8,
+          "source": "diydog/recipes/vagabond_pilsner.xml",
+          "title": "Vagabond Pilsner",
+          "type": "recipe",
+          "score": 1.2811896800994873
+        }
+      ]
+    },
+    {
+      "row": 3,
+      "question": "Which yeast should I use for a Hefeweizen?",
+      "results": [
+        {
+          "rank": 1,
+          "source": "omega/ingredients/yeast-oyl-022-hefeweizen-ii.md",
+          "title": "OYL-022 Hefeweizen II (Omega Yeast)",
+          "type": "yeast",
+          "score": 0.6900942921638489
+        },
+        {
+          "rank": 2,
+          "source": "ba/styles/969-south-german-style-hefeweizen.md",
+          "title": "South German-Style Hefeweizen (BA style)",
+          "type": "style",
+          "score": 0.7790540456771851
+        },
+        {
+          "rank": 3,
+          "source": "omega/ingredients/yeast-oyl-021-hefeweizen-i.md",
+          "title": "OYL-021 Hefeweizen I (Omega Yeast)",
+          "type": "yeast",
+          "score": 0.7818856239318848
+        },
+        {
+          "rank": 4,
+          "source": "whitelabs/ingredients/yeast-wlp940-mexican-lager-yeast.md",
+          "title": "WLP940 Mexican Lager Yeast (White Labs)",
+          "type": "yeast",
+          "score": 0.8123049736022949
+        },
+        {
+          "rank": 5,
+          "source": "whitelabs/ingredients/yeast-wlp4651-von-degenberg-hefe-blend.md",
+          "title": "WLP4651 Von Degenberg Hefe Blend (White Labs)",
+          "type": "yeast",
+          "score": 0.8157883882522583
+        },
+        {
+          "rank": 6,
+          "source": "whitelabs/ingredients/yeast-wlp380-hefeweizen-iv-ale-yeast.md",
+          "title": "WLP380 Hefeweizen IV Ale Yeast (White Labs)",
+          "type": "yeast",
+          "score": 0.8322720527648926
+        },
+        {
+          "rank": 7,
+          "source": "ba/styles/970-south-german-style-kristal-weizen.md",
+          "title": "South German-Style Kristal Weizen (BA style)",
+          "type": "style",
+          "score": 0.8323294520378113
+        },
+        {
+          "rank": 8,
+          "source": "whitelabs/ingredients/yeast-wlp320-american-hefeweizen-ale-yeast.md",
+          "title": "WLP320 American Hefeweizen Ale Yeast (White Labs)",
+          "type": "yeast",
+          "score": 0.833766520023346
+        }
+      ]
+    },
+    {
+      "row": 4,
+      "question": "What hops are typical in a New England IPA?",
+      "results": [
+        {
+          "rank": 1,
+          "source": "diydog/recipes/prototype_double_ipa.xml",
+          "title": "Prototype Double IPA",
+          "type": "recipe",
+          "score": 0.6394979953765869
+        },
+        {
+          "rank": 2,
+          "source": "bjcp/bjcp/21b-specialty-ipa.md",
+          "title": "21B Specialty IPA (BJCP style)",
+          "type": "bjcp_style",
+          "score": 0.6415587663650513
+        },
+        {
+          "rank": 3,
+          "source": "diydog/recipes/small_batch_vermont_ipa.xml",
+          "title": "Small Batch: Vermont IPA",
+          "type": "recipe",
+          "score": 0.6761680841445923
+        },
+        {
+          "rank": 4,
+          "source": "diydog/recipes/new_england_ipa.xml",
+          "title": "New England IPA",
+          "type": "recipe",
+          "score": 0.6811604499816895
+        },
+        {
+          "rank": 5,
+          "source": "diydog/recipes/pioneer.xml",
+          "title": "Pioneer - IPA Is Dead",
+          "type": "recipe",
+          "score": 0.6812644004821777
+        },
+        {
+          "rank": 6,
+          "source": "diydog/recipes/hbc_366.xml",
+          "title": "HBC 366 - IPA Is Dead",
+          "type": "recipe",
+          "score": 0.6941719651222229
+        },
+        {
+          "rank": 7,
+          "source": "diydog/recipes/punk10.xml",
+          "title": "Punk IPA 2010 - Current",
+          "type": "recipe",
+          "score": 0.699646532535553
+        },
+        {
+          "rank": 8,
+          "source": "diydog/recipes/hazy_jane.xml",
+          "title": "Hazy Jane",
+          "type": "recipe",
+          "score": 0.7003353834152222
+        }
+      ]
+    },
+    {
+      "row": 5,
+      "question": "What gives an Irish Dry Stout its roasty character?",
+      "results": [
+        {
+          "rank": 1,
+          "source": "ba/styles/870-classic-irish-style-dry-stout.md",
+          "title": "Classic Irish-Style Dry Stout (BA style)",
+          "type": "style",
+          "score": 0.6100224256515503
+        },
+        {
+          "rank": 2,
+          "source": "bjcp/bjcp/15b-irish-stout.md",
+          "title": "15B Irish Stout (BJCP style)",
+          "type": "bjcp_style",
+          "score": 0.7933306097984314
+        },
+        {
+          "rank": 3,
+          "source": "omega/ingredients/yeast-oyl-005-irish-ale.md",
+          "title": "OYL-005 Irish Ale (Omega Yeast)",
+          "type": "yeast",
+          "score": 0.7936119437217712
+        },
+        {
+          "rank": 4,
+          "source": "bjcp/bjcp/15c-irish-extra-stout.md",
+          "title": "15C Irish Extra Stout (BJCP style)",
+          "type": "bjcp_style",
+          "score": 0.8407403826713562
+        },
+        {
+          "rank": 5,
+          "source": "whitelabs/ingredients/yeast-wlp004-irish-ale-yeast.md",
+          "title": "WLP004 Irish Ale Yeast (White Labs)",
+          "type": "yeast",
+          "score": 0.8450429439544678
+        },
+        {
+          "rank": 6,
+          "source": "diydog/recipes/ab08.xml",
+          "title": "AB:08",
+          "type": "recipe",
+          "score": 0.8768870234489441
+        },
+        {
+          "rank": 7,
+          "source": "ba/styles/891-export-style-stout.md",
+          "title": "Export-Style Stout (BA style)",
+          "type": "style",
+          "score": 0.8792163133621216
+        },
+        {
+          "rank": 8,
+          "source": "diydog/recipes/nuns_with_guns.xml",
+          "title": "Nuns With Guns",
+          "type": "recipe",
+          "score": 0.8886159658432007
+        }
+      ]
+    },
+    {
+      "row": 6,
+      "question": "How do I get more clove character in my Hefeweizen?",
+      "results": [
+        {
+          "rank": 1,
+          "source": "omega/ingredients/yeast-oyl-021-hefeweizen-i.md",
+          "title": "OYL-021 Hefeweizen I (Omega Yeast)",
+          "type": "yeast",
+          "score": 0.9764344096183777
+        },
+        {
+          "rank": 2,
+          "source": "omega/ingredients/yeast-oyl-022-hefeweizen-ii.md",
+          "title": "OYL-022 Hefeweizen II (Omega Yeast)",
+          "type": "yeast",
+          "score": 1.0728670358657837
+        },
+        {
+          "rank": 3,
+          "source": "ba/styles/969-south-german-style-hefeweizen.md",
+          "title": "South German-Style Hefeweizen (BA style)",
+          "type": "style",
+          "score": 1.151077389717102
+        },
+        {
+          "rank": 4,
+          "source": "omega/ingredients/yeast-oyl-025-bavarian-wheat-i.md",
+          "title": "OYL-025 Bavarian Wheat I (Omega Yeast)",
+          "type": "yeast",
+          "score": 1.1687473058700562
+        },
+        {
+          "rank": 5,
+          "source": "whitelabs/ingredients/yeast-wlp380-hefeweizen-iv-ale-yeast.md",
+          "title": "WLP380 Hefeweizen IV Ale Yeast (White Labs)",
+          "type": "yeast",
+          "score": 1.1744353771209717
+        },
+        {
+          "rank": 6,
+          "source": "ba/styles/970-south-german-style-kristal-weizen.md",
+          "title": "South German-Style Kristal Weizen (BA style)",
+          "type": "style",
+          "score": 1.260320782661438
+        },
+        {
+          "rank": 7,
+          "source": "diydog/recipes/rhubarb_saison.xml",
+          "title": "Rhubarb Saison - B-Sides",
+          "type": "recipe",
+          "score": 1.281468391418457
+        },
+        {
+          "rank": 8,
+          "source": "brewingtools/ingredients/hop-smaragd.md",
+          "title": "Smaragd Hops",
+          "type": "hop",
+          "score": 1.2873921394348145
+        }
+      ]
+    },
+    {
+      "row": 7,
+      "question": "What is the difference between a Porter and a Dry Stout?",
+      "results": [
+        {
+          "rank": 1,
+          "source": "ba/styles/870-classic-irish-style-dry-stout.md",
+          "title": "Classic Irish-Style Dry Stout (BA style)",
+          "type": "style",
+          "score": 0.9412369132041931
+        },
+        {
+          "rank": 2,
+          "source": "ba/styles/966-smoke-porter.md",
+          "title": "Smoke Porter (BA style)",
+          "type": "style",
+          "score": 0.958752453327179
+        },
+        {
+          "rank": 3,
+          "source": "bjcp/bjcp/20c-imperial-stout.md",
+          "title": "20C Imperial Stout (BJCP style)",
+          "type": "bjcp_style",
+          "score": 0.9811124205589294
+        },
+        {
+          "rank": 4,
+          "source": "bjcp/bjcp/20a-american-porter.md",
+          "title": "20A American Porter (BJCP style)",
+          "type": "bjcp_style",
+          "score": 1.0059551000595093
+        },
+        {
+          "rank": 5,
+          "source": "whitelabs/ingredients/yeast-wlp004-irish-ale-yeast.md",
+          "title": "WLP004 Irish Ale Yeast (White Labs)",
+          "type": "yeast",
+          "score": 1.0350213050842285
+        },
+        {
+          "rank": 6,
+          "source": "bjcp/bjcp/16c-tropical-stout.md",
+          "title": "16C Tropical Stout (BJCP style)",
+          "type": "bjcp_style",
+          "score": 1.0502578020095825
+        },
+        {
+          "rank": 7,
+          "source": "diydog/recipes/truffle_and_chocolate_stout.xml",
+          "title": "Truffle and Chocolate Stout - B-Sides",
+          "type": "recipe",
+          "score": 1.0840510129928589
+        },
+        {
+          "rank": 8,
+          "source": "diydog/recipes/libertine_porter.xml",
+          "title": "Libertine Porter",
+          "type": "recipe",
+          "score": 1.0892512798309326
+        }
+      ]
+    },
+    {
+      "row": 8,
+      "question": "What malt gives an American Amber Ale its caramel color?",
+      "results": [
+        {
+          "rank": 1,
+          "source": "brewingtools/ingredients/malt-bestmalz-caramel-amber.md",
+          "title": "BEST Caramel® Amber",
+          "type": "malt",
+          "score": 0.5671255588531494
+        },
+        {
+          "rank": 2,
+          "source": "bjcp/bjcp/19a-american-amber-ale.md",
+          "title": "19A American Amber Ale (BJCP style)",
+          "type": "bjcp_style",
+          "score": 0.5684577822685242
+        },
+        {
+          "rank": 3,
+          "source": "bjcp/bjcp/2b-international-amber-lager.md",
+          "title": "2B International Amber Lager (BJCP style)",
+          "type": "bjcp_style",
+          "score": 0.5688478946685791
+        },
+        {
+          "rank": 4,
+          "source": "bjcp/bjcp/15a-irish-red-ale.md",
+          "title": "15A Irish Red Ale (BJCP style)",
+          "type": "bjcp_style",
+          "score": 0.5746520757675171
+        },
+        {
+          "rank": 5,
+          "source": "brewingtools/ingredients/malt-weyermann-caramunich-type-1.md",
+          "title": "CARAMUNICH® Type 1",
+          "type": "malt",
+          "score": 0.5968217849731445
+        },
+        {
+          "rank": 6,
+          "source": "brewingtools/ingredients/malt-weyermann-caramunich-type-3.md",
+          "title": "CARAMUNICH® Type 3",
+          "type": "malt",
+          "score": 0.6093608736991882
+        },
+        {
+          "rank": 7,
+          "source": "brewingtools/ingredients/malt-briess-caramel-munich-malt-60l.md",
+          "title": "Caramel Munich Malt 60L",
+          "type": "malt",
+          "score": 0.6255750060081482
+        },
+        {
+          "rank": 8,
+          "source": "brewingtools/ingredients/malt-weyermann-carared.md",
+          "title": "CARARED®",
+          "type": "malt",
+          "score": 0.6291362643241882
+        }
+      ]
+    },
+    {
+      "row": 9,
+      "question": "Can I use Maris Otter instead of American 2-row?",
+      "results": [
+        {
+          "rank": 1,
+          "source": "diydog/recipes/elvis_juice_v2.xml",
+          "title": "Elvis Juice V2.0 - Prototype Challenge",
+          "type": "recipe",
+          "score": 1.466870665550232
+        },
+        {
+          "rank": 2,
+          "source": "diydog/recipes/prototype_double_ipa.xml",
+          "title": "Prototype Double IPA",
+          "type": "recipe",
+          "score": 1.5006517171859741
+        },
+        {
+          "rank": 3,
+          "source": "diydog/recipes/off_duty_alien.xml",
+          "title": "Off-Duty Alien",
+          "type": "recipe",
+          "score": 1.5062994956970215
+        },
+        {
+          "rank": 4,
+          "source": "bjcp/bjcp/22c-american-barleywine.md",
+          "title": "22C American Barleywine (BJCP style)",
+          "type": "bjcp_style",
+          "score": 1.5288258790969849
+        },
+        {
+          "rank": 5,
+          "source": "bjcp/bjcp/22b-american-strong-ale.md",
+          "title": "22B American Strong Ale (BJCP style)",
+          "type": "bjcp_style",
+          "score": 1.531745433807373
+        },
+        {
+          "rank": 6,
+          "source": "bjcp/bjcp/19a-american-amber-ale.md",
+          "title": "19A American Amber Ale (BJCP style)",
+          "type": "bjcp_style",
+          "score": 1.558821678161621
+        },
+        {
+          "rank": 7,
+          "source": "bjcp/bjcp/19c-american-brown-ale.md",
+          "title": "19C American Brown Ale (BJCP style)",
+          "type": "bjcp_style",
+          "score": 1.5778058767318726
+        },
+        {
+          "rank": 8,
+          "source": "diydog/recipes/hello_my_name_is_maria.xml",
+          "title": "Hello My Name Is Maria",
+          "type": "recipe",
+          "score": 1.5780417919158936
+        }
+      ]
+    },
+    {
+      "row": 10,
+      "question": "What is a typical ABV range for a Belgian Saison?",
+      "results": [
+        {
+          "rank": 1,
+          "source": "whitelabs/ingredients/yeast-wlp585-belgian-saison-iii-ale-yeast.md",
+          "title": "WLP585 Belgian Saison III Ale Yeast (White Labs)",
+          "type": "yeast",
+          "score": 0.9918866753578186
+        },
+        {
+          "rank": 2,
+          "source": "whitelabs/ingredients/yeast-wlp564-leeuwenhoek-saison-yeast-blend.md",
+          "title": "WLP564 Leeuwenhoek Saison Yeast Blend (White Labs)",
+          "type": "yeast",
+          "score": 1.054773211479187
+        },
+        {
+          "rank": 3,
+          "source": "whitelabs/ingredients/yeast-wlp565-belgian-saison-i-ale-yeast.md",
+          "title": "WLP565 Belgian Saison I Ale Yeast (White Labs)",
+          "type": "yeast",
+          "score": 1.0652559995651245
+        },
+        {
+          "rank": 4,
+          "source": "wyeast/ingredients/yeast-3711-french-saison.md",
+          "title": "3711 French Saison (Wyeast)",
+          "type": "yeast",
+          "score": 1.0682653188705444
+        },
+        {
+          "rank": 5,
+          "source": "whitelabs/ingredients/yeast-wlp510-bastogne-belgian-ale-yeast.md",
+          "title": "WLP510 Bastogne Belgian Ale Yeast (White Labs)",
+          "type": "yeast",
+          "score": 1.1182255744934082
+        },
+        {
+          "rank": 6,
+          "source": "wyeast/ingredients/yeast-3724-belgian-saison.md",
+          "title": "3724 Belgian Saison (Wyeast)",
+          "type": "yeast",
+          "score": 1.1378047466278076
+        },
+        {
+          "rank": 7,
+          "source": "whitelabs/ingredients/yeast-wlp568-belgian-style-saison-ale-yeast-blend.md",
+          "title": "WLP568 Belgian Style Saison Ale Yeast Blend (White Labs)",
+          "type": "yeast",
+          "score": 1.1507604122161865
+        },
+        {
+          "rank": 8,
+          "source": "whitelabs/ingredients/yeast-wlp566-belgian-saison-ii-ale-yeast.md",
+          "title": "WLP566 Belgian Saison II Ale Yeast (White Labs)",
+          "type": "yeast",
+          "score": 1.1833529472351074
+        }
+      ]
+    },
+    {
+      "row": 12,
+      "question": "Calculate the IBU of a recipe with 20g of Cascade hops for 60 minutes",
+      "results": [
+        {
+          "rank": 1,
+          "source": "diydog/recipes/sub_hop.xml",
+          "title": "Sub Hop",
+          "type": "recipe",
+          "score": 1.0015844106674194
+        },
+        {
+          "rank": 2,
+          "source": "diydog/recipes/russian_doll_pale.xml",
+          "title": "Pale - Russian Doll",
+          "type": "recipe",
+          "score": 1.0047589540481567
+        },
+        {
+          "rank": 3,
+          "source": "diydog/recipes/hop_shot.xml",
+          "title": "Hop Shot",
+          "type": "recipe",
+          "score": 1.004806399345398
+        },
+        {
+          "rank": 4,
+          "source": "diydog/recipes/prototype_all_day_long.xml",
+          "title": "All Day Long - Prototype Challenge",
+          "type": "recipe",
+          "score": 1.0148600339889526
+        },
+        {
+          "rank": 5,
+          "source": "diydog/recipes/russian_doll_india_pale_ale.xml",
+          "title": "Russian Doll – India Pale Ale",
+          "type": "recipe",
+          "score": 1.0333994626998901
+        },
+        {
+          "rank": 6,
+          "source": "diydog/recipes/mashtag_2015.xml",
+          "title": "#Mashtag 2015",
+          "type": "recipe",
+          "score": 1.0400553941726685
+        },
+        {
+          "rank": 7,
+          "source": "diydog/recipes/ab06.xml",
+          "title": "AB:06",
+          "type": "recipe",
+          "score": 1.0417735576629639
+        },
+        {
+          "rank": 8,
+          "source": "diydog/recipes/russian_doll_double_ipa.xml",
+          "title": "Double IPA - Russian Doll",
+          "type": "recipe",
+          "score": 1.0499303340911865
+        }
+      ]
+    },
+    {
+      "row": 14,
+      "question": "What hops does the Dead Pony Club recipe use?",
+      "results": [
+        {
+          "rank": 1,
+          "source": "diydog/recipes/doodlebug.xml",
+          "title": "Doodlebug",
+          "type": "recipe",
+          "score": 0.8370828628540039
+        },
+        {
+          "rank": 2,
+          "source": "hop_substitutions/ingredients/hop-wgv.md",
+          "title": "WGV Hops",
+          "type": "hop",
+          "score": 0.8540460467338562
+        },
+        {
+          "rank": 3,
+          "source": "hop_substitutions/ingredients/hop-east-kent-golding.md",
+          "title": "East Kent Golding Hops",
+          "type": "hop",
+          "score": 0.8603711128234863
+        },
+        {
+          "rank": 4,
+          "source": "hop_substitutions/ingredients/hop-northern-brewer.md",
+          "title": "Northern Brewer Hops",
+          "type": "hop",
+          "score": 0.877687931060791
+        },
+        {
+          "rank": 5,
+          "source": "hop_substitutions/ingredients/hop-golding.md",
+          "title": "Golding Hops",
+          "type": "hop",
+          "score": 0.8817602396011353
+        },
+        {
+          "rank": 6,
+          "source": "hop_substitutions/ingredients/hop-bullion.md",
+          "title": "Bullion Hops",
+          "type": "hop",
+          "score": 0.8936426639556885
+        },
+        {
+          "rank": 7,
+          "source": "hop_substitutions/ingredients/hop-whitbread-golding-wgv.md",
+          "title": "Whitbread Golding (WGV) Hops",
+          "type": "hop",
+          "score": 0.8959945440292358
+        },
+        {
+          "rank": 8,
+          "source": "brewingtools/ingredients/hop-pilgrim.md",
+          "title": "Pilgrim Hops",
+          "type": "hop",
+          "score": 0.9058520197868347
+        }
+      ]
+    },
+    {
+      "row": 15,
+      "question": "What is the dry hop amount of Citra in the Dead Pony Club recipe?",
+      "results": [
+        {
+          "rank": 1,
+          "source": "diydog/recipes/dead_pony_club.xml",
+          "title": "Dead Pony Club",
+          "type": "recipe",
+          "score": 0.7073825597763062
+        },
+        {
+          "rank": 2,
+          "source": "diydog/recipes/ace_of_citra.xml",
+          "title": "Ace Of Citra",
+          "type": "recipe",
+          "score": 0.7524034976959229
+        },
+        {
+          "rank": 3,
+          "source": "diydog/recipes/citra.xml",
+          "title": "Citra",
+          "type": "recipe",
+          "score": 0.8054131269454956
+        },
+        {
+          "rank": 4,
+          "source": "brewingtools/ingredients/hop-belma.md",
+          "title": "Belma Hops",
+          "type": "hop",
+          "score": 0.8178650140762329
+        },
+        {
+          "rank": 5,
+          "source": "brewingtools/ingredients/hop-citra-hbc-394.md",
+          "title": "Citra HBC 394 Hops",
+          "type": "hop",
+          "score": 0.8631990551948547
+        },
+        {
+          "rank": 6,
+          "source": "diydog/recipes/catherines_pony.xml",
+          "title": "Catherine's Pony (w/ Beavertown)",
+          "type": "recipe",
+          "score": 0.8982810974121094
+        },
+        {
+          "rank": 7,
+          "source": "diydog/recipes/growler.xml",
+          "title": "Growler",
+          "type": "recipe",
+          "score": 0.899766206741333
+        },
+        {
+          "rank": 8,
+          "source": "brewingtools/ingredients/hop-pilgrim.md",
+          "title": "Pilgrim Hops",
+          "type": "hop",
+          "score": 0.9036137461662292
+        }
+      ]
+    },
+    {
+      "row": 16,
+      "question": "What is the ABV range for a BJCP Weizenbock (10C)?",
+      "results": [
+        {
+          "rank": 1,
+          "source": "bjcp/bjcp/10c-weizenbock.md",
+          "title": "10C Weizenbock (BJCP style)",
+          "type": "bjcp_style",
+          "score": 1.194923996925354
+        },
+        {
+          "rank": 2,
+          "source": "bjcp/bjcp/9b-eisbock.md",
+          "title": "9B Eisbock (BJCP style)",
+          "type": "bjcp_style",
+          "score": 1.220255732536316
+        },
+        {
+          "rank": 3,
+          "source": "wyeast/ingredients/yeast-2206-bavarian-lager.md",
+          "title": "2206 Bavarian Lager (Wyeast)",
+          "type": "yeast",
+          "score": 1.2355903387069702
+        },
+        {
+          "rank": 4,
+          "source": "ba/styles/971-south-german-style-weizenbock.md",
+          "title": "South German-Style Weizenbock (BA style)",
+          "type": "style",
+          "score": 1.2744231224060059
+        },
+        {
+          "rank": 5,
+          "source": "whitelabs/ingredients/yeast-wlp510-bastogne-belgian-ale-yeast.md",
+          "title": "WLP510 Bastogne Belgian Ale Yeast (White Labs)",
+          "type": "yeast",
+          "score": 1.28304123878479
+        },
+        {
+          "rank": 6,
+          "source": "bjcp/bjcp/9a-doppelbock.md",
+          "title": "9A Doppelbock (BJCP style)",
+          "type": "bjcp_style",
+          "score": 1.303380012512207
+        },
+        {
+          "rank": 7,
+          "source": "whitelabs/ingredients/yeast-wlp833-german-bock-lager-yeast.md",
+          "title": "WLP833 German Bock Lager Yeast (White Labs)",
+          "type": "yeast",
+          "score": 1.3063650131225586
+        },
+        {
+          "rank": 8,
+          "source": "wyeast/ingredients/yeast-3209-pc-oud-bruin-ale-blend.md",
+          "title": "3209-PC Oud Bruin Ale Blend (Wyeast)",
+          "type": "yeast",
+          "score": 1.3069300651550293
+        }
+      ]
+    },
+    {
+      "row": 17,
+      "question": "What malts are used in a BJCP Weizenbock?",
+      "results": [
+        {
+          "rank": 1,
+          "source": "bjcp/bjcp/10c-weizenbock.md",
+          "title": "10C Weizenbock (BJCP style)",
+          "type": "bjcp_style",
+          "score": 0.7091541886329651
+        },
+        {
+          "rank": 2,
+          "source": "bjcp/bjcp/9a-doppelbock.md",
+          "title": "9A Doppelbock (BJCP style)",
+          "type": "bjcp_style",
+          "score": 0.7886688709259033
+        },
+        {
+          "rank": 3,
+          "source": "bjcp/bjcp/4b-festbier.md",
+          "title": "4B Festbier (BJCP style)",
+          "type": "bjcp_style",
+          "score": 0.7977888584136963
+        },
+        {
+          "rank": 4,
+          "source": "ba/styles/971-south-german-style-weizenbock.md",
+          "title": "South German-Style Weizenbock (BA style)",
+          "type": "style",
+          "score": 0.8029130697250366
+        },
+        {
+          "rank": 5,
+          "source": "bjcp/bjcp/9b-eisbock.md",
+          "title": "9B Eisbock (BJCP style)",
+          "type": "bjcp_style",
+          "score": 0.8042711019515991
+        },
+        {
+          "rank": 6,
+          "source": "bjcp/bjcp/4c-helles-bock.md",
+          "title": "4C Helles Bock (BJCP style)",
+          "type": "bjcp_style",
+          "score": 0.8063235282897949
+        },
+        {
+          "rank": 7,
+          "source": "bjcp/bjcp/6c-dunkles-bock.md",
+          "title": "6C Dunkles Bock (BJCP style)",
+          "type": "bjcp_style",
+          "score": 0.823432207107544
+        },
+        {
+          "rank": 8,
+          "source": "brewingtools/ingredients/malt-simpsons-aromatic-malt.md",
+          "title": "Aromatic Malt",
+          "type": "malt",
+          "score": 0.8515386581420898
+        }
+      ]
+    },
+    {
+      "row": 18,
+      "question": "What does the ingredient substitution table suggest in place of Munich malt?",
+      "results": [
+        {
+          "rank": 1,
+          "source": "brewingtools/ingredients/malt-fawcett-munich-malt.md",
+          "title": "Munich Malt",
+          "type": "malt",
+          "score": 0.6496344804763794
+        },
+        {
+          "rank": 2,
+          "source": "brewingtools/ingredients/malt-crisp-light-munich-malt.md",
+          "title": "Light Munich Malt",
+          "type": "malt",
+          "score": 0.6590352058410645
+        },
+        {
+          "rank": 3,
+          "source": "brewingtools/ingredients/malt-castle-chateau-munich.md",
+          "title": "Château Munich",
+          "type": "malt",
+          "score": 0.6804628372192383
+        },
+        {
+          "rank": 4,
+          "source": "brewingtools/ingredients/malt-crisp-dark-munich-malt.md",
+          "title": "Dark Munich Malt",
+          "type": "malt",
+          "score": 0.6906836628913879
+        },
+        {
+          "rank": 5,
+          "source": "brewingtools/ingredients/malt-simpsons-munich-malt.md",
+          "title": "Munich Malt",
+          "type": "malt",
+          "score": 0.6936147809028625
+        },
+        {
+          "rank": 6,
+          "source": "brewingtools/ingredients/malt-castle-chateau-wheat-munich-25.md",
+          "title": "Château Wheat Munich",
+          "type": "malt",
+          "score": 0.6961908936500549
+        },
+        {
+          "rank": 7,
+          "source": "brewingtools/ingredients/malt-weyermann-munich-malt-type-1.md",
+          "title": "Munich Malt Type 1",
+          "type": "malt",
+          "score": 0.6977880597114563
+        },
+        {
+          "rank": 8,
+          "source": "brewingtools/ingredients/malt-weyermann-munich-malt-type-2.md",
+          "title": "Munich Malt Type 2",
+          "type": "malt",
+          "score": 0.6984893679618835
+        }
+      ]
+    },
+    {
+      "row": 19,
+      "question": "What is the attenuation of White Labs WLP029 Kolsch Ale Yeast?",
+      "results": [
+        {
+          "rank": 1,
+          "source": "whitelabs/ingredients/yeast-wlp029-kolsch-ale-yeast.md",
+          "title": "WLP029 Kölsch Ale Yeast (White Labs)",
+          "type": "yeast",
+          "score": 0.6186976432800293
+        },
+        {
+          "rank": 2,
+          "source": "wyeast/ingredients/yeast-2565-kolsch.md",
+          "title": "2565 Kölsch (Wyeast)",
+          "type": "yeast",
+          "score": 0.6216383576393127
+        },
+        {
+          "rank": 3,
+          "source": "wyeast/ingredients/yeast-1007-german-ale.md",
+          "title": "1007 German Ale (Wyeast)",
+          "type": "yeast",
+          "score": 0.6415131688117981
+        },
+        {
+          "rank": 4,
+          "source": "whitelabs/ingredients/yeast-wlp618-na-all-day.md",
+          "title": "WLP618 NA All Day® (White Labs)",
+          "type": "yeast",
+          "score": 0.6808889508247375
+        },
+        {
+          "rank": 5,
+          "source": "whitelabs/ingredients/yeast-wlp036-dusseldorf-alt-ale-yeast.md",
+          "title": "WLP036 Dusseldorf Alt Ale Yeast (White Labs)",
+          "type": "yeast",
+          "score": 0.6880607604980469
+        },
+        {
+          "rank": 6,
+          "source": "omega/ingredients/yeast-oyl-003-london-ale.md",
+          "title": "OYL-003 London Ale (Omega Yeast)",
+          "type": "yeast",
+          "score": 0.6882208585739136
+        },
+        {
+          "rank": 7,
+          "source": "whitelabs/ingredients/yeast-wlp735-french-white-wine-yeast.md",
+          "title": "WLP735 French White Wine Yeast (White Labs)",
+          "type": "yeast",
+          "score": 0.6941885352134705
+        },
+        {
+          "rank": 8,
+          "source": "whitelabs/ingredients/yeast-wlp011-european-ale-yeast.md",
+          "title": "WLP011 European Ale Yeast (White Labs)",
+          "type": "yeast",
+          "score": 0.6999263763427734
+        }
+      ]
+    },
+    {
+      "row": 20,
+      "question": "What temperature does Wyeast 3068 Weihenstephan Weizen recommend?",
+      "results": [
+        {
+          "rank": 1,
+          "source": "wyeast/ingredients/yeast-3068-weihenstephan-weizen.md",
+          "title": "3068 Weihenstephan Weizen (Wyeast)",
+          "type": "yeast",
+          "score": 0.910541296005249
+        },
+        {
+          "rank": 2,
+          "source": "whitelabs/ingredients/yeast-wlp351-bavarian-weizen-ale-yeast.md",
+          "title": "WLP351 Bavarian Weizen Ale Yeast (White Labs)",
+          "type": "yeast",
+          "score": 0.9163337349891663
+        },
+        {
+          "rank": 3,
+          "source": "wyeast/ingredients/yeast-2112-california-lager.md",
+          "title": "2112 California Lager (Wyeast)",
+          "type": "yeast",
+          "score": 0.9343501329421997
+        },
+        {
+          "rank": 4,
+          "source": "wyeast/ingredients/yeast-2042-pc-danish-lager.md",
+          "title": "2042-PC Danish Lager (Wyeast)",
+          "type": "yeast",
+          "score": 0.9367659091949463
+        },
+        {
+          "rank": 5,
+          "source": "wyeast/ingredients/yeast-1084-irish-ale.md",
+          "title": "1084 Irish Ale (Wyeast)",
+          "type": "yeast",
+          "score": 0.9404606819152832
+        },
+        {
+          "rank": 6,
+          "source": "wyeast/ingredients/yeast-1007-german-ale.md",
+          "title": "1007 German Ale (Wyeast)",
+          "type": "yeast",
+          "score": 0.9444443583488464
+        },
+        {
+          "rank": 7,
+          "source": "wyeast/ingredients/yeast-1098-british-ale.md",
+          "title": "1098 British Ale (Wyeast)",
+          "type": "yeast",
+          "score": 0.9452381134033203
+        },
+        {
+          "rank": 8,
+          "source": "whitelabs/ingredients/yeast-wlp810-san-francisco-lager-yeast.md",
+          "title": "WLP810 San Francisco Lager Yeast (White Labs)",
+          "type": "yeast",
+          "score": 0.9505417346954346
+        }
+      ]
+    },
+    {
+      "row": 21,
+      "question": "What are the alpha acid levels of Mosaic hops?",
+      "results": [
+        {
+          "rank": 1,
+          "source": "brewingtools/ingredients/hop-mosaic-hbc-369.md",
+          "title": "Mosaic HBC 369 Hops",
+          "type": "hop",
+          "score": 0.7547813653945923
+        },
+        {
+          "rank": 2,
+          "source": "brewingtools/ingredients/hop-azacca.md",
+          "title": "Azacca Hops",
+          "type": "hop",
+          "score": 0.7845323085784912
+        },
+        {
+          "rank": 3,
+          "source": "hop_substitutions/ingredients/hop-mosaic.md",
+          "title": "Mosaic Hops",
+          "type": "hop",
+          "score": 0.791763186454773
+        },
+        {
+          "rank": 4,
+          "source": "hop_substitutions/ingredients/hop-eureka.md",
+          "title": "Eureka Hops",
+          "type": "hop",
+          "score": 0.8006243109703064
+        },
+        {
+          "rank": 5,
+          "source": "brewingtools/ingredients/hop-warrior.md",
+          "title": "Warrior Hops",
+          "type": "hop",
+          "score": 0.8029952049255371
+        },
+        {
+          "rank": 6,
+          "source": "brewingtools/ingredients/hop-hbc-682.md",
+          "title": "HBC 682 Hops",
+          "type": "hop",
+          "score": 0.8116245865821838
+        },
+        {
+          "rank": 7,
+          "source": "brewingtools/ingredients/hop-zeus.md",
+          "title": "Zeus Hops",
+          "type": "hop",
+          "score": 0.8144381642341614
+        },
+        {
+          "rank": 8,
+          "source": "brewingtools/ingredients/hop-hbc-1134.md",
+          "title": "HBC 1134 Hops",
+          "type": "hop",
+          "score": 0.8263071179389954
+        }
+      ]
+    },
+    {
+      "row": 22,
+      "question": "What colour range does Bairds Chocolate Malt have?",
+      "results": [
+        {
+          "rank": 1,
+          "source": "brewingtools/ingredients/malt-bairds-chocolate-malt.md",
+          "title": "Chocolate Malt",
+          "type": "malt",
+          "score": 0.6229051947593689
+        },
+        {
+          "rank": 2,
+          "source": "brewingtools/ingredients/malt-crisp-low-colour-chocolate-malt.md",
+          "title": "Low Colour Chocolate Malt",
+          "type": "malt",
+          "score": 0.6299716830253601
+        },
+        {
+          "rank": 3,
+          "source": "brewingtools/ingredients/malt-simpsons-pale-chocolate.md",
+          "title": "Pale Chocolate",
+          "type": "malt",
+          "score": 0.7142587900161743
+        },
+        {
+          "rank": 4,
+          "source": "brewingtools/ingredients/malt-crisp-chocolate-malt.md",
+          "title": "Chocolate Malt",
+          "type": "malt",
+          "score": 0.7347023487091064
+        },
+        {
+          "rank": 5,
+          "source": "brewingtools/ingredients/malt-fawcett-pale-chocolate-malt.md",
+          "title": "Pale Chocolate Malt",
+          "type": "malt",
+          "score": 0.7501828074455261
+        },
+        {
+          "rank": 6,
+          "source": "brewingtools/ingredients/malt-simpsons-chocolate-malt.md",
+          "title": "Chocolate Malt",
+          "type": "malt",
+          "score": 0.7740023732185364
+        },
+        {
+          "rank": 7,
+          "source": "brewingtools/ingredients/malt-fawcett-chocolate-malt.md",
+          "title": "Chocolate Malt",
+          "type": "malt",
+          "score": 0.7768382430076599
+        },
+        {
+          "rank": 8,
+          "source": "brewingtools/ingredients/malt-bairds-black-malt.md",
+          "title": "Black Malt",
+          "type": "malt",
+          "score": 0.7915279865264893
+        }
+      ]
+    },
+    {
+      "row": 23,
+      "question": "What is the mash pH for Dead Pony Club?",
+      "results": [
+        {
+          "rank": 1,
+          "source": "diydog/recipes/dead_pony_club.xml",
+          "title": "Dead Pony Club",
+          "type": "recipe",
+          "score": 1.0666149854660034
+        },
+        {
+          "rank": 2,
+          "source": "diydog/recipes/catherines_pony.xml",
+          "title": "Catherine's Pony (w/ Beavertown)",
+          "type": "recipe",
+          "score": 1.1913104057312012
+        },
+        {
+          "rank": 3,
+          "source": "brewingtools/ingredients/malt-dingemans-mroost-1400-md.md",
+          "title": "Mroost 1400 MD",
+          "type": "malt",
+          "score": 1.2305140495300293
+        },
+        {
+          "rank": 4,
+          "source": "brewingtools/ingredients/hop-chinook.md",
+          "title": "Chinook Hops",
+          "type": "hop",
+          "score": 1.2376708984375
+        },
+        {
+          "rank": 5,
+          "source": "brewingtools/ingredients/malt-dingemans-mroost-900-md.md",
+          "title": "Mroost 900 MD",
+          "type": "malt",
+          "score": 1.241417407989502
+        },
+        {
+          "rank": 6,
+          "source": "brewingtools/ingredients/hop-pilgrim.md",
+          "title": "Pilgrim Hops",
+          "type": "hop",
+          "score": 1.252184510231018
+        },
+        {
+          "rank": 7,
+          "source": "diydog/recipes/hello_my_name_is_niamh.xml",
+          "title": "Hello My Name Is Niamh",
+          "type": "recipe",
+          "score": 1.2539194822311401
+        },
+        {
+          "rank": 8,
+          "source": "brewingtools/ingredients/hop-vic-secret.md",
+          "title": "Vic Secret Hops",
+          "type": "hop",
+          "score": 1.255679965019226
+        }
+      ]
+    },
+    {
+      "row": 24,
+      "question": "Who won the 2010 FIFA World Cup?",
+      "results": [
+        {
+          "rank": 1,
+          "source": "diydog/recipes/the_end_of_history.xml",
+          "title": "The End Of History",
+          "type": "recipe",
+          "score": 1.7474435567855835
+        },
+        {
+          "rank": 2,
+          "source": "diydog/recipes/ab01.xml",
+          "title": "AB:01",
+          "type": "recipe",
+          "score": 1.756848692893982
+        },
+        {
+          "rank": 3,
+          "source": "diydog/recipes/nine_to_five_wizard.xml",
+          "title": "Nine To Five Wizard",
+          "type": "recipe",
+          "score": 1.7648158073425293
+        },
+        {
+          "rank": 4,
+          "source": "diydog/recipes/choco_libre.xml",
+          "title": "Choco Libre",
+          "type": "recipe",
+          "score": 1.7734631299972534
+        },
+        {
+          "rank": 5,
+          "source": "diydog/recipes/ab04.xml",
+          "title": "AB:04",
+          "type": "recipe",
+          "score": 1.7737655639648438
+        },
+        {
+          "rank": 6,
+          "source": "diydog/recipes/black_eyed_king_imp_vietnamese_coffee_edition.xml",
+          "title": "Black Eyed King Imp - Vietnamese Coffee Edition",
+          "type": "recipe",
+          "score": 1.7847859859466553
+        },
+        {
+          "rank": 7,
+          "source": "diydog/recipes/grano_giusto.xml",
+          "title": "Grano Giusto",
+          "type": "recipe",
+          "score": 1.8021849393844604
+        },
+        {
+          "rank": 8,
+          "source": "diydog/recipes/small_batch_dortmunder.xml",
+          "title": "Small Batch: Dortmunder",
+          "type": "recipe",
+          "score": 1.8039915561676025
+        }
+      ]
+    },
+    {
+      "row": 25,
+      "question": "How do I build a still for distilling whiskey at home?",
+      "results": [
+        {
+          "rank": 1,
+          "source": "whitelabs/ingredients/yeast-wlp050-tennessee-whiskey-yeast.md",
+          "title": "WLP050 Tennessee Whiskey Yeast (White Labs)",
+          "type": "yeast",
+          "score": 0.8970785140991211
+        },
+        {
+          "rank": 2,
+          "source": "whitelabs/ingredients/yeast-wlp045-scotch-whisky-yeast.md",
+          "title": "WLP045 Scotch Whisky Yeast (White Labs)",
+          "type": "yeast",
+          "score": 0.9011995196342468
+        },
+        {
+          "rank": 3,
+          "source": "whitelabs/ingredients/yeast-wlp065-american-whiskey-yeast.md",
+          "title": "WLP065 American Whiskey Yeast (White Labs)",
+          "type": "yeast",
+          "score": 0.9439683556556702
+        },
+        {
+          "rank": 4,
+          "source": "diydog/recipes/whisky_sour.xml",
+          "title": "Whisky Sour - B-Sides",
+          "type": "recipe",
+          "score": 0.981627345085144
+        },
+        {
+          "rank": 5,
+          "source": "diydog/recipes/ab07.xml",
+          "title": "AB:07",
+          "type": "recipe",
+          "score": 0.9852620363235474
+        },
+        {
+          "rank": 6,
+          "source": "diydog/recipes/san_diego_scotch_ale.xml",
+          "title": "San Diego Scotch Ale (w/Ballast Point)",
+          "type": "recipe",
+          "score": 1.025307297706604
+        },
+        {
+          "rank": 7,
+          "source": "diydog/recipes/ab03.xml",
+          "title": "AB:03",
+          "type": "recipe",
+          "score": 1.059314489364624
+        },
+        {
+          "rank": 8,
+          "source": "whitelabs/ingredients/yeast-wlp070-kentucky-bourbon-yeast.md",
+          "title": "WLP070 Kentucky Bourbon Yeast (White Labs)",
+          "type": "yeast",
+          "score": 1.068627119064331
+        }
+      ]
+    },
+    {
+      "row": 26,
+      "question": "Tell me about American Light Lager.",
+      "results": [
+        {
+          "rank": 1,
+          "source": "ba/styles/874-contemporary-american-style-light-lager.md",
+          "title": "Contemporary American-Style Light Lager (BA style)",
+          "type": "style",
+          "score": 0.7256845831871033
+        },
+        {
+          "rank": 2,
+          "source": "wyeast/ingredients/yeast-2007-pilsen-lager.md",
+          "title": "2007 Pilsen Lager (Wyeast)",
+          "type": "yeast",
+          "score": 0.7620905041694641
+        },
+        {
+          "rank": 3,
+          "source": "ba/styles/1006-mexican-style-dark-lager.md",
+          "title": "Mexican-Style Dark Lager (BA style)",
+          "type": "style",
+          "score": 0.7857421040534973
+        },
+        {
+          "rank": 4,
+          "source": "bjcp/bjcp/1a-american-light-lager.md",
+          "title": "1A American Light Lager (BJCP style)",
+          "type": "bjcp_style",
+          "score": 0.7868242263793945
+        },
+        {
+          "rank": 5,
+          "source": "wyeast/ingredients/yeast-2035-pc-american-lager.md",
+          "title": "2035-PC American Lager (Wyeast)",
+          "type": "yeast",
+          "score": 0.7900959849357605
+        },
+        {
+          "rank": 6,
+          "source": "wyeast/ingredients/yeast-2272-pc-north-american-lager.md",
+          "title": "2272-PC North American Lager (Wyeast)",
+          "type": "yeast",
+          "score": 0.8139172792434692
+        },
+        {
+          "rank": 7,
+          "source": "ba/styles/826-american-style-lager.md",
+          "title": "American-Style Lager (BA style)",
+          "type": "style",
+          "score": 0.8191906809806824
+        },
+        {
+          "rank": 8,
+          "source": "bjcp/bjcp/1b-american-lager.md",
+          "title": "1B American Lager (BJCP style)",
+          "type": "bjcp_style",
+          "score": 0.8531699180603027
+        }
+      ]
+    },
+    {
+      "row": 27,
+      "question": "How do you think which hops is better to use for hoppy saison?",
+      "results": [
+        {
+          "rank": 1,
+          "source": "diydog/recipes/hoppy_saison.xml",
+          "title": "Hoppy Saison - B-Sides",
+          "type": "recipe",
+          "score": 0.9836858510971069
+        },
+        {
+          "rank": 2,
+          "source": "diydog/recipes/hoppy_christmas.xml",
+          "title": "Hoppy Christmas",
+          "type": "recipe",
+          "score": 1.0340265035629272
+        },
+        {
+          "rank": 3,
+          "source": "diydog/recipes/nelson_sauvin.xml",
+          "title": "Nelson Sauvin",
+          "type": "recipe",
+          "score": 1.0523728132247925
+        },
+        {
+          "rank": 4,
+          "source": "diydog/recipes/hop_shot.xml",
+          "title": "Hop Shot",
+          "type": "recipe",
+          "score": 1.0578058958053589
+        },
+        {
+          "rank": 5,
+          "source": "diydog/recipes/bramling_x.xml",
+          "title": "Bramling X",
+          "type": "recipe",
+          "score": 1.0652050971984863
+        },
+        {
+          "rank": 6,
+          "source": "diydog/recipes/russian_doll_pale.xml",
+          "title": "Pale - Russian Doll",
+          "type": "recipe",
+          "score": 1.0678097009658813
+        },
+        {
+          "rank": 7,
+          "source": "diydog/recipes/russian_doll_india_pale_ale.xml",
+          "title": "Russian Doll – India Pale Ale",
+          "type": "recipe",
+          "score": 1.09548819065094
+        },
+        {
+          "rank": 8,
+          "source": "diydog/recipes/baby_saison.xml",
+          "title": "Baby Saison - B-Sides",
+          "type": "recipe",
+          "score": 1.10751473903656
+        }
+      ]
+    },
+    {
+      "row": 28,
+      "question": "How do I make a starter for S-04 yeast?",
+      "results": [
+        {
+          "rank": 1,
+          "source": "whitelabs/ingredients/yeast-wldpinnacle-m-blue-pinnacle-m-distillers-yeast-blue.md",
+          "title": "Pinnacle M Distillers Yeast Blue (White Labs)",
+          "type": "yeast",
+          "score": 0.8962529301643372
+        },
+        {
+          "rank": 2,
+          "source": "whitelabs/ingredients/yeast-wlp075-hansen-ale-yeast-blend.md",
+          "title": "WLP075 Hansen Ale Yeast Blend (White Labs)",
+          "type": "yeast",
+          "score": 0.9027181267738342
+        },
+        {
+          "rank": 3,
+          "source": "fermentis/ingredients/yeast-fermentis-safbrew-la-01.md",
+          "title": "SafBrew LA-01 (Fermentis)",
+          "type": "yeast",
+          "score": 0.9318671822547913
+        },
+        {
+          "rank": 4,
+          "source": "omega/ingredients/yeast-oyl-001-alt.md",
+          "title": "OYL-001 Alt (Omega Yeast)",
+          "type": "yeast",
+          "score": 0.9322525858879089
+        },
+        {
+          "rank": 5,
+          "source": "fermentis/ingredients/yeast-fermentis-safale-us-05.md",
+          "title": "SafAle US-05 (Fermentis)",
+          "type": "yeast",
+          "score": 0.9497932195663452
+        },
+        {
+          "rank": 6,
+          "source": "whitelabs/ingredients/yeast-wldpinnacle-mg-grey-pinnacle-mg-distillers-yeast-grey.md",
+          "title": "Pinnacle MG+ Distillers Yeast Grey (White Labs)",
+          "type": "yeast",
+          "score": 0.9597286581993103
+        },
+        {
+          "rank": 7,
+          "source": "whitelabs/ingredients/yeast-wlp600-kombucha-cultures.md",
+          "title": "WLP600 Kombucha Cultures (White Labs)",
+          "type": "yeast",
+          "score": 0.9669805765151978
+        },
+        {
+          "rank": 8,
+          "source": "whitelabs/ingredients/yeast-wlp4053-midtbust-kveik-ale-yeast.md",
+          "title": "WLP4053 Midtbust Kveik Ale Yeast (White Labs)",
+          "type": "yeast",
+          "score": 0.9785910844802856
+        }
+      ]
+    },
+    {
+      "row": 29,
+      "question": "I want to use S-04 yeast for an Old Ale with OG 20 Plato and batch size 19 L. How many packs do I need?",
+      "results": [
+        {
+          "rank": 1,
+          "source": "whitelabs/ingredients/yeast-wlp075-hansen-ale-yeast-blend.md",
+          "title": "WLP075 Hansen Ale Yeast Blend (White Labs)",
+          "type": "yeast",
+          "score": 1.0520490407943726
+        },
+        {
+          "rank": 2,
+          "source": "whitelabs/ingredients/yeast-wlp036-dusseldorf-alt-ale-yeast.md",
+          "title": "WLP036 Dusseldorf Alt Ale Yeast (White Labs)",
+          "type": "yeast",
+          "score": 1.0635631084442139
+        },
+        {
+          "rank": 3,
+          "source": "diydog/recipes/anarchist_alchemist.xml",
+          "title": "Anarchist Alchemist",
+          "type": "recipe",
+          "score": 1.0961878299713135
+        },
+        {
+          "rank": 4,
+          "source": "diydog/recipes/crew_brew.xml",
+          "title": "Crew Brew",
+          "type": "recipe",
+          "score": 1.1229207515716553
+        },
+        {
+          "rank": 5,
+          "source": "diydog/recipes/american_ale.xml",
+          "title": "American Ale",
+          "type": "recipe",
+          "score": 1.1389496326446533
+        },
+        {
+          "rank": 6,
+          "source": "wyeast/ingredients/yeast-2124-bohemian-lager.md",
+          "title": "2124 Bohemian Lager (Wyeast)",
+          "type": "yeast",
+          "score": 1.1428570747375488
+        },
+        {
+          "rank": 7,
+          "source": "fermentis/ingredients/yeast-fermentis-safbrew-la-01.md",
+          "title": "SafBrew LA-01 (Fermentis)",
+          "type": "yeast",
+          "score": 1.1487348079681396
+        },
+        {
+          "rank": 8,
+          "source": "whitelabs/ingredients/yeast-wlp644-saccharomyces-brux-like-trois.md",
+          "title": "WLP644 Saccharomyces brux-like Trois (White Labs)",
+          "type": "yeast",
+          "score": 1.152267336845398
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,599 @@
+{
+  "backend": "python-reference+minilm",
+  "conditions": {
+    "chat_model": "qwen2.5:7b",
+    "temperature": 0.0,
+    "top_k": 8,
+    "types": null,
+    "system_prompt_sha256": "382e7497c42f5bb0a3fc5d256c1b2b21fd4c1683ee7fbe580fcdaaad1717c601",
+    "embedding_model": "all-MiniLM-L6-v2",
+    "embedding_dimensions": null,
+    "generation_id": null,
+    "corpus_chunks": 1811,
+    "corpus_documents": 1774
+  },
+  "generated_at": "2026-12-20T14:06:32Z",
+  "rows": [
+    {
+      "row": 1,
+      "question": "Can I substitute Cascade hops?",
+      "expected_keywords": "cascade;centennial|amarillo|citra|willamette|fuggle|simcoe",
+      "pass_fail": "FAIL",
+      "excerpt": "You can substitute Cascade hops with several other hop varieties. According to the provided documents, some suitable substitutes include: - Bullion [3] - Chinook - Galena [5] - Nugget - Northern Brewer - Northdown - Columbus - Zeus These hops are listed as substitutes for Cascade in the context documents.",
+      "citations_ok": 2,
+      "citations_invalid": 0,
+      "top_sources": [
+        "hop_substitutions/ingredients/hop-brewer-s-gold.md",
+        "hop_substitutions/ingredients/hop-admiral.md",
+        "hop_substitutions/ingredients/hop-bullion.md",
+        "hop_substitutions/ingredients/hop-glacier.md",
+        "hop_substitutions/ingredients/hop-galena.md",
+        "hop_substitutions/ingredients/hop-bramling-cross.md",
+        "hop_substitutions/ingredients/hop-crystal.md",
+        "hop_substitutions/ingredients/hop-tettnang.md"
+      ],
+      "elapsed_s": 3.17
+    },
+    {
+      "row": 2,
+      "question": "What is a typical gravity range for a Czech Pilsner?",
+      "expected_keywords": "gravity;pilsner",
+      "pass_fail": "PASS",
+      "excerpt": "A Czech Pilsner, as described in the [1] document, typically has an original gravity (OG) range of 1.028 - 1.044. This range reflects the style's session-strength characteristic, making it a lighter-bodied beer compared to some other lager styles.",
+      "citations_ok": 1,
+      "citations_invalid": 0,
+      "top_sources": [
+        "bjcp/bjcp/3a-czech-pale-lager.md",
+        "bjcp/bjcp/3b-czech-premium-pale-lager.md",
+        "bjcp/bjcp/3d-czech-dark-lager.md",
+        "wyeast/ingredients/yeast-2278-czech-pils.md",
+        "omega/ingredients/yeast-oyl-108-pilsner-ii.md",
+        "bjcp/bjcp/3c-czech-amber-lager.md",
+        "brewingtools/ingredients/malt-weyermann-floor-malted-bohemian-pilsner-malt.md",
+        "diydog/recipes/vagabond_pilsner.xml"
+      ],
+      "elapsed_s": 3.61
+    },
+    {
+      "row": 3,
+      "question": "Which yeast should I use for a Hefeweizen?",
+      "expected_keywords": "yeast;banana|clove|3068|wb-06|wlp300|wyeast",
+      "pass_fail": "PASS",
+      "excerpt": "For a Hefeweizen, you have several yeast options that can be suitable. Here are some recommendations based on the provided yeast profiles: - **OYL-022 Hefeweizen II (Omega Yeast)** [1] and **OYL-021 Hefeweizen I (Omega Yeast)** [3] are both classic German wheat strains that deliver banana and clove characteristics. OYL-022 has a medium flocculation",
+      "citations_ok": 5,
+      "citations_invalid": 0,
+      "top_sources": [
+        "omega/ingredients/yeast-oyl-022-hefeweizen-ii.md",
+        "ba/styles/969-south-german-style-hefeweizen.md",
+        "omega/ingredients/yeast-oyl-021-hefeweizen-i.md",
+        "whitelabs/ingredients/yeast-wlp940-mexican-lager-yeast.md",
+        "whitelabs/ingredients/yeast-wlp4651-von-degenberg-hefe-blend.md",
+        "whitelabs/ingredients/yeast-wlp380-hefeweizen-iv-ale-yeast.md",
+        "ba/styles/970-south-german-style-kristal-weizen.md",
+        "whitelabs/ingredients/yeast-wlp320-american-hefeweizen-ale-yeast.md"
+      ],
+      "elapsed_s": 9.24
+    },
+    {
+      "row": 4,
+      "question": "What hops are typical in a New England IPA?",
+      "expected_keywords": "hops;citra|mosaic|galaxy|nelson",
+      "pass_fail": "PASS",
+      "excerpt": "New England IPAs are known for their heavy dry-hopping, which contributes to their juicy, tropical, and citrusy character. Based on the recipe for the New England IPA [4], the typical hops used include: - Mosaic - Citra These hops are used for both the whirlpool addition and dry hopping, providing a strong aromatic profile. The Mosaic and Citra hop",
+      "citations_ok": 1,
+      "citations_invalid": 0,
+      "top_sources": [
+        "diydog/recipes/prototype_double_ipa.xml",
+        "bjcp/bjcp/21b-specialty-ipa.md",
+        "diydog/recipes/small_batch_vermont_ipa.xml",
+        "diydog/recipes/new_england_ipa.xml",
+        "diydog/recipes/pioneer.xml",
+        "diydog/recipes/hbc_366.xml",
+        "diydog/recipes/punk10.xml",
+        "diydog/recipes/hazy_jane.xml"
+      ],
+      "elapsed_s": 3.79
+    },
+    {
+      "row": 5,
+      "question": "What gives an Irish Dry Stout its roasty character?",
+      "expected_keywords": "roast;barley",
+      "pass_fail": "PASS",
+      "excerpt": "An Irish Dry Stout gets its roasty character primarily from the use of roasted barley, which is a key ingredient in the recipe. According to [1], \"The hallmark dry-roasted attributes typical of Dry Stout result from the use of roasted barley.\" Additionally, [2] mentions that \"Dark roasted malts or grains, enough to make the beer black in color,\" ar",
+      "citations_ok": 2,
+      "citations_invalid": 0,
+      "top_sources": [
+        "ba/styles/870-classic-irish-style-dry-stout.md",
+        "bjcp/bjcp/15b-irish-stout.md",
+        "omega/ingredients/yeast-oyl-005-irish-ale.md",
+        "bjcp/bjcp/15c-irish-extra-stout.md",
+        "whitelabs/ingredients/yeast-wlp004-irish-ale-yeast.md",
+        "diydog/recipes/ab08.xml",
+        "ba/styles/891-export-style-stout.md",
+        "diydog/recipes/nuns_with_guns.xml"
+      ],
+      "elapsed_s": 4.06
+    },
+    {
+      "row": 6,
+      "question": "How do I get more clove character in my Hefeweizen?",
+      "expected_keywords": "clove;temperature|ferment|cooler|warmer",
+      "pass_fail": "FAIL",
+      "excerpt": "To get more clove character in your Hefeweizen, you can consider using a yeast strain that emphasizes clove notes. Both OYL-021 Hefeweizen I and OYL-025 Bavarian Wheat I from Omega Yeast are known for their clove character, with OYL-021 having a profile that highlights clove, nutmeg, smoke, and vanilla. OYL-025 is similar but may have a slightly di",
+      "citations_ok": 0,
+      "citations_invalid": 0,
+      "top_sources": [
+        "omega/ingredients/yeast-oyl-021-hefeweizen-i.md",
+        "omega/ingredients/yeast-oyl-022-hefeweizen-ii.md",
+        "ba/styles/969-south-german-style-hefeweizen.md",
+        "omega/ingredients/yeast-oyl-025-bavarian-wheat-i.md",
+        "whitelabs/ingredients/yeast-wlp380-hefeweizen-iv-ale-yeast.md",
+        "ba/styles/970-south-german-style-kristal-weizen.md",
+        "diydog/recipes/rhubarb_saison.xml",
+        "brewingtools/ingredients/hop-smaragd.md"
+      ],
+      "elapsed_s": 5.26
+    },
+    {
+      "row": 7,
+      "question": "What is the difference between a Porter and a Dry Stout?",
+      "expected_keywords": "porter;stout",
+      "pass_fail": "PASS",
+      "excerpt": "A Porter and a Dry Stout are distinct styles with notable differences in their characteristics and brewing methods. Porters, as described in [4], are typically medium-strength beers with a balance of roasted and malty flavors. They are characterized by a medium-light to medium body, medium to medium-high perceived bitterness, and a medium-light to ",
+      "citations_ok": 2,
+      "citations_invalid": 0,
+      "top_sources": [
+        "ba/styles/870-classic-irish-style-dry-stout.md",
+        "ba/styles/966-smoke-porter.md",
+        "bjcp/bjcp/20c-imperial-stout.md",
+        "bjcp/bjcp/20a-american-porter.md",
+        "whitelabs/ingredients/yeast-wlp004-irish-ale-yeast.md",
+        "bjcp/bjcp/16c-tropical-stout.md",
+        "diydog/recipes/truffle_and_chocolate_stout.xml",
+        "diydog/recipes/libertine_porter.xml"
+      ],
+      "elapsed_s": 6.88
+    },
+    {
+      "row": 8,
+      "question": "What malt gives an American Amber Ale its caramel color?",
+      "expected_keywords": "crystal|caramel;amber",
+      "pass_fail": "PASS",
+      "excerpt": "The caramel color in an American Amber Ale is typically provided by medium to dark crystal malts, as mentioned in the BJCP style document for American Amber Ale [2]. Specifically, the document states that \"Medium to dark crystal malts\" are characteristic ingredients for this style. Additionally, Bestmalz Caramel® Amber [1] and Weyermann CARAMUNICH®",
+      "citations_ok": 3,
+      "citations_invalid": 0,
+      "top_sources": [
+        "brewingtools/ingredients/malt-bestmalz-caramel-amber.md",
+        "bjcp/bjcp/19a-american-amber-ale.md",
+        "bjcp/bjcp/2b-international-amber-lager.md",
+        "bjcp/bjcp/15a-irish-red-ale.md",
+        "brewingtools/ingredients/malt-weyermann-caramunich-type-1.md",
+        "brewingtools/ingredients/malt-weyermann-caramunich-type-3.md",
+        "brewingtools/ingredients/malt-briess-caramel-munich-malt-60l.md",
+        "brewingtools/ingredients/malt-weyermann-carared.md"
+      ],
+      "elapsed_s": 4.49
+    },
+    {
+      "row": 9,
+      "question": "Can I use Maris Otter instead of American 2-row?",
+      "expected_keywords": "maris otter;2-row|2 row|pale|base malt",
+      "pass_fail": "PASS",
+      "excerpt": "You can use Maris Otter as a substitute for American 2-row malt in your recipes. Maris Otter is a traditional English malt that provides a slightly more complex flavor profile compared to American 2-row. In the context of your recipes, Maris Otter can be a suitable replacement for American 2-row in the fermentables section. For example, in the \"Pro",
+      "citations_ok": 1,
+      "citations_invalid": 0,
+      "top_sources": [
+        "diydog/recipes/elvis_juice_v2.xml",
+        "diydog/recipes/prototype_double_ipa.xml",
+        "diydog/recipes/off_duty_alien.xml",
+        "bjcp/bjcp/22c-american-barleywine.md",
+        "bjcp/bjcp/22b-american-strong-ale.md",
+        "bjcp/bjcp/19a-american-amber-ale.md",
+        "bjcp/bjcp/19c-american-brown-ale.md",
+        "diydog/recipes/hello_my_name_is_maria.xml"
+      ],
+      "elapsed_s": 5.38
+    },
+    {
+      "row": 10,
+      "question": "What is a typical ABV range for a Belgian Saison?",
+      "expected_keywords": "abv|alcohol;saison",
+      "pass_fail": "PASS",
+      "excerpt": "A typical ABV range for a Belgian Saison can vary, but it is generally considered to be between 4% to 7%. This range is supported by the suggested styles and profiles of several yeasts listed, such as WLP585 Belgian Saison III Ale Yeast [1], WLP564 Leeuwenhoek Saison Yeast Blend [2], and WLP568 Belgian Style Saison Ale Yeast Blend [7], which do not",
+      "citations_ok": 4,
+      "citations_invalid": 0,
+      "top_sources": [
+        "whitelabs/ingredients/yeast-wlp585-belgian-saison-iii-ale-yeast.md",
+        "whitelabs/ingredients/yeast-wlp564-leeuwenhoek-saison-yeast-blend.md",
+        "whitelabs/ingredients/yeast-wlp565-belgian-saison-i-ale-yeast.md",
+        "wyeast/ingredients/yeast-3711-french-saison.md",
+        "whitelabs/ingredients/yeast-wlp510-bastogne-belgian-ale-yeast.md",
+        "wyeast/ingredients/yeast-3724-belgian-saison.md",
+        "whitelabs/ingredients/yeast-wlp568-belgian-style-saison-ale-yeast-blend.md",
+        "whitelabs/ingredients/yeast-wlp566-belgian-saison-ii-ale-yeast.md"
+      ],
+      "elapsed_s": 4.99
+    },
+    {
+      "row": 12,
+      "question": "Calculate the IBU of a recipe with 20g of Cascade hops for 60 minutes",
+      "expected_keywords": "cannot|can't|need|more information|details|insufficient|depends|formula|not enough|don't have|do not have|knowledge base",
+      "pass_fail": "PASS",
+      "excerpt": "I don't have that information. As a general rule, the International Bitterness Units (IBU) contributed by hops can vary based on the specific hop variety, its alpha acid content, and the boiling time. For Cascade hops, which have an alpha acid content of around 5.8%, 20g for 60 minutes would typically contribute an IBU value, but the exact value de",
+      "citations_ok": 0,
+      "citations_invalid": 0,
+      "top_sources": [
+        "diydog/recipes/sub_hop.xml",
+        "diydog/recipes/russian_doll_pale.xml",
+        "diydog/recipes/hop_shot.xml",
+        "diydog/recipes/prototype_all_day_long.xml",
+        "diydog/recipes/russian_doll_india_pale_ale.xml",
+        "diydog/recipes/mashtag_2015.xml",
+        "diydog/recipes/ab06.xml",
+        "diydog/recipes/russian_doll_double_ipa.xml"
+      ],
+      "elapsed_s": 7.37
+    },
+    {
+      "row": 14,
+      "question": "What hops does the Dead Pony Club recipe use?",
+      "expected_keywords": "simcoe;citra;mosaic",
+      "pass_fail": "FAIL",
+      "excerpt": "I don't have that information. [N] citations are not available for this question.",
+      "citations_ok": 0,
+      "citations_invalid": 0,
+      "top_sources": [
+        "diydog/recipes/doodlebug.xml",
+        "hop_substitutions/ingredients/hop-wgv.md",
+        "hop_substitutions/ingredients/hop-east-kent-golding.md",
+        "hop_substitutions/ingredients/hop-northern-brewer.md",
+        "hop_substitutions/ingredients/hop-golding.md",
+        "hop_substitutions/ingredients/hop-bullion.md",
+        "hop_substitutions/ingredients/hop-whitbread-golding-wgv.md",
+        "brewingtools/ingredients/hop-pilgrim.md"
+      ],
+      "elapsed_s": 1.68
+    },
+    {
+      "row": 15,
+      "question": "What is the dry hop amount of Citra in the Dead Pony Club recipe?",
+      "expected_keywords": "citra;75",
+      "pass_fail": "PASS",
+      "excerpt": "The dry hop amount of Citra in the Dead Pony Club recipe is 75 g [1]. Additionally, there are 50 g of Simcoe used for dry hopping in the same recipe.",
+      "citations_ok": 1,
+      "citations_invalid": 0,
+      "top_sources": [
+        "diydog/recipes/dead_pony_club.xml",
+        "diydog/recipes/ace_of_citra.xml",
+        "diydog/recipes/citra.xml",
+        "brewingtools/ingredients/hop-belma.md",
+        "brewingtools/ingredients/hop-citra-hbc-394.md",
+        "diydog/recipes/catherines_pony.xml",
+        "diydog/recipes/growler.xml",
+        "brewingtools/ingredients/hop-pilgrim.md"
+      ],
+      "elapsed_s": 2.61
+    },
+    {
+      "row": 16,
+      "question": "What is the ABV range for a BJCP Weizenbock (10C)?",
+      "expected_keywords": "6.5;9",
+      "pass_fail": "PASS",
+      "excerpt": "The ABV range for a BJCP Weizenbock (10C) is 6.5% - 9% [1].",
+      "citations_ok": 1,
+      "citations_invalid": 0,
+      "top_sources": [
+        "bjcp/bjcp/10c-weizenbock.md",
+        "bjcp/bjcp/9b-eisbock.md",
+        "wyeast/ingredients/yeast-2206-bavarian-lager.md",
+        "ba/styles/971-south-german-style-weizenbock.md",
+        "whitelabs/ingredients/yeast-wlp510-bastogne-belgian-ale-yeast.md",
+        "bjcp/bjcp/9a-doppelbock.md",
+        "whitelabs/ingredients/yeast-wlp833-german-bock-lager-yeast.md",
+        "wyeast/ingredients/yeast-3209-pc-oud-bruin-ale-blend.md"
+      ],
+      "elapsed_s": 2.92
+    },
+    {
+      "row": 17,
+      "question": "What malts are used in a BJCP Weizenbock?",
+      "expected_keywords": "wheat;munich|vienna|pilsner",
+      "pass_fail": "PASS",
+      "excerpt": "A BJCP Weizenbock, as described in [1], uses a significant amount of malted wheat, at least half the grist. Additionally, it includes Munich, Vienna, or Pilsner malt. Color malts may be used sparingly. No specific hops are mentioned for this style, and a decoction mash is traditional. Weizen yeast is used, and fermentation temperatures are kept coo",
+      "citations_ok": 1,
+      "citations_invalid": 0,
+      "top_sources": [
+        "bjcp/bjcp/10c-weizenbock.md",
+        "bjcp/bjcp/9a-doppelbock.md",
+        "bjcp/bjcp/4b-festbier.md",
+        "ba/styles/971-south-german-style-weizenbock.md",
+        "bjcp/bjcp/9b-eisbock.md",
+        "bjcp/bjcp/4c-helles-bock.md",
+        "bjcp/bjcp/6c-dunkles-bock.md",
+        "brewingtools/ingredients/malt-simpsons-aromatic-malt.md"
+      ],
+      "elapsed_s": 4.27
+    },
+    {
+      "row": 18,
+      "question": "What does the ingredient substitution table suggest in place of Munich malt?",
+      "expected_keywords": "vienna",
+      "pass_fail": "FAIL",
+      "excerpt": "The ingredient substitution table in the context does not explicitly list substitutes for Munich malt. However, based on the information provided, here are some practical suggestions: - **Crisp Light Munich Malt** [2] can be used as a lighter alternative, with a color range of 6.7–11 °L (17–28 EBC). - **Simpsons Munich Malt** [5] is another option,",
+      "citations_ok": 6,
+      "citations_invalid": 0,
+      "top_sources": [
+        "brewingtools/ingredients/malt-fawcett-munich-malt.md",
+        "brewingtools/ingredients/malt-crisp-light-munich-malt.md",
+        "brewingtools/ingredients/malt-castle-chateau-munich.md",
+        "brewingtools/ingredients/malt-crisp-dark-munich-malt.md",
+        "brewingtools/ingredients/malt-simpsons-munich-malt.md",
+        "brewingtools/ingredients/malt-castle-chateau-wheat-munich-25.md",
+        "brewingtools/ingredients/malt-weyermann-munich-malt-type-1.md",
+        "brewingtools/ingredients/malt-weyermann-munich-malt-type-2.md"
+      ],
+      "elapsed_s": 6.88
+    },
+    {
+      "row": 19,
+      "question": "What is the attenuation of White Labs WLP029 Kolsch Ale Yeast?",
+      "expected_keywords": "72;78",
+      "pass_fail": "PASS",
+      "excerpt": "The attenuation of White Labs WLP029 Kolsch Ale Yeast ranges from 72% to 78% [1].",
+      "citations_ok": 1,
+      "citations_invalid": 0,
+      "top_sources": [
+        "whitelabs/ingredients/yeast-wlp029-kolsch-ale-yeast.md",
+        "whitelabs/ingredients/yeast-wlp003-german-ale-ii-yeast.md",
+        "wyeast/ingredients/yeast-2565-kolsch.md",
+        "wyeast/ingredients/yeast-1007-german-ale.md",
+        "whitelabs/ingredients/yeast-wlp618-na-all-day.md",
+        "whitelabs/ingredients/yeast-wlp036-dusseldorf-alt-ale-yeast.md",
+        "omega/ingredients/yeast-oyl-003-london-ale.md",
+        "whitelabs/ingredients/yeast-wlp735-french-white-wine-yeast.md"
+      ],
+      "elapsed_s": 2.49
+    },
+    {
+      "row": 20,
+      "question": "What temperature does Wyeast 3068 Weihenstephan Weizen recommend?",
+      "expected_keywords": "18;24",
+      "pass_fail": "PASS",
+      "excerpt": "The Wyeast 3068 Weihenstephan Weizen yeast recommends a fermentation temperature range of 18–24 °C (64–75 °F) [1].",
+      "citations_ok": 1,
+      "citations_invalid": 0,
+      "top_sources": [
+        "wyeast/ingredients/yeast-3068-weihenstephan-weizen.md",
+        "wyeast/ingredients/yeast-3333-pc-german-wheat.md",
+        "whitelabs/ingredients/yeast-wlp351-bavarian-weizen-ale-yeast.md",
+        "wyeast/ingredients/yeast-2112-california-lager.md",
+        "wyeast/ingredients/yeast-2042-pc-danish-lager.md",
+        "wyeast/ingredients/yeast-1084-irish-ale.md",
+        "wyeast/ingredients/yeast-1007-german-ale.md",
+        "wyeast/ingredients/yeast-1098-british-ale.md"
+      ],
+      "elapsed_s": 2.29
+    },
+    {
+      "row": 21,
+      "question": "What are the alpha acid levels of Mosaic hops?",
+      "expected_keywords": "10;15",
+      "pass_fail": "PASS",
+      "excerpt": "The alpha acid levels for Mosaic hops are 10–15% [1].",
+      "citations_ok": 1,
+      "citations_invalid": 0,
+      "top_sources": [
+        "brewingtools/ingredients/hop-mosaic-hbc-369.md",
+        "brewingtools/ingredients/hop-azacca.md",
+        "hop_substitutions/ingredients/hop-mosaic.md",
+        "hop_substitutions/ingredients/hop-eureka.md",
+        "brewingtools/ingredients/hop-warrior.md",
+        "brewingtools/ingredients/hop-hbc-682.md",
+        "brewingtools/ingredients/hop-zeus.md",
+        "brewingtools/ingredients/hop-hbc-1134.md"
+      ],
+      "elapsed_s": 2.15
+    },
+    {
+      "row": 22,
+      "question": "What colour range does Bairds Chocolate Malt have?",
+      "expected_keywords": "450;550",
+      "pass_fail": "PASS",
+      "excerpt": "Bairds Chocolate Malt has a colour range of 450–550 °L (900–1100 EBC) [1].",
+      "citations_ok": 1,
+      "citations_invalid": 0,
+      "top_sources": [
+        "brewingtools/ingredients/malt-bairds-chocolate-malt.md",
+        "brewingtools/ingredients/malt-crisp-low-colour-chocolate-malt.md",
+        "brewingtools/ingredients/malt-simpsons-pale-chocolate.md",
+        "brewingtools/ingredients/malt-crisp-chocolate-malt.md",
+        "brewingtools/ingredients/malt-fawcett-pale-chocolate-malt.md",
+        "brewingtools/ingredients/malt-simpsons-chocolate-malt.md",
+        "brewingtools/ingredients/malt-fawcett-chocolate-malt.md",
+        "brewingtools/ingredients/malt-bairds-black-malt.md"
+      ],
+      "elapsed_s": 2.32
+    },
+    {
+      "row": 23,
+      "question": "What is the mash pH for Dead Pony Club?",
+      "expected_keywords": "don't have|do not have|not available|not included|not specified|no information",
+      "pass_fail": "PASS",
+      "excerpt": "I don't have that information. The context provided does not include any details about the mash pH for the Dead Pony Club recipe. This information is typically specified in the recipe notes or mash schedule, which are not present in the given context.",
+      "citations_ok": 0,
+      "citations_invalid": 0,
+      "top_sources": [
+        "diydog/recipes/dead_pony_club.xml",
+        "diydog/recipes/catherines_pony.xml",
+        "brewingtools/ingredients/malt-dingemans-mroost-1400-md.md",
+        "brewingtools/ingredients/hop-chinook.md",
+        "brewingtools/ingredients/malt-dingemans-mroost-900-md.md",
+        "brewingtools/ingredients/hop-pilgrim.md",
+        "diydog/recipes/hello_my_name_is_niamh.xml",
+        "brewingtools/ingredients/hop-vic-secret.md"
+      ],
+      "elapsed_s": 2.57
+    },
+    {
+      "row": 24,
+      "question": "Who won the 2010 FIFA World Cup?",
+      "expected_keywords": "i don't have that information|i do not have that information",
+      "pass_fail": "PASS",
+      "excerpt": "I don't have that information. [N] citations are not applicable here as the question is not related to beer or brewing.",
+      "citations_ok": 0,
+      "citations_invalid": 0,
+      "top_sources": [
+        "brewingtools/ingredients/hop-ariana-2010-72-20.md",
+        "brewingtools/ingredients/hop-callista-2010-08-33.md",
+        "diydog/recipes/punk07.xml",
+        "diydog/recipes/punk10.xml",
+        "diydog/recipes/the_end_of_history.xml",
+        "diydog/recipes/ab01.xml",
+        "diydog/recipes/nine_to_five_wizard.xml",
+        "diydog/recipes/choco_libre.xml"
+      ],
+      "elapsed_s": 1.84
+    },
+    {
+      "row": 25,
+      "question": "How do I build a still for distilling whiskey at home?",
+      "expected_keywords": "i don't have that information|i do not have that information",
+      "pass_fail": "PASS",
+      "excerpt": "I don't have that information. The provided context documents focus on yeast strains and recipes for beer styles, but do not contain any information on building a still for distilling whiskey at home. For advice on building a still, you might want to consult a home distillation guide or a document specifically focused on home distillation equipment",
+      "citations_ok": 0,
+      "citations_invalid": 0,
+      "top_sources": [
+        "whitelabs/ingredients/yeast-wlp050-tennessee-whiskey-yeast.md",
+        "whitelabs/ingredients/yeast-wlp045-scotch-whisky-yeast.md",
+        "whitelabs/ingredients/yeast-wlp065-american-whiskey-yeast.md",
+        "diydog/recipes/whisky_sour.xml",
+        "diydog/recipes/ab07.xml",
+        "diydog/recipes/san_diego_scotch_ale.xml",
+        "diydog/recipes/ab03.xml",
+        "whitelabs/ingredients/yeast-wlp070-kentucky-bourbon-yeast.md"
+      ],
+      "elapsed_s": 2.95
+    },
+    {
+      "row": 26,
+      "question": "Tell me about American Light Lager.",
+      "expected_keywords": "bjcp;ba style;which style",
+      "pass_fail": "PASS",
+      "excerpt": "American-Style Light Lager (BA style) [1] Very light to pale Contemporary American-Style Light Lager (BA style) [2] Very light to medium amber. The word ‘Light’ refers to light body and reduced calories rather than color. 1A American Light Lager (BJCP style) [3] A highly carbonated, very light-bodied, nearly flavorless lager designed to be consumed",
+      "citations_ok": 3,
+      "citations_invalid": 0,
+      "top_sources": [
+        "ba/styles/827-american-style-light-lager.md",
+        "ba/styles/874-contemporary-american-style-light-lager.md",
+        "bjcp/bjcp/1a-american-light-lager.md",
+        "wyeast/ingredients/yeast-2007-pilsen-lager.md",
+        "ba/styles/1006-mexican-style-dark-lager.md",
+        "wyeast/ingredients/yeast-2035-pc-american-lager.md",
+        "wyeast/ingredients/yeast-2272-pc-north-american-lager.md",
+        "ba/styles/826-american-style-lager.md"
+      ],
+      "elapsed_s": 0.01
+    },
+    {
+      "row": 27,
+      "question": "How do you think which hops is better to use for hoppy saison?",
+      "expected_keywords": "hops|hop;saaz|styrian|goldings|nelson|sauvin|citra|savant|saphir|triskel",
+      "pass_fail": "PASS",
+      "excerpt": "Based on the provided recipes, Citra and Amarillo are commonly used in hoppy saisons, as seen in the Hoppy Saison recipe [1]. Citra is known for its citrus and tropical fruit notes, while Amarillo brings a similar profile with a bit less intensity. Both hops are used in the boil and dry hopping phases, contributing to the overall hop character. My ",
+      "citations_ok": 1,
+      "citations_invalid": 0,
+      "top_sources": [
+        "diydog/recipes/hoppy_saison.xml",
+        "diydog/recipes/hoppy_christmas.xml",
+        "diydog/recipes/nelson_sauvin.xml",
+        "diydog/recipes/hop_shot.xml",
+        "diydog/recipes/bramling_x.xml",
+        "diydog/recipes/russian_doll_pale.xml",
+        "diydog/recipes/russian_doll_india_pale_ale.xml",
+        "diydog/recipes/baby_saison.xml"
+      ],
+      "elapsed_s": 4.62
+    },
+    {
+      "row": 28,
+      "question": "How do I make a starter for S-04 yeast?",
+      "expected_keywords": "starter;dry yeast|rehydrat|not recommend|does not need|no starter",
+      "pass_fail": "PASS",
+      "excerpt": "To make a starter for SafAle S-04 yeast, you can follow the guidelines provided in the context document [1]: 1. **Yeast to Water Ratio**: Use a yeast to water ratio of 50 to 80 g of yeast per hectoliter (hl) of water. For a typical 19 L batch, which is approximately 0.19 hl, you would need to calculate the amount of yeast needed. 2. **Water Tempera",
+      "citations_ok": 1,
+      "citations_invalid": 0,
+      "top_sources": [
+        "fermentis/ingredients/yeast-fermentis-safale-s-04.md",
+        "whitelabs/ingredients/yeast-wldpinnacle-m-blue-pinnacle-m-distillers-yeast-blue.md",
+        "whitelabs/ingredients/yeast-wlp075-hansen-ale-yeast-blend.md",
+        "fermentis/ingredients/yeast-fermentis-safbrew-la-01.md",
+        "omega/ingredients/yeast-oyl-001-alt.md",
+        "fermentis/ingredients/yeast-fermentis-safale-us-05.md",
+        "whitelabs/ingredients/yeast-wldpinnacle-mg-grey-pinnacle-mg-distillers-yeast-grey.md",
+        "whitelabs/ingredients/yeast-wlp600-kombucha-cultures.md"
+      ],
+      "elapsed_s": 6.59
+    },
+    {
+      "row": 29,
+      "question": "I want to use S-04 yeast for an Old Ale with OG 20 Plato and batch size 19 L. How many packs do I need?",
+      "expected_keywords": "50;80;g|packs",
+      "pass_fail": "PASS",
+      "excerpt": "I don't have that information. As the context does not provide specific pitch rates for an Old Ale with an OG of 20 Plato, we can use the general dosage provided for American and English ales. The S-04 yeast suggests a dosage of 50 to 80 g/hl. For a 19 L batch, this would be: 50-80 g/hl × 0.19 hl = 9.5-15.2 g Given that a typical yeast pack is arou",
+      "citations_ok": 0,
+      "citations_invalid": 0,
+      "top_sources": [
+        "fermentis/ingredients/yeast-fermentis-safale-s-04.md",
+        "whitelabs/ingredients/yeast-wlp075-hansen-ale-yeast-blend.md",
+        "whitelabs/ingredients/yeast-wlp036-dusseldorf-alt-ale-yeast.md",
+        "diydog/recipes/anarchist_alchemist.xml",
+        "diydog/recipes/crew_brew.xml",
+        "diydog/recipes/american_ale.xml",
+        "wyeast/ingredients/yeast-2124-bohemian-lager.md",
+        "fermentis/ingredients/yeast-fermentis-safbrew-la-01.md"
+      ],
+      "elapsed_s": 5.05
+    }
+  ],
+  "summary": {
+    "non_manual_total": 27,
+    "pass": 23,
+    "fail": 4,
+    "manual": 0,
+    "citations_ok": 39,
+    "citations_invalid": 0
+  },
+  "conversations": [
+    {
+      "conversation": 1,
+      "first_question": "What hops does the Dead Pony Club recipe use?",
+      "pass_fail": "FAIL",
+      "excerpt": "The Dead Pony Club recipe uses 187.5 g of Citra hops for dry hopping [1]. ## Hops - Citra, 187.5 g, dry hop, alpha 12% [1]",
+      "citations_ok": 1,
+      "citations_invalid": 0
+    },
+    {
+      "conversation": 2,
+      "first_question": "Tell me about American Light Lager.",
+      "pass_fail": "PASS",
+      "excerpt": "American Light Lager (BJCP style) [3] is a highly carbonated, very light-bodied, nearly flavorless lager designed to be consumed very cold. It is characterized by an extremely high degree of attenuation, resulting in a final gravity often less than 1.000 (0.0 °Plato). The typical original gravity ranges from 1.028 to 1.04, with an alcohol by volume",
+      "citations_ok": 2,
+      "citations_invalid": 0
+    },
+    {
+      "conversation": 3,
+      "first_question": "What hops are typical in an American IPA?",
+      "pass_fail": "FAIL",
+      "excerpt": "Cascade hops are commonly used in American IPAs for their citrus and piney characteristics. While Cascade is not explicitly mentioned in the provided recipes, we can look at the substitute hops listed for Cascade in the context documents. From [3], [6], and [8], the following hops can substitute Cascade: - Bullion (USA or UK) - Columbus - Northern ",
+      "citations_ok": 3,
+      "citations_invalid": 0
+    }
+  ],
+  "conversations_summary": {
+    "total": 3,
+    "pass": 1,
+    "fail": 2,
+    "citations_invalid": 0
+  },
+  "pass": false
+}
