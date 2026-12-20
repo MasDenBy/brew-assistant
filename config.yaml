@@ -37,7 +37,28 @@ collectors:                           # enabled data collectors (python -m colle
   - brewingtools
   - hop_substitutions
 chroma_dir: data/chroma_db
+# Legacy Python reference app (frozen): sentence-transformers embedding model.
 embedding_model: all-MiniLM-L6-v2
+
+# Go server knowledge store (replaces ChromaDB with data/knowledge.db).
+# M0 retrieval acceptance gate: embeddinggemma-2:270m failed (22/25 Hit@8),
+# so the accepted fallback qwen3-embedding:0.6b is used (25/25 Hit@8, 1024
+# dimensions, Go/Python parity 27/27). Changing model/dimensions/templates
+# requires a new generation_id and a full re-ingest.
+knowledge_db: data/knowledge.db
+knowledge:
+  embedding_model: qwen3-embedding:0.6b
+  embedding_dimensions: 1024
+  generation_id: "2"
+  batch_size: 16
+  # Model-specific embedding input templates ({text}, {title}; untitled = none).
+  query_template: "Instruct: Given a brewing question, retrieve relevant brewing documents that answer the question\nQuery: {text}"
+  document_template: "{text}"
+
+# Go server HTTP settings (localhost only by default).
+server:
+  addr: 127.0.0.1:8080
+ollama_url: http://localhost:11434
 
 # Personal data (SQLite): synced Brewfather cache, local recipe drafts, write
 # audit. Gitignored — syncs only when the Brewfather integration is enabled.

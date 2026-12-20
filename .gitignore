@@ -2,8 +2,14 @@
 __pycache__/
 *.pyc
 data/chroma_db/
+data/knowledge.db*
 .streamlit/secrets.toml
 collected_data/
 data/user_data/
 data/chats.db*
 .env
+web/node_modules/
+server/internal/webui/dist/*
+!server/internal/webui/dist/.gitkeep
+server/bin/
+data/m0_workspace/

@@ -1,0 +1,487 @@
+{
+ "docs": [
+  {
+   "source": "ingredients/hop-cascade.md",
+   "type": "hop",
+   "title": "Cascade Hops",
+   "content": "# Cascade Hops\n\n**Type:** Ingredient (Hop)\n**Source:** Generated for Phase 1 prototype\n\n## Overview\nCascade is the iconic American aroma hop, bred by USDA/OSU and released in 1972. It defined the American craft beer revolution with its floral, citrus (grapefruit) character and moderate bitterness. It is the signature hop of Sierra Nevada Pale Ale.\n\n## Key Specs\n- Alpha acid: 4.5–7.0%\n- Beta acid: 3.5–5.5%\n- Common uses: flavor and aroma additions, dry hopping; also used for moderate bittering\n- Flavor/aroma: floral, grapefruit, citrus, slight spice\n- Origin: USA\n\n## Substitutions\n- **Centennial** — the closest all-around substitute (\"Cascade with more alpha\"); floral-citrus, slightly more bitter\n- **Amarillo** — similar citrus/floral profile, more orange/tangerine\n- **Citra** — more tropical but works where citrus character is the goal\n- **Willamette** — milder, earthier; a good domestic replacement when a softer hop is wanted\n",
+   "extra": {}
+  },
+  {
+   "source": "ingredients/hop-centennial.md",
+   "type": "hop",
+   "title": "Centennial Hops",
+   "content": "# Centennial Hops\n\n**Type:** Ingredient (Hop)\n**Source:** Generated for Phase 1 prototype\n\n## Overview\nCentennial (sometimes called \"Super Cascade\") is a classic American dual-purpose hop released in 1990. It has a floral-citrus profile very similar to Cascade but with higher alpha acids, making it suitable for both bittering and aroma.\n\n## Key Specs\n- Alpha acid: 9.5–11.5%\n- Beta acid: 3.5–4.5%\n- Common uses: bittering, flavor, aroma — a true dual-purpose hop\n- Flavor/aroma: floral, citrus, grapefruit, slight spice\n- Origin: USA\n\n## Substitutions\n- **Cascade** — the obvious swap (lower alpha; adjust bittering charge upward)\n- **Columbus/Zeus** — similar alpha but more dank/herbal; use when citrus is secondary\n- **Amarillo** — citrus-floral, slightly more orange\n- **Chinook** — higher alpha with more pine; a workable bittering substitute\n",
+   "extra": {}
+  },
+  {
+   "source": "ingredients/hop-citra.md",
+   "type": "hop",
+   "title": "Citra Hops",
+   "content": "# Citra Hops\n\n**Type:** Ingredient (Hop)\n**Source:** Generated for Phase 1 prototype\n\n## Overview\nCitra (HBC 566) is one of the most popular modern American hops, released in 2008 by Hop Breeding Company. It delivers intense tropical fruit — mango, passion fruit, lychee — plus grapefruit and lime. It is a cornerstone hop for NEIPAs and hazy pale ales.\n\n## Key Specs\n- Alpha acid: 11.0–13.0%\n- Beta acid: 3.5–4.5%\n- Common uses: late boil, whirlpool, dry hop — aroma first, but its high alpha makes it a capable bittering hop too\n- Flavor/aroma: mango, passion fruit, citrus, tropical\n- Origin: USA\n\n## Substitutions\n- **Mosaic** — closest overall: tropical, berry, citrus blend with similar intensity\n- **Galaxy** (Australian) — passion fruit and citrus; excellent substitute when available\n- **Simcoe** — more pine/resin but same tropical-citrus punch\n- **Amarillo** — citrus-forward stand-in, less tropical\n",
+   "extra": {}
+  },
+  {
+   "source": "ingredients/hop-fuggle.md",
+   "type": "hop",
+   "title": "Fuggle Hops",
+   "content": "# Fuggle Hops\n\n**Type:** Ingredient (Hop)\n**Source:** Generated for Phase 1 prototype\n\n## Overview\nFuggle is a classic English hop, discovered in Kent in the 1860s. It has a mild, earthy, woody, slightly fruity character and was the dominant British bittering/flavor hop for over a century. It defines the profile of many British bitters, porters, and stouts.\n\n## Key Specs\n- Alpha acid: 3.5–5.5%\n- Beta acid: 1.5–3.0%\n- Common uses: bittering and flavor in British styles; restrained late additions\n- Flavor/aroma: earthy, woody, mild fruity, grassy\n- Origin: United Kingdom\n\n## Substitutions\n- **East Kent Goldings (EKG)** — the closest English substitute; floral and slightly sweeter\n- **Willamette** (USA) — similar mild earthy character, slightly more spice\n- **Challenger** — English hop, a bit more assertive/spicy\n- **Saaz** — different origin but shares the mild, earthy-spicy direction for lagers\n",
+   "extra": {}
+  },
+  {
+   "source": "ingredients/hop-mosaic.md",
+   "type": "hop",
+   "title": "Mosaic Hops",
+   "content": "# Mosaic Hops\n\n**Type:** Ingredient (Hop)\n**Source:** Generated for Phase 1 prototype\n\n## Overview\nMosaic (HBC 369) is a modern American hop released in 2012 by Hop Breeding Company (a daughter of Simcoe). It is famous for a complex blend of tropical fruit, berry, citrus, and herbal notes — often described as \"Citra with berries and herbs.\"\n\n## Key Specs\n- Alpha acid: 11.5–13.5%\n- Beta acid: 3.0–4.5%\n- Common uses: dry hop, whirlpool, late boil; also effective for bittering\n- Flavor/aroma: mango, tropical, berry, citrus, herbal\n- Origin: USA\n\n## Substitutions\n- **Citra** — closest single-hop replacement; more pure tropical-citrus\n- **Simcoe** — parent hop; more pine/resin but similar complexity\n- **Galaxy** — tropical-passion fruit focus\n- **Amarillo + Citra blend** — approximates Mosaic's layered fruit character\n",
+   "extra": {}
+  },
+  {
+   "source": "ingredients/hop-saaz.md",
+   "type": "hop",
+   "title": "Saaz Hops",
+   "content": "# Saaz Hops\n\n**Type:** Ingredient (Hop)\n**Source:** Generated for Phase 1 prototype\n\n## Overview\nSaaz is the quintessential noble hop from the Czech Republic (Žatec/Ústí region). It has a mild, earthy, spicy, herbal character with low alpha acids, and is the defining hop of Bohemian Pilsners and many Czech lagers. A \"true\" noble hop with a history spanning centuries.\n\n## Key Specs\n- Alpha acid: 2.0–4.0%\n- Beta acid: 4.0–6.0%\n- Common uses: bittering and flavor in lagers; any role where a gentle noble hop is wanted\n- Flavor/aroma: spicy, herbal, earthy, mild floral\n- Origin: Czech Republic\n\n## Substitutions\n- **Hallertau Mittelfrüh** — the classic German noble substitute; very similar mild-spicy profile\n- **Tettnang** — German noble, slightly more floral\n- **Spalt** — German noble, earthy and mild\n- **Fuggle** — English rather than noble, but earthy-mild in a similar direction (slightly more woody)\n",
+   "extra": {}
+  },
+  {
+   "source": "ingredients/malt-munich.md",
+   "type": "malt",
+   "title": "Munich Malt",
+   "content": "# Munich Malt\n\n**Type:** Ingredient (Malt)\n**Source:** Generated for Phase 1 prototype\n\n## Overview\nMunich malt is a rich, kilned German base or specialty malt with a deep bready, malty, slightly toasty character. It forms the base of Märzens, Bocks, and Oktoberfest beers; smaller amounts add malt complexity to amber ales, porters, and lagers.\n\n## Key Specs\n- Color: 6–10 °L (light) / 9–20 °L (dark versions)\n- Diastatic power: moderate-high (light Munich is self-converting)\n- Typical usage: 100% base for Märzen/Bock; 5–20% as specialty in ales\n- Flavor: bready, toasty, malty, slightly caramel\n\n## Common Substitutions\n- **Victory / Biscuit malt** — similar toasty character; use up to ~15% for the same direction\n- **Helles/Munich (light) vs dark** — swap between light and dark Munich for intensity\n- **Pilsner + melanoidin malt** — approximates Munich's complexity (use melanoidin sparingly, 2–5%)\n- **CaraMunich** — adds more caramel sweetness; use when a rounder, sweeter profile is wanted\n",
+   "extra": {}
+  },
+  {
+   "source": "ingredients/malt-pale-2-row.md",
+   "type": "malt",
+   "title": "Pale 2-Row Malt (American)",
+   "content": "# Pale 2-Row Malt (American)\n\n**Type:** Ingredient (Malt)\n**Source:** Generated for Phase 1 prototype\n\n## Overview\nAmerican pale 2-row is the workhorse base malt of craft brewing — a clean, slightly malty foundation used at 70–100% of the grist for ales and lagers alike. It has enough diastatic power to convert itself and most adjuncts, with a pale straw color and a light bready/cereal character.\n\n## Key Specs\n- Color: 1.8–2.5 °L\n- Diastatic power: high (fully self-converting)\n- Typical usage: 70–100% of the grist\n- Flavor: clean, slightly malty, bready, neutral\n\n## Common Substitutions\n- **Maris Otter** (English) — richer, more biscuity; use when more malt character is wanted\n- **Munich malt (light)** — more malty depth; replace up to ~25% to add complexity\n- **Pilsner malt** — lighter, more delicate; slightly more fermentation activity; good substitute in hoppy styles\n- **Golden Promise** (Scottish) — richer, honey-like; a direct 1:1 substitute with more flavor\n",
+   "extra": {}
+  },
+  {
+   "source": "ingredients/yeast-hefeweizen.md",
+   "type": "yeast",
+   "title": "Hefeweizen Yeast (Wyeast 3068 / WLP300)",
+   "content": "# Hefeweizen Yeast (Wyeast 3068 / WLP300)\n\n**Type:** Ingredient (Yeast)\n**Source:** Generated for Phase 1 prototype\n\n## Overview\nGerman wheat beer yeast is famous for producing the signature Hefeweizen esters: banana (isoamyl acetate) and clove (4-vinyl guaiacol, a phenol). The same strain makes Weizenbocks and Dunkelweizens. Fermentation temperature controls the banana/clove balance.\n\n## Key Specs\n- Attenuation: 73–80%\n- Flocculation: low (beer stays cloudy — correct for the style)\n- Alcohol tolerance: 10–11% (Wyeast 3068 / WLP300)\n- Recommended temperature: 17–22 °C for balanced esters\n- Flavor contribution: banana, clove, bubblegum; phenolic, fruity\n\n## Common Substitutions\n- **WLP300 (Weihenstephan Weizen)** — liquid equivalent of 3068\n- **Fermentis WB-06 (dry)** — produces clove-forward character with less banana; the best dry substitute\n- **Fermentis BE-134 (Saison)** — not a wheaten yeast, but delivers spicy/phenolic character if a Saison-leaning wheat is acceptable\n- **Wyeast 3333 (German Wheat)** — similar profile, slightly more restrained banana\n",
+   "extra": {}
+  },
+  {
+   "source": "ingredients/yeast-us-05.md",
+   "type": "yeast",
+   "title": "US-05 Yeast (SafAle US-05)",
+   "content": "# US-05 Yeast (SafAle US-05)\n\n**Type:** Ingredient (Yeast)\n**Source:** Generated for Phase 1 prototype\n\n## Overview\nSafAle US-05 is a dry American ale yeast derived from the AltBier strain, famous for a clean, neutral fermentation that lets hops and malt speak. It is the default choice for American ales, IPAs, and pale ales — functionally equivalent to WLP001 and Wyeast 1056.\n\n## Key Specs\n- Attenuation: 78–82% (medium-high)\n- Flocculation: medium (slightly low; may need time or finings to clarify)\n- Alcohol tolerance: 10–11%\n- Recommended temperature: 15–22 °C (59–72 °F)\n- Flavor contribution: very clean, neutral, minimal esters/phenols\n\n## Common Substitutions\n- **WLP001 (California Ale)** — liquid equivalent, same clean character\n- **Wyeast 1056 (American Ale)** — liquid equivalent\n- **Nottingham (dry)** — similar clean profile, slightly higher attenuation and flocculation\n- **S-04 (dry)** — English ale yeast; flocculates harder, adds slight fruitiness — a workable but not identical swap\n",
+   "extra": {}
+  },
+  {
+   "source": "styles/american-amber-ale.md",
+   "type": "style",
+   "title": "American Amber Ale",
+   "content": "# American Amber Ale\n\n**Type:** Style (BJCP 19A)\n**Source:** Generated for Phase 1 prototype\n\n## Description\nAmerican Amber Ale is a malt-accented but hoppy American ale with a caramel-malt sweetness balanced by a firm American hop presence. It is darker than a pale ale, with toasty, caramel notes and a medium body — a bridge between pale ale and brown ale.\n\n## Typical Ranges\n- OG: 1.045–1.060\n- FG: 1.010–1.015\n- ABV: 4.5–6.2%\n- IBU: 25–40\n- SRM: 10–17 (amber to light copper)\n\n## Characteristic Ingredients\n- American 2-row base with 10–20% crystal malt (40–60L) for caramel color and sweetness; some Victory/Biscuit malt for toastiness\n- American hops: Cascade, Centennial, Willamette, Columbus — firm bittering and a visible hop presence\n- Clean American ale yeast (WLP001 / US-05)\n- Moderate sulfate water\n\n## Brewing Notes\nBalance leans slightly to malt but hops must be present — too sweet without hops drifts toward British amber ale. Keep crystal malt in check to avoid cloying sweetness; a mash at 66–67 °C helps dryness.\n",
+   "extra": {}
+  },
+  {
+   "source": "styles/american-barleywine.md",
+   "type": "style",
+   "title": "American Barleywine",
+   "content": "# American Barleywine\n\n**Type:** Style (BJCP 22C)\n**Source:** Generated for Phase 1 prototype\n\n## Description\nAmerican Barleywine is a massive, strong ale with intense malt complexity — caramel, toffee, dark fruit — and a bold American hop character. Very high gravity, full body, and high alcohol warmth. It ages for years, evolving like wine (hence the name).\n\n## Typical Ranges\n- OG: 1.080–1.120\n- FG: 1.016–1.030\n- ABV: 8.0–12.0%+\n- IBU: 50–100\n- SRM: 10–19 (amber to copper)\n\n## Characteristic Ingredients\n- Large grist of American 2-row with significant crystal malt (60–120L) and specialty malts (Victory, Chocolate for color)\n- Liberal sugar additions are NOT typical; malt complexity is the point\n- Heavy hopping: Chinook, Columbus, Centennial, Simcoe — high-alpha bittering plus late additions\n- Clean American ale yeast with high alcohol tolerance; pitch big and oxygenate well\n\n## Brewing Notes\nA long, slow fermentation is normal — consider a big starter or two-stage fermentation. Bottle or keg condition for at least 6–12 months; flavors meld and alcohol harshness fades with age. High OG means careful yeast health and oxygenation are critical.\n",
+   "extra": {}
+  },
+  {
+   "source": "styles/american-ipa.md",
+   "type": "style",
+   "title": "American IPA",
+   "content": "# American IPA\n\n**Type:** Style (BJCP 21A)\n**Source:** Generated for Phase 1 prototype\n\n## Description\nAmerican IPA is a decidedly hoppy and bitter, moderately strong American ale. It showcases American hop varieties with citrus, floral, pine, or resinous qualities. The style is a balance between malt backbone and aggressive hopping, but hops clearly dominate.\n\n## Typical Ranges\n- OG: 1.056–1.075\n- FG: 1.008–1.014\n- ABV: 5.5–7.5%\n- IBU: 40–70\n- SRM: 6–14\n\n## Characteristic Ingredients\n- Pale malt base (American 2-row), often with a small amount of crystal malt (20–60L) for color and light caramel sweetness\n- American hops are central: Citra, Mosaic, Centennial, Cascade, Simcoe, Amarillo\n- Clean American ale yeast that lets hops shine (e.g., WLP001 / US-05)\n- Water chemistry moderate sulfate to accentuate hop bitterness\n\n## Brewing Notes\nDry hopping amplifies aroma without adding bitterness. Bittering additions are typically Magnum or a clean high-alpha hop; flavor and aroma additions of signature American varieties define the character.\n",
+   "extra": {}
+  },
+  {
+   "source": "styles/american-pale-ale.md",
+   "type": "style",
+   "title": "American Pale Ale",
+   "content": "# American Pale Ale\n\n**Type:** Style (BJCP 18A)\n**Source:** Generated for Phase 1 prototype\n\n## Description\nAmerican Pale Ale is a light-bodied, hop-forward but balanced American ale. It is less aggressive than IPA, with firm hop bitterness, a floral/citrus American hop character, and just enough malt sweetness to support it. Sierra Nevada Pale Ale is the classic reference point.\n\n## Typical Ranges\n- OG: 1.045–1.060\n- FG: 1.010–1.015\n- ABV: 4.5–6.2%\n- IBU: 30–50\n- SRM: 5–10\n\n## Characteristic Ingredients\n- American 2-row pale malt; light crystal malt (20–40L) for color and body\n- American hops: Cascade, Centennial, Chinook, Simcoe, Amarillo\n- Clean American ale yeast (WLP001 / US-05 / Wyeast 1056)\n- Moderate sulfate water for a crisp bitter finish\n\n## Brewing Notes\nA straightforward single-hop or two-hop beer. Cascade alone gives the classic floral-citrus profile. A restrained bittering charge plus late/flameout and dry hop additions gives aroma without harshness.\n",
+   "extra": {}
+  },
+  {
+   "source": "styles/belgian-saison.md",
+   "type": "style",
+   "title": "Belgian Saison",
+   "content": "# Belgian Saison\n\n**Type:** Style (BJCP 25B)\n**Source:** Generated for Phase 1 prototype\n\n## Description\nSaison is a highly carbonated, dry, refreshing Belgian ale with fruity esters, spicy phenols, and a firm hop bitterness. Historically a farmhouse ale brewed in winter for summer drinking, it is dry, effervescent, and complex — peppery yeast character is its signature.\n\n## Typical Ranges\n- OG: 1.048–1.065\n- FG: 1.002–1.012 (very dry)\n- ABV: 3.5–7.0% (most 6–7%)\n- IBU: 25–45\n- SRM: 5–14 (gold to light amber)\n\n## Characteristic Ingredients\n- Pilsner malt base; often includes 5–15% wheat or spelt for haze and body\n- Sugar additions (10–20%) thin the body for dryness\n- European/American hops: Styrian Goldings, East Kent Goldings, Saaz, Willamette, Cascade\n- Belgian saison yeast (WLP565 / Wyeast 3724 / fermentis BE-134 or T-58): spicy, peppery, fruity; ferment warm (22–30 °C)\n\n## Brewing Notes\nYeast choice and fermentation temperature define the style. BE-134 attenuates fully for a bone-dry finish. Dry hopping is optional and light. Carbonation is high (3.0–3.5+ volumes CO₂) — bottle condition with plenty of priming sugar and sturdy bottles.\n",
+   "extra": {}
+  },
+  {
+   "source": "styles/bohemian-pilsner.md",
+   "type": "style",
+   "title": "Bohemian Pilsner (Czech Pilsner)",
+   "content": "# Bohemian Pilsner (Czech Pilsner)\n\n**Type:** Style (BJCP 5A / 5B)\n**Source:** Generated for Phase 1 prototype\n\n## Description\nBohemian Pilsner is a characterful, amber-gold German-style pale lager with a soft, complex maltiness and a pronounced, spicy noble hop bitterness. It is maltier and softer than a German Pilsner, with Saaz hops defining its floral-spicy aroma.\n\n## Typical Ranges\n- OG: 1.044–1.056\n- FG: 1.013–1.017\n- ABV: 4.2–5.4%\n- IBU: 30–45\n- SRM: 3.5–6\n\n## Characteristic Ingredients\n- Czech Pilsner malt (or a pale malt with a short decoction boil for depth)\n- Saaz hops are the signature: mild, noble, floral-spicy bittering and flavor\n- Czech lager yeast (WLP800 / Wyeast 2001 / fermentis W-34/70 works as a clean substitute)\n- Soft water with low sulfate\n\n## Brewing Notes\nDecoction mashing (or a step mash) builds the bready malt complexity. A extended cold lagering (4–8 weeks) clarifies and smooths the beer. Saaz substitutions: other noble hops — Hallertau Mittelfrüh, Tettnang, Spalt — are the closest replacements.\n",
+   "extra": {}
+  },
+  {
+   "source": "styles/hefeweizen.md",
+   "type": "style",
+   "title": "German Hefeweizen",
+   "content": "# German Hefeweizen\n\n**Type:** Style (BJCP 10A)\n**Source:** Generated for Phase 1 prototype\n\n## Description\nGerman Hefeweizen is a bright, cloudy wheat beer famous for its yeast-driven banana (isoamyl acetate) and clove (4-vinyl guaiacol) esters. Wheat malt dominates the grist, giving a soft, creamy mouthfeel and a persistent white head. Hop flavor is very low; bitterness is restrained.\n\n## Typical Ranges\n- OG: 1.044–1.053\n- FG: 1.010–1.014\n- ABV: 4.3–5.6%\n- IBU: 8–15\n- SRM: 2–6 (pale)\n\n## Characteristic Ingredients\n- 50–70% wheat malt, remainder German Pilsner or pale malt\n- German noble hops (Hallertau, Tettnang, Spalt) used only for mild bittering\n- Classic German wheat beer yeast: WLP300 / Wyeast 3068 / fermentis WB-06 — produces banana and clove\n- Soft water, low in minerals\n\n## Brewing Notes\nYeast management controls the ester profile: cooler fermentation (~17–19 °C) favors clove; warmer (~19–22 °C) favors banana. Ferment under modest pressure for carbonation; bottle condition with remaining yeast for the classic cloudy pour. No dry hopping — the yeast defines this beer.\n",
+   "extra": {}
+  },
+  {
+   "source": "styles/irish-stout.md",
+   "type": "style",
+   "title": "Irish Stout (Dry Stout)",
+   "content": "# Irish Stout (Dry Stout)\n\n**Type:** Style (BJCP 15A)\n**Source:** Generated for Phase 1 prototype\n\n## Description\nIrish Stout is a dark, dry, roasted ale with a coffee-like bitterness and a dry, bittersweet finish. Famously exemplified by Guinness Draught, it is low in carbonation, light in body, and defined by roasted barley rather than heavily roasted malts.\n\n## Typical Ranges\n- OG: 1.036–1.050\n- FG: 1.007–1.011\n- ABV: 4.0–5.0%\n- IBU: 25–45\n- SRM: 25–40 (very dark)\n\n## Characteristic Ingredients\n- Pale malt base with 10–20% roasted barley (unmalted) for the signature dry, coffee-like roast\n- Flaked barley or oats for a smooth, low-carbonation texture\n- Fuggle, East Kent Goldings, or Target for restrained, earthy bittering\n- Clean Irish/British ale yeast (WLP004 / Wyeast 1098 / US-05 as a neutral substitute)\n- Low-sulfate, low-carbonate water\n\n## Brewing Notes\nA single-infusion mash works; roasted barley can be added to the mash or boil. Nitrogen serving (75/25 gas) gives the classic creamy head. Unlike sweeter stouts, dry stout keeps crystal malt minimal to stay dry.\n",
+   "extra": {}
+  },
+  {
+   "source": "styles/neipa.md",
+   "type": "style",
+   "title": "New England IPA (Hazy IPA)",
+   "content": "# New England IPA (Hazy IPA)\n\n**Type:** Style (BJCP 21B Specialty IPA: New England IPA)\n**Source:** Generated for Phase 1 prototype\n\n## Description\nNew England IPA is a hazy, juicy American IPA with low bitterness, intense tropical and citrus hop aroma, and a full, soft mouthfeel. The haze comes from high protein grains, hop creep, and yeast/oxidation factors — it is a defining visual trait, not a flaw.\n\n## Typical Ranges\n- OG: 1.060–1.085\n- FG: 1.010–1.020\n- ABV: 6.0–9.0%\n- IBU: 25–60 (perceived bitterness is lower)\n- SRM: 5–8 (pale straw to gold)\n\n## Characteristic Ingredients\n- High proportion of oats and/or wheat (flaked or malted) for haze and mouthfeel\n- Pale malt base; minimal crystal malt\n- Signature hops: Citra, Mosaic, Galaxy, Nelson Sauvin, Simcoe\n- Clean American ale yeast, often with a slight fruit ester profile; some brewers use Vermont-style strains\n- Water with high chloride-to-sulfate ratio to soften bitterness\n\n## Brewing Notes\nHeavy dry hopping (often multiple additions) is essential. Low bittering charge; bitterness is smooth. Oxygen sensitivity is high — cold-side oxygen exclusion matters for shelf stability.\n",
+   "extra": {}
+  },
+  {
+   "source": "styles/porter.md",
+   "type": "style",
+   "title": "Porter",
+   "content": "# Porter\n\n**Type:** Style (BJCP 20A / 9C)\n**Source:** Generated for Phase 1 prototype\n\n## Description\nPorter is a dark, malty American or British ale with chocolate, caramel, and light roast character, balanced by enough hop bitterness to avoid sweetness. Darker and stronger than a dry stout but smoother and less roast-forward — it sits between amber ale and stout.\n\n## Typical Ranges\n- OG: 1.048–1.065\n- FG: 1.012–1.018\n- ABV: 4.8–6.5%\n- IBU: 25–50\n- SRM: 22–35\n\n## Characteristic Ingredients\n- Pale malt base with chocolate malt, brown malt, and a touch of caramel/crystal malt (60–80L)\n- Some brewers add a small amount of roasted barley for dryness\n- Hops: Fuggle, East Kent Goldings, Challenger (British); American versions use Cascade or Willamette\n- British or American ale yeast — WLP002/Wyeast 1968 for a malty British profile, WLP001 for a cleaner American take\n\n## Brewing Notes\nMash slightly warmer (67–68 °C) for residual body. Brown malt gives the classic \" porter \" complexity; overdoing roast turns it into stout territory. Very good base for barrel aging and adjunct variants (chocolate, vanilla, coffee).\n",
+   "extra": {}
+  },
+  {
+   "source": "recipes/sample-american-ipa.xml",
+   "type": "recipe",
+   "title": "Cascade Single-Hop IPA",
+   "content": "# Cascade Single-Hop IPA (recipe)\n\nStyle: American IPA (21A)\n\nbatch size 19 L, boil size 23 L, boil time 60 min, efficiency 72%, OG 1.064, FG 1.012, IBU 60, ABV 6.8%, COLOR 8 SRM\n\n## Fermentables\n- Pale 2-Row, 4.5 kg, 3 SRM\n- Crystal 40L, 250 g, 40 SRM\n\n## Hops\n- Cascade, 40 g, boil 60 min, alpha 5.5%\n- Cascade, 60 g, whirlpool 20 min, alpha 5.5%\n\n## Yeast\n- Safale US-05, dry, attenuation 78%\n\n## Notes\nSingle-hop IPA built around Cascade: citrus and pine from a 60-minute boil charge plus a whirlpool charge. Ferment cool at 18-20 C with US-05.\n",
+   "extra": {
+    "name": "Cascade Single-Hop IPA",
+    "style": "American IPA"
+   }
+  },
+  {
+   "source": "recipes/sample-stout-pack.xml",
+   "type": "recipe",
+   "title": "Dry Irish Stout",
+   "content": "# Dry Irish Stout (recipe)\n\nStyle: Dry Irish Stout (15A)\n\nbatch size 19 L, boil size 22 L, boil time 60 min, efficiency 70%, OG 1.044, FG 1.007, IBU 38, ABV 4.8%, COLOR 38 SRM\n\n## Fermentables\n- Maris Otter, 4 kg, 4 SRM\n- Roasted Barley, 400 g, 500 SRM\n\n## Hops\n- Fuggle, 40 g, boil 60 min, alpha 4.5%\n\n## Yeast\n- Safale S-04, dry, attenuation 75%\n\n## Notes\nClassic dry stout: pale base malt plus a large roasted barley charge for the dry, coffee-like finish. Serve on nitrogen if you can.\n",
+   "extra": {
+    "name": "Dry Irish Stout",
+    "style": "Dry Irish Stout"
+   }
+  },
+  {
+   "source": "recipes/sample-stout-pack.xml",
+   "type": "recipe",
+   "title": "Oatmeal Stout",
+   "content": "# Oatmeal Stout (recipe)\n\nStyle: Oatmeal Stout (15C)\n\nbatch size 19 L, boil size 23 L, boil time 60 min, efficiency 72%, OG 1.058, FG 1.014, IBU 30, ABV 5.8%, COLOR 34 SRM\n\n## Fermentables\n- Pale 2-Row, 4.2 kg, 3 SRM\n- Flaked Oats, 750 g, 2 SRM\n- Chocolate Malt, 300 g, 350 SRM\n- Crystal 60L, 300 g, 60 SRM\n\n## Hops\n- Kent Goldings, 35 g, boil 60 min, alpha 4%\n\n## Yeast\n- Safale US-05, dry, attenuation 78%\n\n## Notes\nFlaked oats give a fuller, silky body. Keep the roasted malt modest so the oat character shows. Ferment at 18-20 C.\n",
+   "extra": {
+    "name": "Oatmeal Stout",
+    "style": "Oatmeal Stout"
+   }
+  },
+  {
+   "source": "tables/brewing-water.csv",
+   "type": "table",
+   "title": "calcium",
+   "content": "# brewing water: calcium\n- ion: calcium\n- target_range: 50-150 ppm\n- notes: builds mash acidity and improves yeast health",
+   "extra": {}
+  },
+  {
+   "source": "tables/brewing-water.csv",
+   "type": "table",
+   "title": "sulfate",
+   "content": "# brewing water: sulfate\n- ion: sulfate\n- target_range: 50-300 ppm\n- notes: emphasizes hop crispness in pale ales",
+   "extra": {}
+  },
+  {
+   "source": "tables/brewing-water.csv",
+   "type": "table",
+   "title": "chloride",
+   "content": "# brewing water: chloride\n- ion: chloride\n- target_range: 50-150 ppm\n- notes: emphasizes malt fullness and roundness",
+   "extra": {}
+  },
+  {
+   "source": "tables/brewing-water.csv",
+   "type": "table",
+   "title": "alkalinity",
+   "content": "# brewing water: alkalinity\n- ion: alkalinity\n- target_range: 0-50 ppm as CaCO3\n- notes: keep low for pale grists, raise for dark beers",
+   "extra": {}
+  },
+  {
+   "source": "tables/ingredient-substitutions.csv",
+   "type": "hop",
+   "title": "Cascade",
+   "content": "# ingredient substitutions: Cascade\n- ingredient: Cascade\n- substitute: Centennial\n- notes: similar citrus and pine character, very common swap",
+   "extra": {}
+  },
+  {
+   "source": "tables/ingredient-substitutions.csv",
+   "type": "hop",
+   "title": "Cascade",
+   "content": "# ingredient substitutions: Cascade\n- ingredient: Cascade\n- substitute: Amarillo\n- notes: citrus plus stone fruit, use at the same rate",
+   "extra": {}
+  },
+  {
+   "source": "tables/ingredient-substitutions.csv",
+   "type": "hop",
+   "title": "Saaz",
+   "content": "# ingredient substitutions: Saaz\n- ingredient: Saaz\n- substitute: Willamette\n- notes: mild earthy spicy character, good for lagers",
+   "extra": {}
+  },
+  {
+   "source": "tables/ingredient-substitutions.csv",
+   "type": "hop",
+   "title": "Citra",
+   "content": "# ingredient substitutions: Citra\n- ingredient: Citra\n- substitute: Mosaic\n- notes: overlapping tropical citrus profile, often blended",
+   "extra": {}
+  },
+  {
+   "source": "tables/ingredient-substitutions.csv",
+   "type": "malt",
+   "title": "Pale 2-row",
+   "content": "# ingredient substitutions: Pale 2-row\n- ingredient: Pale 2-row\n- substitute: Maris Otter\n- notes: british base malt with richer graininess",
+   "extra": {}
+  },
+  {
+   "source": "tables/ingredient-substitutions.csv",
+   "type": "malt",
+   "title": "Munich malt",
+   "content": "# ingredient substitutions: Munich malt\n- ingredient: Munich malt\n- substitute: Vienna malt\n- notes: slightly lighter maltiness, use for amber lagers",
+   "extra": {}
+  }
+ ],
+ "chunks": [
+  {
+   "source": "ingredients/hop-cascade.md",
+   "type": "hop",
+   "title": "Cascade Hops",
+   "content": "# Cascade Hops\n\n**Type:** Ingredient (Hop)\n**Source:** Generated for Phase 1 prototype\n\n## Overview\nCascade is the iconic American aroma hop, bred by USDA/OSU and released in 1972. It defined the American craft beer revolution with its floral, citrus (grapefruit) character and moderate bitterness. It is the signature hop of Sierra Nevada Pale Ale.\n\n## Key Specs\n- Alpha acid: 4.5–7.0%\n- Beta acid: 3.5–5.5%\n- Common uses: flavor and aroma additions, dry hopping; also used for moderate bittering\n- Flavor/aroma: floral, grapefruit, citrus, slight spice\n- Origin: USA\n\n## Substitutions\n- **Centennial** — the closest all-around substitute (\"Cascade with more alpha\"); floral-citrus, slightly more bitter\n- **Amarillo** — similar citrus/floral profile, more orange/tangerine\n- **Citra** — more tropical but works where citrus character is the goal\n- **Willamette** — milder, earthier; a good domestic replacement when a softer hop is wanted",
+   "extra": {}
+  },
+  {
+   "source": "ingredients/hop-centennial.md",
+   "type": "hop",
+   "title": "Centennial Hops",
+   "content": "# Centennial Hops\n\n**Type:** Ingredient (Hop)\n**Source:** Generated for Phase 1 prototype\n\n## Overview\nCentennial (sometimes called \"Super Cascade\") is a classic American dual-purpose hop released in 1990. It has a floral-citrus profile very similar to Cascade but with higher alpha acids, making it suitable for both bittering and aroma.\n\n## Key Specs\n- Alpha acid: 9.5–11.5%\n- Beta acid: 3.5–4.5%\n- Common uses: bittering, flavor, aroma — a true dual-purpose hop\n- Flavor/aroma: floral, citrus, grapefruit, slight spice\n- Origin: USA\n\n## Substitutions\n- **Cascade** — the obvious swap (lower alpha; adjust bittering charge upward)\n- **Columbus/Zeus** — similar alpha but more dank/herbal; use when citrus is secondary\n- **Amarillo** — citrus-floral, slightly more orange\n- **Chinook** — higher alpha with more pine; a workable bittering substitute",
+   "extra": {}
+  },
+  {
+   "source": "ingredients/hop-citra.md",
+   "type": "hop",
+   "title": "Citra Hops",
+   "content": "# Citra Hops\n\n**Type:** Ingredient (Hop)\n**Source:** Generated for Phase 1 prototype\n\n## Overview\nCitra (HBC 566) is one of the most popular modern American hops, released in 2008 by Hop Breeding Company. It delivers intense tropical fruit — mango, passion fruit, lychee — plus grapefruit and lime. It is a cornerstone hop for NEIPAs and hazy pale ales.\n\n## Key Specs\n- Alpha acid: 11.0–13.0%\n- Beta acid: 3.5–4.5%\n- Common uses: late boil, whirlpool, dry hop — aroma first, but its high alpha makes it a capable bittering hop too\n- Flavor/aroma: mango, passion fruit, citrus, tropical\n- Origin: USA\n\n## Substitutions\n- **Mosaic** — closest overall: tropical, berry, citrus blend with similar intensity\n- **Galaxy** (Australian) — passion fruit and citrus; excellent substitute when available\n- **Simcoe** — more pine/resin but same tropical-citrus punch\n- **Amarillo** — citrus-forward stand-in, less tropical",
+   "extra": {}
+  },
+  {
+   "source": "ingredients/hop-fuggle.md",
+   "type": "hop",
+   "title": "Fuggle Hops",
+   "content": "# Fuggle Hops\n\n**Type:** Ingredient (Hop)\n**Source:** Generated for Phase 1 prototype\n\n## Overview\nFuggle is a classic English hop, discovered in Kent in the 1860s. It has a mild, earthy, woody, slightly fruity character and was the dominant British bittering/flavor hop for over a century. It defines the profile of many British bitters, porters, and stouts.\n\n## Key Specs\n- Alpha acid: 3.5–5.5%\n- Beta acid: 1.5–3.0%\n- Common uses: bittering and flavor in British styles; restrained late additions\n- Flavor/aroma: earthy, woody, mild fruity, grassy\n- Origin: United Kingdom\n\n## Substitutions\n- **East Kent Goldings (EKG)** — the closest English substitute; floral and slightly sweeter\n- **Willamette** (USA) — similar mild earthy character, slightly more spice\n- **Challenger** — English hop, a bit more assertive/spicy\n- **Saaz** — different origin but shares the mild, earthy-spicy direction for lagers",
+   "extra": {}
+  },
+  {
+   "source": "ingredients/hop-mosaic.md",
+   "type": "hop",
+   "title": "Mosaic Hops",
+   "content": "# Mosaic Hops\n\n**Type:** Ingredient (Hop)\n**Source:** Generated for Phase 1 prototype\n\n## Overview\nMosaic (HBC 369) is a modern American hop released in 2012 by Hop Breeding Company (a daughter of Simcoe). It is famous for a complex blend of tropical fruit, berry, citrus, and herbal notes — often described as \"Citra with berries and herbs.\"\n\n## Key Specs\n- Alpha acid: 11.5–13.5%\n- Beta acid: 3.0–4.5%\n- Common uses: dry hop, whirlpool, late boil; also effective for bittering\n- Flavor/aroma: mango, tropical, berry, citrus, herbal\n- Origin: USA\n\n## Substitutions\n- **Citra** — closest single-hop replacement; more pure tropical-citrus\n- **Simcoe** — parent hop; more pine/resin but similar complexity\n- **Galaxy** — tropical-passion fruit focus\n- **Amarillo + Citra blend** — approximates Mosaic's layered fruit character",
+   "extra": {}
+  },
+  {
+   "source": "ingredients/hop-saaz.md",
+   "type": "hop",
+   "title": "Saaz Hops",
+   "content": "# Saaz Hops\n\n**Type:** Ingredient (Hop)\n**Source:** Generated for Phase 1 prototype\n\n## Overview\nSaaz is the quintessential noble hop from the Czech Republic (Žatec/Ústí region). It has a mild, earthy, spicy, herbal character with low alpha acids, and is the defining hop of Bohemian Pilsners and many Czech lagers. A \"true\" noble hop with a history spanning centuries.\n\n## Key Specs\n- Alpha acid: 2.0–4.0%\n- Beta acid: 4.0–6.0%\n- Common uses: bittering and flavor in lagers; any role where a gentle noble hop is wanted\n- Flavor/aroma: spicy, herbal, earthy, mild floral\n- Origin: Czech Republic\n\n## Substitutions\n- **Hallertau Mittelfrüh** — the classic German noble substitute; very similar mild-spicy profile\n- **Tettnang** — German noble, slightly more floral\n- **Spalt** — German noble, earthy and mild\n- **Fuggle** — English rather than noble, but earthy-mild in a similar direction (slightly more woody)",
+   "extra": {}
+  },
+  {
+   "source": "ingredients/malt-munich.md",
+   "type": "malt",
+   "title": "Munich Malt",
+   "content": "# Munich Malt\n\n**Type:** Ingredient (Malt)\n**Source:** Generated for Phase 1 prototype\n\n## Overview\nMunich malt is a rich, kilned German base or specialty malt with a deep bready, malty, slightly toasty character. It forms the base of Märzens, Bocks, and Oktoberfest beers; smaller amounts add malt complexity to amber ales, porters, and lagers.\n\n## Key Specs\n- Color: 6–10 °L (light) / 9–20 °L (dark versions)\n- Diastatic power: moderate-high (light Munich is self-converting)\n- Typical usage: 100% base for Märzen/Bock; 5–20% as specialty in ales\n- Flavor: bready, toasty, malty, slightly caramel\n\n## Common Substitutions\n- **Victory / Biscuit malt** — similar toasty character; use up to ~15% for the same direction\n- **Helles/Munich (light) vs dark** — swap between light and dark Munich for intensity\n- **Pilsner + melanoidin malt** — approximates Munich's complexity (use melanoidin sparingly, 2–5%)\n- **CaraMunich** — adds more caramel sweetness; use when a rounder, sweeter profile is wanted",
+   "extra": {}
+  },
+  {
+   "source": "ingredients/malt-pale-2-row.md",
+   "type": "malt",
+   "title": "Pale 2-Row Malt (American)",
+   "content": "# Pale 2-Row Malt (American)\n\n**Type:** Ingredient (Malt)\n**Source:** Generated for Phase 1 prototype\n\n## Overview\nAmerican pale 2-row is the workhorse base malt of craft brewing — a clean, slightly malty foundation used at 70–100% of the grist for ales and lagers alike. It has enough diastatic power to convert itself and most adjuncts, with a pale straw color and a light bready/cereal character.\n\n## Key Specs\n- Color: 1.8–2.5 °L\n- Diastatic power: high (fully self-converting)\n- Typical usage: 70–100% of the grist\n- Flavor: clean, slightly malty, bready, neutral\n\n## Common Substitutions\n- **Maris Otter** (English) — richer, more biscuity; use when more malt character is wanted\n- **Munich malt (light)** — more malty depth; replace up to ~25% to add complexity\n- **Pilsner malt** — lighter, more delicate; slightly more fermentation activity; good substitute in hoppy styles\n- **Golden Promise** (Scottish) — richer, honey-like; a direct 1:1 substitute with more flavor",
+   "extra": {}
+  },
+  {
+   "source": "ingredients/yeast-hefeweizen.md",
+   "type": "yeast",
+   "title": "Hefeweizen Yeast (Wyeast 3068 / WLP300)",
+   "content": "# Hefeweizen Yeast (Wyeast 3068 / WLP300)\n\n**Type:** Ingredient (Yeast)\n**Source:** Generated for Phase 1 prototype\n\n## Overview\nGerman wheat beer yeast is famous for producing the signature Hefeweizen esters: banana (isoamyl acetate) and clove (4-vinyl guaiacol, a phenol). The same strain makes Weizenbocks and Dunkelweizens. Fermentation temperature controls the banana/clove balance.\n\n## Key Specs\n- Attenuation: 73–80%\n- Flocculation: low (beer stays cloudy — correct for the style)\n- Alcohol tolerance: 10–11% (Wyeast 3068 / WLP300)\n- Recommended temperature: 17–22 °C for balanced esters\n- Flavor contribution: banana, clove, bubblegum; phenolic, fruity\n\n## Common Substitutions\n- **WLP300 (Weihenstephan Weizen)** — liquid equivalent of 3068\n- **Fermentis WB-06 (dry)** — produces clove-forward character with less banana; the best dry substitute\n- **Fermentis BE-134 (Saison)** — not a wheaten yeast, but delivers spicy/phenolic character if a Saison-leaning wheat is acceptable\n- **Wyeast 3333 (German Wheat)** — similar profile, slightly more restrained banana",
+   "extra": {}
+  },
+  {
+   "source": "ingredients/yeast-us-05.md",
+   "type": "yeast",
+   "title": "US-05 Yeast (SafAle US-05)",
+   "content": "# US-05 Yeast (SafAle US-05)\n\n**Type:** Ingredient (Yeast)\n**Source:** Generated for Phase 1 prototype\n\n## Overview\nSafAle US-05 is a dry American ale yeast derived from the AltBier strain, famous for a clean, neutral fermentation that lets hops and malt speak. It is the default choice for American ales, IPAs, and pale ales — functionally equivalent to WLP001 and Wyeast 1056.\n\n## Key Specs\n- Attenuation: 78–82% (medium-high)\n- Flocculation: medium (slightly low; may need time or finings to clarify)\n- Alcohol tolerance: 10–11%\n- Recommended temperature: 15–22 °C (59–72 °F)\n- Flavor contribution: very clean, neutral, minimal esters/phenols\n\n## Common Substitutions\n- **WLP001 (California Ale)** — liquid equivalent, same clean character\n- **Wyeast 1056 (American Ale)** — liquid equivalent\n- **Nottingham (dry)** — similar clean profile, slightly higher attenuation and flocculation\n- **S-04 (dry)** — English ale yeast; flocculates harder, adds slight fruitiness — a workable but not identical swap",
+   "extra": {}
+  },
+  {
+   "source": "styles/american-amber-ale.md",
+   "type": "style",
+   "title": "American Amber Ale",
+   "content": "# American Amber Ale\n\n**Type:** Style (BJCP 19A)\n**Source:** Generated for Phase 1 prototype\n\n## Description\nAmerican Amber Ale is a malt-accented but hoppy American ale with a caramel-malt sweetness balanced by a firm American hop presence. It is darker than a pale ale, with toasty, caramel notes and a medium body — a bridge between pale ale and brown ale.\n\n## Typical Ranges\n- OG: 1.045–1.060\n- FG: 1.010–1.015\n- ABV: 4.5–6.2%\n- IBU: 25–40\n- SRM: 10–17 (amber to light copper)\n\n## Characteristic Ingredients\n- American 2-row base with 10–20% crystal malt (40–60L) for caramel color and sweetness; some Victory/Biscuit malt for toastiness\n- American hops: Cascade, Centennial, Willamette, Columbus — firm bittering and a visible hop presence\n- Clean American ale yeast (WLP001 / US-05)\n- Moderate sulfate water\n\n## Brewing Notes\nBalance leans slightly to malt but hops must be present — too sweet without hops drifts toward British amber ale. Keep crystal malt in check to avoid cloying sweetness; a mash at 66–67 °C helps dryness.",
+   "extra": {}
+  },
+  {
+   "source": "styles/american-barleywine.md",
+   "type": "style",
+   "title": "American Barleywine",
+   "content": "# American Barleywine\n\n**Type:** Style (BJCP 22C)\n**Source:** Generated for Phase 1 prototype\n\n## Description\nAmerican Barleywine is a massive, strong ale with intense malt complexity — caramel, toffee, dark fruit — and a bold American hop character. Very high gravity, full body, and high alcohol warmth. It ages for years, evolving like wine (hence the name).\n\n## Typical Ranges\n- OG: 1.080–1.120\n- FG: 1.016–1.030\n- ABV: 8.0–12.0%+\n- IBU: 50–100\n- SRM: 10–19 (amber to copper)\n\n## Characteristic Ingredients\n- Large grist of American 2-row with significant crystal malt (60–120L) and specialty malts (Victory, Chocolate for color)\n- Liberal sugar additions are NOT typical; malt complexity is the point\n- Heavy hopping: Chinook, Columbus, Centennial, Simcoe — high-alpha bittering plus late additions\n- Clean American ale yeast with high alcohol tolerance; pitch big and oxygenate well\n\n## Brewing Notes\nA long, slow fermentation is normal — consider a big starter or two-stage fermentation. Bottle or keg condition for at least 6–12 months; flavors meld and alcohol harshness fades with age. High OG means careful yeast health and oxygenation are critical.",
+   "extra": {}
+  },
+  {
+   "source": "styles/american-ipa.md",
+   "type": "style",
+   "title": "American IPA",
+   "content": "# American IPA\n\n**Type:** Style (BJCP 21A)\n**Source:** Generated for Phase 1 prototype\n\n## Description\nAmerican IPA is a decidedly hoppy and bitter, moderately strong American ale. It showcases American hop varieties with citrus, floral, pine, or resinous qualities. The style is a balance between malt backbone and aggressive hopping, but hops clearly dominate.\n\n## Typical Ranges\n- OG: 1.056–1.075\n- FG: 1.008–1.014\n- ABV: 5.5–7.5%\n- IBU: 40–70\n- SRM: 6–14\n\n## Characteristic Ingredients\n- Pale malt base (American 2-row), often with a small amount of crystal malt (20–60L) for color and light caramel sweetness\n- American hops are central: Citra, Mosaic, Centennial, Cascade, Simcoe, Amarillo\n- Clean American ale yeast that lets hops shine (e.g., WLP001 / US-05)\n- Water chemistry moderate sulfate to accentuate hop bitterness\n\n## Brewing Notes\nDry hopping amplifies aroma without adding bitterness. Bittering additions are typically Magnum or a clean high-alpha hop; flavor and aroma additions of signature American varieties define the character.",
+   "extra": {}
+  },
+  {
+   "source": "styles/american-pale-ale.md",
+   "type": "style",
+   "title": "American Pale Ale",
+   "content": "# American Pale Ale\n\n**Type:** Style (BJCP 18A)\n**Source:** Generated for Phase 1 prototype\n\n## Description\nAmerican Pale Ale is a light-bodied, hop-forward but balanced American ale. It is less aggressive than IPA, with firm hop bitterness, a floral/citrus American hop character, and just enough malt sweetness to support it. Sierra Nevada Pale Ale is the classic reference point.\n\n## Typical Ranges\n- OG: 1.045–1.060\n- FG: 1.010–1.015\n- ABV: 4.5–6.2%\n- IBU: 30–50\n- SRM: 5–10\n\n## Characteristic Ingredients\n- American 2-row pale malt; light crystal malt (20–40L) for color and body\n- American hops: Cascade, Centennial, Chinook, Simcoe, Amarillo\n- Clean American ale yeast (WLP001 / US-05 / Wyeast 1056)\n- Moderate sulfate water for a crisp bitter finish\n\n## Brewing Notes\nA straightforward single-hop or two-hop beer. Cascade alone gives the classic floral-citrus profile. A restrained bittering charge plus late/flameout and dry hop additions gives aroma without harshness.",
+   "extra": {}
+  },
+  {
+   "source": "styles/belgian-saison.md",
+   "type": "style",
+   "title": "Belgian Saison",
+   "content": "# Belgian Saison\n\n**Type:** Style (BJCP 25B)\n**Source:** Generated for Phase 1 prototype\n\n## Description\nSaison is a highly carbonated, dry, refreshing Belgian ale with fruity esters, spicy phenols, and a firm hop bitterness. Historically a farmhouse ale brewed in winter for summer drinking, it is dry, effervescent, and complex — peppery yeast character is its signature.\n\n## Typical Ranges\n- OG: 1.048–1.065\n- FG: 1.002–1.012 (very dry)\n- ABV: 3.5–7.0% (most 6–7%)\n- IBU: 25–45\n- SRM: 5–14 (gold to light amber)\n\n## Characteristic Ingredients\n- Pilsner malt base; often includes 5–15% wheat or spelt for haze and body\n- Sugar additions (10–20%) thin the body for dryness\n- European/American hops: Styrian Goldings, East Kent Goldings, Saaz, Willamette, Cascade\n- Belgian saison yeast (WLP565 / Wyeast 3724 / fermentis BE-134 or T-58): spicy, peppery, fruity; ferment warm (22–30 °C)\n\n## Brewing Notes\nYeast choice and fermentation temperature define the style. BE-134 attenuates fully for a bone-dry finish. Dry hopping is optional and light. Carbonation is high (3.0–3.5+ volumes CO₂) — bottle condition with plenty of priming sugar and sturdy bottles.",
+   "extra": {}
+  },
+  {
+   "source": "styles/bohemian-pilsner.md",
+   "type": "style",
+   "title": "Bohemian Pilsner (Czech Pilsner)",
+   "content": "# Bohemian Pilsner (Czech Pilsner)\n\n**Type:** Style (BJCP 5A / 5B)\n**Source:** Generated for Phase 1 prototype\n\n## Description\nBohemian Pilsner is a characterful, amber-gold German-style pale lager with a soft, complex maltiness and a pronounced, spicy noble hop bitterness. It is maltier and softer than a German Pilsner, with Saaz hops defining its floral-spicy aroma.\n\n## Typical Ranges\n- OG: 1.044–1.056\n- FG: 1.013–1.017\n- ABV: 4.2–5.4%\n- IBU: 30–45\n- SRM: 3.5–6\n\n## Characteristic Ingredients\n- Czech Pilsner malt (or a pale malt with a short decoction boil for depth)\n- Saaz hops are the signature: mild, noble, floral-spicy bittering and flavor\n- Czech lager yeast (WLP800 / Wyeast 2001 / fermentis W-34/70 works as a clean substitute)\n- Soft water with low sulfate\n\n## Brewing Notes\nDecoction mashing (or a step mash) builds the bready malt complexity. A extended cold lagering (4–8 weeks) clarifies and smooths the beer. Saaz substitutions: other noble hops — Hallertau Mittelfrüh, Tettnang, Spalt — are the closest replacements.",
+   "extra": {}
+  },
+  {
+   "source": "styles/hefeweizen.md",
+   "type": "style",
+   "title": "German Hefeweizen",
+   "content": "# German Hefeweizen\n\n**Type:** Style (BJCP 10A)\n**Source:** Generated for Phase 1 prototype\n\n## Description\nGerman Hefeweizen is a bright, cloudy wheat beer famous for its yeast-driven banana (isoamyl acetate) and clove (4-vinyl guaiacol) esters. Wheat malt dominates the grist, giving a soft, creamy mouthfeel and a persistent white head. Hop flavor is very low; bitterness is restrained.\n\n## Typical Ranges\n- OG: 1.044–1.053\n- FG: 1.010–1.014\n- ABV: 4.3–5.6%\n- IBU: 8–15\n- SRM: 2–6 (pale)\n\n## Characteristic Ingredients\n- 50–70% wheat malt, remainder German Pilsner or pale malt\n- German noble hops (Hallertau, Tettnang, Spalt) used only for mild bittering\n- Classic German wheat beer yeast: WLP300 / Wyeast 3068 / fermentis WB-06 — produces banana and clove\n- Soft water, low in minerals\n\n## Brewing Notes\nYeast management controls the ester profile: cooler fermentation (~17–19 °C) favors clove; warmer (~19–22 °C) favors banana. Ferment under modest pressure for carbonation; bottle condition with remaining yeast for the classic cloudy pour. No dry hopping — the yeast defines this beer.",
+   "extra": {}
+  },
+  {
+   "source": "styles/irish-stout.md",
+   "type": "style",
+   "title": "Irish Stout (Dry Stout)",
+   "content": "# Irish Stout (Dry Stout)\n\n**Type:** Style (BJCP 15A)\n**Source:** Generated for Phase 1 prototype\n\n## Description\nIrish Stout is a dark, dry, roasted ale with a coffee-like bitterness and a dry, bittersweet finish. Famously exemplified by Guinness Draught, it is low in carbonation, light in body, and defined by roasted barley rather than heavily roasted malts.\n\n## Typical Ranges\n- OG: 1.036–1.050\n- FG: 1.007–1.011\n- ABV: 4.0–5.0%\n- IBU: 25–45\n- SRM: 25–40 (very dark)\n\n## Characteristic Ingredients\n- Pale malt base with 10–20% roasted barley (unmalted) for the signature dry, coffee-like roast\n- Flaked barley or oats for a smooth, low-carbonation texture\n- Fuggle, East Kent Goldings, or Target for restrained, earthy bittering\n- Clean Irish/British ale yeast (WLP004 / Wyeast 1098 / US-05 as a neutral substitute)\n- Low-sulfate, low-carbonate water\n\n## Brewing Notes\nA single-infusion mash works; roasted barley can be added to the mash or boil. Nitrogen serving (75/25 gas) gives the classic creamy head. Unlike sweeter stouts, dry stout keeps crystal malt minimal to stay dry.",
+   "extra": {}
+  },
+  {
+   "source": "styles/neipa.md",
+   "type": "style",
+   "title": "New England IPA (Hazy IPA)",
+   "content": "# New England IPA (Hazy IPA)\n\n**Type:** Style (BJCP 21B Specialty IPA: New England IPA)\n**Source:** Generated for Phase 1 prototype\n\n## Description\nNew England IPA is a hazy, juicy American IPA with low bitterness, intense tropical and citrus hop aroma, and a full, soft mouthfeel. The haze comes from high protein grains, hop creep, and yeast/oxidation factors — it is a defining visual trait, not a flaw.\n\n## Typical Ranges\n- OG: 1.060–1.085\n- FG: 1.010–1.020\n- ABV: 6.0–9.0%\n- IBU: 25–60 (perceived bitterness is lower)\n- SRM: 5–8 (pale straw to gold)\n\n## Characteristic Ingredients\n- High proportion of oats and/or wheat (flaked or malted) for haze and mouthfeel\n- Pale malt base; minimal crystal malt\n- Signature hops: Citra, Mosaic, Galaxy, Nelson Sauvin, Simcoe\n- Clean American ale yeast, often with a slight fruit ester profile; some brewers use Vermont-style strains\n- Water with high chloride-to-sulfate ratio to soften bitterness\n\n## Brewing Notes\nHeavy dry hopping (often multiple additions) is essential. Low bittering charge; bitterness is smooth. Oxygen sensitivity is high — cold-side oxygen exclusion matters for shelf stability.",
+   "extra": {}
+  },
+  {
+   "source": "styles/porter.md",
+   "type": "style",
+   "title": "Porter",
+   "content": "# Porter\n\n**Type:** Style (BJCP 20A / 9C)\n**Source:** Generated for Phase 1 prototype\n\n## Description\nPorter is a dark, malty American or British ale with chocolate, caramel, and light roast character, balanced by enough hop bitterness to avoid sweetness. Darker and stronger than a dry stout but smoother and less roast-forward — it sits between amber ale and stout.\n\n## Typical Ranges\n- OG: 1.048–1.065\n- FG: 1.012–1.018\n- ABV: 4.8–6.5%\n- IBU: 25–50\n- SRM: 22–35\n\n## Characteristic Ingredients\n- Pale malt base with chocolate malt, brown malt, and a touch of caramel/crystal malt (60–80L)\n- Some brewers add a small amount of roasted barley for dryness\n- Hops: Fuggle, East Kent Goldings, Challenger (British); American versions use Cascade or Willamette\n- British or American ale yeast — WLP002/Wyeast 1968 for a malty British profile, WLP001 for a cleaner American take\n\n## Brewing Notes\nMash slightly warmer (67–68 °C) for residual body. Brown malt gives the classic \" porter \" complexity; overdoing roast turns it into stout territory. Very good base for barrel aging and adjunct variants (chocolate, vanilla, coffee).",
+   "extra": {}
+  },
+  {
+   "source": "recipes/sample-american-ipa.xml",
+   "type": "recipe",
+   "title": "Cascade Single-Hop IPA",
+   "content": "# Cascade Single-Hop IPA (recipe)\n\nStyle: American IPA (21A)\n\nbatch size 19 L, boil size 23 L, boil time 60 min, efficiency 72%, OG 1.064, FG 1.012, IBU 60, ABV 6.8%, COLOR 8 SRM\n\n## Fermentables\n- Pale 2-Row, 4.5 kg, 3 SRM\n- Crystal 40L, 250 g, 40 SRM\n\n## Hops\n- Cascade, 40 g, boil 60 min, alpha 5.5%\n- Cascade, 60 g, whirlpool 20 min, alpha 5.5%\n\n## Yeast\n- Safale US-05, dry, attenuation 78%\n\n## Notes\nSingle-hop IPA built around Cascade: citrus and pine from a 60-minute boil charge plus a whirlpool charge. Ferment cool at 18-20 C with US-05.\n",
+   "extra": {
+    "name": "Cascade Single-Hop IPA",
+    "style": "American IPA"
+   }
+  },
+  {
+   "source": "recipes/sample-stout-pack.xml",
+   "type": "recipe",
+   "title": "Dry Irish Stout",
+   "content": "# Dry Irish Stout (recipe)\n\nStyle: Dry Irish Stout (15A)\n\nbatch size 19 L, boil size 22 L, boil time 60 min, efficiency 70%, OG 1.044, FG 1.007, IBU 38, ABV 4.8%, COLOR 38 SRM\n\n## Fermentables\n- Maris Otter, 4 kg, 4 SRM\n- Roasted Barley, 400 g, 500 SRM\n\n## Hops\n- Fuggle, 40 g, boil 60 min, alpha 4.5%\n\n## Yeast\n- Safale S-04, dry, attenuation 75%\n\n## Notes\nClassic dry stout: pale base malt plus a large roasted barley charge for the dry, coffee-like finish. Serve on nitrogen if you can.\n",
+   "extra": {
+    "name": "Dry Irish Stout",
+    "style": "Dry Irish Stout"
+   }
+  },
+  {
+   "source": "recipes/sample-stout-pack.xml",
+   "type": "recipe",
+   "title": "Oatmeal Stout",
+   "content": "# Oatmeal Stout (recipe)\n\nStyle: Oatmeal Stout (15C)\n\nbatch size 19 L, boil size 23 L, boil time 60 min, efficiency 72%, OG 1.058, FG 1.014, IBU 30, ABV 5.8%, COLOR 34 SRM\n\n## Fermentables\n- Pale 2-Row, 4.2 kg, 3 SRM\n- Flaked Oats, 750 g, 2 SRM\n- Chocolate Malt, 300 g, 350 SRM\n- Crystal 60L, 300 g, 60 SRM\n\n## Hops\n- Kent Goldings, 35 g, boil 60 min, alpha 4%\n\n## Yeast\n- Safale US-05, dry, attenuation 78%\n\n## Notes\nFlaked oats give a fuller, silky body. Keep the roasted malt modest so the oat character shows. Ferment at 18-20 C.\n",
+   "extra": {
+    "name": "Oatmeal Stout",
+    "style": "Oatmeal Stout"
+   }
+  },
+  {
+   "source": "tables/brewing-water.csv",
+   "type": "table",
+   "title": "calcium",
+   "content": "# brewing water: calcium\n- ion: calcium\n- target_range: 50-150 ppm\n- notes: builds mash acidity and improves yeast health",
+   "extra": {}
+  },
+  {
+   "source": "tables/brewing-water.csv",
+   "type": "table",
+   "title": "sulfate",
+   "content": "# brewing water: sulfate\n- ion: sulfate\n- target_range: 50-300 ppm\n- notes: emphasizes hop crispness in pale ales",
+   "extra": {}
+  },
+  {
+   "source": "tables/brewing-water.csv",
+   "type": "table",
+   "title": "chloride",
+   "content": "# brewing water: chloride\n- ion: chloride\n- target_range: 50-150 ppm\n- notes: emphasizes malt fullness and roundness",
+   "extra": {}
+  },
+  {
+   "source": "tables/brewing-water.csv",
+   "type": "table",
+   "title": "alkalinity",
+   "content": "# brewing water: alkalinity\n- ion: alkalinity\n- target_range: 0-50 ppm as CaCO3\n- notes: keep low for pale grists, raise for dark beers",
+   "extra": {}
+  },
+  {
+   "source": "tables/ingredient-substitutions.csv",
+   "type": "hop",
+   "title": "Cascade",
+   "content": "# ingredient substitutions: Cascade\n- ingredient: Cascade\n- substitute: Centennial\n- notes: similar citrus and pine character, very common swap",
+   "extra": {}
+  },
+  {
+   "source": "tables/ingredient-substitutions.csv",
+   "type": "hop",
+   "title": "Cascade",
+   "content": "# ingredient substitutions: Cascade\n- ingredient: Cascade\n- substitute: Amarillo\n- notes: citrus plus stone fruit, use at the same rate",
+   "extra": {}
+  },
+  {
+   "source": "tables/ingredient-substitutions.csv",
+   "type": "hop",
+   "title": "Saaz",
+   "content": "# ingredient substitutions: Saaz\n- ingredient: Saaz\n- substitute: Willamette\n- notes: mild earthy spicy character, good for lagers",
+   "extra": {}
+  },
+  {
+   "source": "tables/ingredient-substitutions.csv",
+   "type": "hop",
+   "title": "Citra",
+   "content": "# ingredient substitutions: Citra\n- ingredient: Citra\n- substitute: Mosaic\n- notes: overlapping tropical citrus profile, often blended",
+   "extra": {}
+  },
+  {
+   "source": "tables/ingredient-substitutions.csv",
+   "type": "malt",
+   "title": "Pale 2-row",
+   "content": "# ingredient substitutions: Pale 2-row\n- ingredient: Pale 2-row\n- substitute: Maris Otter\n- notes: british base malt with richer graininess",
+   "extra": {}
+  },
+  {
+   "source": "tables/ingredient-substitutions.csv",
+   "type": "malt",
+   "title": "Munich malt",
+   "content": "# ingredient substitutions: Munich malt\n- ingredient: Munich malt\n- substitute: Vienna malt\n- notes: slightly lighter maltiness, use for amber lagers",
+   "extra": {}
+  }
+ ],
+ "n_split": 0
+}
